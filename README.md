@@ -29,7 +29,7 @@ Checkpoint rute: Lebak Bulus → Fatmawati → Cilandak → Ampera → Ragunan �
 | Klakson | Spasi | 📣 KLAKSON |
 | Jeda | P / Esc | ⏸ JEDA di tengah bawah |
 
-Controller layar gaya gamepad muncul sebagai overlay saat main: kemudi di kiri, pedal di kanan, **multi-touch sejati** (belok + gas bisa ditahan barengan pakai dua jempol), getar halus saat ditekan/nabrak, dan tidak menutupi HUD. Default nyala di perangkat sentuh; tombol 🎮 di bar atas buat tampil/sembunyi (pilihan tersimpan di `localStorage`).
+Mode **layar penuh** lewat tombol ⛶ di bar atas / menu atau tombol **F** (di HP mencoba kunci landscape; iPhone yang tidak mendukung Fullscreen API dikasih petunjuk Tambah ke Layar Utama). Controller layar gaya gamepad muncul sebagai overlay saat main: kemudi di kiri, pedal di kanan, **multi-touch sejati** (belok + gas bisa ditahan barengan pakai dua jempol), getar halus saat ditekan/nabrak, dan tidak menutupi HUD. Default nyala di perangkat sentuh; tombol 🎮 di bar atas buat tampil/sembunyi (pilihan tersimpan di `localStorage`).
 
 ## Jalankan lokal
 

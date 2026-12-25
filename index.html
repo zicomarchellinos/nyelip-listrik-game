@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NYELIP LISTRIK">
 <title>NYELIP LISTRIK! Edisi Natal 🎄 Terobos Macet TB Simatupang</title>
 <meta name="description" content="Edisi Natal: game browser nyelip macet TB Simatupang dari Lebak Bulus ke Pasar Rebo, khusus motor listrik, dengan salju, pohon Natal, dan lampu hias.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
@@ -25,6 +30,7 @@
   <div class="top-actions">
     <span id="highScore" title="Skor tertinggi">🏆 0</span>
     <button id="padBtn" type="button" aria-label="Tampil/sembunyi controller layar" aria-pressed="true" title="Controller layar">🎮</button>
+    <button id="fsBtn" type="button" aria-label="Layar penuh" aria-pressed="false" title="Layar penuh (F)">⛶</button>
     <button id="soundBtn" type="button" aria-label="Suara nyala/mati">🔊</button>
     <button id="pauseBtn" type="button" aria-label="Jeda" hidden>⏸</button>
   </div>
@@ -63,11 +69,12 @@
       <div id="accountBar" aria-live="polite"></div>
       <div class="menu-row">
         <button id="leaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
+        <button id="fsMenuBtn" type="button" class="ghost-btn">⛶ Layar Penuh</button>
       </div>
       <h2>Pilih motor listrik Edisi Natalmu 🎅</h2>
       <div id="vehicleGrid" role="listbox" aria-label="Pilihan motor listrik"></div>
       <button id="startBtn" type="button">GAS NATAL! 🎄⚡</button>
-      <p class="controls-hint">🎮 Controller layar: tahan <b>◀ ▶</b> buat belok, <b>GAS</b>/<b>REM</b> di kanan — bisa ditekan barengan pakai dua jempol. Tombol 🎮 di atas buat tampil/sembunyi controller.<br>⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · Spasi klakson · P jeda · atau geser jari di layar</p>
+      <p class="controls-hint">🎮 Controller layar: tahan <b>◀ ▶</b> buat belok, <b>GAS</b>/<b>REM</b> di kanan — bisa ditekan barengan pakai dua jempol. Tombol 🎮 di atas buat tampil/sembunyi controller, ⛶ / tombol F buat layar penuh.<br>⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · Spasi klakson · P jeda · atau geser jari di layar</p>
     </div>
   </section>
 

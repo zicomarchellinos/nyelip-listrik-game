@@ -178,6 +178,48 @@ function updateController() {
   btn.title = state.controllerOn ? 'Sembunyikan controller layar' : 'Tampilkan controller layar';
 }
 
+// ---------- Layar penuh ⛶ ----------
+const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+function updateFsUi() {
+  const on = !!fsElement();
+  const btn = $('fsBtn');
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.classList.toggle('off', !on);
+  btn.title = on ? 'Keluar layar penuh (F)' : 'Layar penuh (F)';
+  btn.setAttribute('aria-label', on ? 'Keluar layar penuh' : 'Layar penuh');
+  $('fsMenuBtn').textContent = on ? '⛶ Keluar Layar Penuh' : '⛶ Layar Penuh';
+  // Canvas harus ngikutin ukuran baru setelah transisi fullscreen
+  setTimeout(resize, 60); setTimeout(resize, 320);
+}
+async function toggleFullscreen() {
+  try {
+    if (fsElement()) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      try { screen.orientation?.unlock?.(); } catch { /* abaikan */ }
+      return;
+    }
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) {
+      toast('⛶ Di iPhone: ketuk Bagikan → "Tambah ke Layar Utama", lalu buka dari ikonnya untuk layar penuh.');
+      return;
+    }
+    await req.call(el);
+    // Di HP, kunci landscape biar controller enak dua jempol (kalau didukung)
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      try { await screen.orientation?.lock?.('landscape'); } catch { /* tidak didukung, abaikan */ }
+    }
+  } catch {
+    toast('⛶ Layar penuh tidak bisa diaktifkan di browser ini. Coba tombol F atau menu browser.');
+  } finally {
+    updateFsUi();
+  }
+}
+document.addEventListener('fullscreenchange', updateFsUi);
+document.addEventListener('webkitfullscreenchange', updateFsUi);
+window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+
 // ---------- Alur game ----------
 function reset() {
   Object.assign(state, {
@@ -424,6 +466,10 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyP' || e.code === 'Escape') {
     if (state.mode === 'playing') pause(true); else if (state.mode === 'paused') pause(false);
   }
+  if (e.code === 'KeyF' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    const t = e.target;
+    if (!(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable))) toggleFullscreen();
+  }
   if (e.code === 'Enter' && state.mode === 'menu' && $('leaderboardOverlay').hidden) start();
   if (e.code === 'Enter' && state.mode === 'over') start();
 });
@@ -495,6 +541,8 @@ $('soundBtn').addEventListener('click', () => {
   $('soundBtn').textContent = audio.toggle() ? '🔊' : '🔇';
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state.mode === 'playing') pause(true); });
+$('fsBtn').addEventListener('click', toggleFullscreen);
+$('fsMenuBtn').addEventListener('click', toggleFullscreen);
 $('leaderboardBtn').addEventListener('click', openLeaderboard);
 $('overLeaderboardBtn').addEventListener('click', openLeaderboard);
 $('lbCloseBtn').addEventListener('click', () => { $('leaderboardOverlay').hidden = true; });
@@ -505,6 +553,7 @@ window.addEventListener('storage', (e) => {
 // ---------- Boot ----------
 resize();
 updateController();
+updateFsUi();
 buildMenu();
 renderAccount();
 handleAuthReturn();

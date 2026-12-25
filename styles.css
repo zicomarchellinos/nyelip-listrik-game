@@ -287,3 +287,19 @@ body{
   .pad-btn.horn{width:60px;height:60px}
 }
 @media (prefers-reduced-motion:reduce){.pad-btn{transition:none}}
+
+/* ===== ⛶ Layar penuh ===== */
+#fsBtn{font-size:19px;line-height:1}
+#fsBtn[aria-pressed="true"]{background:rgba(245,179,1,.35);border-color:var(--xmas-gold)}
+.menu-row{gap:10px;flex-wrap:wrap}
+:fullscreen body,body:fullscreen{height:100%}
+:fullscreen #footbar{display:none}
+:fullscreen #stage{flex:1 1 auto}
+:-webkit-full-screen #footbar{display:none}
+@media (max-width:560px){
+  #topbar{padding:0 8px}
+  .top-actions{gap:5px}
+  .top-actions button{width:34px;height:34px;font-size:15px;border-radius:10px}
+  #highScore{display:none} /* skor tetap ada di HUD & leaderboard; topbar HP buat tombol */
+  .brand{font-size:14px;white-space:nowrap;letter-spacing:0}
+}
