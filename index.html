@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NYELIP LISTRIK! Terobos Macet TB Simatupang</title>
+<meta name="description" content="Game browser: nyelip macet TB Simatupang dari Lebak Bulus ke Pasar Rebo, khusus motor listrik. Tanpa knalpot, tanpa bensin.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="loading" role="status">
+  <div class="load-bolt">⚡</div>
+  <p>Ngecas dulu…</p>
+  <p id="loadError" hidden>Game gagal dimuat. <button type="button" onclick="location.reload()">Muat ulang</button></p>
+</div>
+<script>
+  setTimeout(function () {
+    if (!window.__nyelipReady) document.getElementById('loadError').hidden = false;
+  }, 6000);
+</script>
+
+<header id="topbar">
+  <div class="brand"><span class="bolt">⚡</span> NYELIP <em>LISTRIK!</em></div>
+  <div class="top-actions">
+    <span id="highScore" title="Skor tertinggi">🏆 0</span>
+    <button id="soundBtn" type="button" aria-label="Suara nyala/mati">🔊</button>
+    <button id="pauseBtn" type="button" aria-label="Jeda" hidden>⏸</button>
+  </div>
+</header>
+
+<main id="stage">
+  <canvas id="game" aria-label="Area game NYELIP LISTRIK"></canvas>
+
+  <section id="hud" hidden>
+    <div class="hud-left">
+      <div class="hud-box"><span class="hud-label">SKOR</span><strong id="score">0</strong><span id="combo"></span></div>
+      <div class="hud-box"><span class="hud-label">BATERAI</span>
+        <div class="batt"><div id="battFill"></div></div><strong id="battText">100%</strong>
+      </div>
+      <div class="hud-box"><span class="hud-label">BODI</span><strong id="health">♥♥♥</strong></div>
+    </div>
+    <div class="hud-right">
+      <div id="speedo"><strong id="speed">0</strong><span>km/j</span></div>
+      <div class="hud-box route-box">
+        <span id="checkpoint">Lebak Bulus</span>
+        <div class="route"><div id="routeFill"></div></div>
+        <span id="routeText">0 / 6,3 km</span>
+      </div>
+    </div>
+    <div id="popup" aria-live="polite"></div>
+    <div id="banner" aria-live="polite"></div>
+  </section>
+
+  <section id="menu" class="overlay">
+    <div class="menu-inner">
+      <p class="kicker">LEBAK BULUS → PASAR REBO · KHUSUS MOTOR LISTRIK</p>
+      <h1>NYELIP <span>LISTRIK!</span></h1>
+      <p class="sub">Terobos macet TB Simatupang tanpa knalpot, tanpa bensin. Nyelip tipis-tipis buat regen baterai, sambar <b>⚡ SPKLU</b> buat ngecas, jangan sampai bodi penyok.</p>
+      <h2>Pilih motor listrikmu</h2>
+      <div id="vehicleGrid" role="listbox" aria-label="Pilihan motor listrik"></div>
+      <button id="startBtn" type="button">GAS! ⚡</button>
+      <p class="controls-hint">⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · Spasi klakson · P jeda<br>📱 Tombol sentuh atau geser jari di layar</p>
+    </div>
+  </section>
+
+  <section id="pauseOverlay" class="overlay" hidden>
+    <div class="panel">
+      <h2>⏸ Istirahat di SPKLU</h2>
+      <p id="pauseInfo"></p>
+      <button id="resumeBtn" type="button">Lanjut jalan</button>
+      <button id="quitBtn" type="button" class="ghost">Ganti motor</button>
+    </div>
+  </section>
+
+  <section id="overOverlay" class="overlay" hidden>
+    <div class="panel">
+      <h2 id="overTitle">Game Over</h2>
+      <p id="overText"></p>
+      <div id="overStats"></div>
+      <button id="restartBtn" type="button">Coba lagi ⚡</button>
+      <button id="changeBtn" type="button" class="ghost">Ganti motor</button>
+    </div>
+  </section>
+</main>
+
+<nav id="touch" hidden aria-label="Kontrol sentuh">
+  <div class="touch-side">
+    <button id="btnLeft" type="button" aria-label="Belok kiri">◀</button>
+    <button id="btnRight" type="button" aria-label="Belok kanan">▶</button>
+  </div>
+  <button id="btnHorn" type="button" aria-label="Klakson">📣</button>
+  <div class="touch-side">
+    <button id="btnBrake" type="button" aria-label="Rem">REM</button>
+    <button id="btnGas" type="button" aria-label="Gas">GAS</button>
+  </div>
+</nav>
+
+<footer id="footbar">Motor listrik saja · merek fiktif · skor tersimpan di browser ini</footer>
+<script type="module" src="src/game.js"></script>
+</body>
+</html>

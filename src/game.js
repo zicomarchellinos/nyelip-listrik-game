@@ -1,0 +1,350 @@
+import { VEHICLES, CHECKPOINTS, ROUTE_METERS, TRAFFIC_TYPES, NEAR_MISS_TEXT } from './data.js';
+import { drawScene, drawTrafficVehicle, drawPickup, drawPlayer } from './render.js';
+import { GameAudio } from './audio.js';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('game'), ctx = canvas.getContext('2d');
+const audio = new GameAudio();
+const LANES = [-1.125, -0.375, 0.375, 1.125];
+const HIGH_KEY = 'nyelipListrikHighScore';
+
+const state = {
+  mode: 'menu', // menu | playing | paused | over
+  vehicle: VEHICLES[0],
+  view: { w: 800, h: 600 },
+  time: 0, distance: 0, speed: 0, playerX: 0.375, lean: 0,
+  battery: 100, health: 3, score: 0, combo: 0, bestCombo: 0, nearMisses: 0,
+  traffic: [], pickups: [], spawnIn: 30, pickupIn: 500,
+  invuln: 0, shake: 0, checkpointIdx: 0, startedAt: 0, elapsed: 0,
+  keys: {}, touch: { left: false, right: false, gas: false, brake: false },
+  high: Number(localStorage.getItem(HIGH_KEY) || 0),
+};
+window.__game = state; // buat smoke test
+
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.max(320, Math.round(r.width * dpr));
+  canvas.height = Math.max(320, Math.round(r.height * dpr));
+  state.view = { w: canvas.width, h: canvas.height };
+}
+window.addEventListener('resize', resize);
+
+// ---------- Menu: kartu motor listrik ----------
+function bikeSvg(v) {
+  return `<svg viewBox="0 0 160 80" aria-hidden="true">
+    <circle cx="34" cy="62" r="15" fill="none" stroke="#0f172a" stroke-width="7"/>
+    <circle cx="126" cy="62" r="15" fill="none" stroke="#0f172a" stroke-width="7"/>
+    <path d="M34 62 L62 34 L92 34 L126 62 M62 34 L74 62 L104 62 M92 34 L104 20 L118 20" fill="none" stroke="${v.color}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M48 30 Q74 18 98 28 L92 38 L56 38 Z" fill="${v.color}"/>
+    <rect x="58" y="42" width="38" height="9" rx="4" fill="${v.accent}"/>
+    <text x="77" y="50" font-size="11" text-anchor="middle">⚡</text>
+  </svg>`;
+}
+const STAT_LABELS = [['top', 'Ngebut'], ['torque', 'Tarikan'], ['agility', 'Lincah'], ['battery', 'Baterai'], ['tough', 'Tahan senggol']];
+function buildMenu() {
+  $('highScore').textContent = `🏆 ${state.high.toLocaleString('id-ID')}`;
+  const grid = $('vehicleGrid');
+  grid.innerHTML = '';
+  VEHICLES.forEach((v) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'card' + (v === state.vehicle ? ' selected' : '');
+    b.setAttribute('role', 'option');
+    b.setAttribute('aria-selected', v === state.vehicle ? 'true' : 'false');
+    b.dataset.vehicle = v.id;
+    b.innerHTML = `${bikeSvg(v)}<h3>${v.name}</h3><p>${v.tag}</p>` + STAT_LABELS.map(([k, label]) =>
+      `<div class="stat"><span>${label}</span><span class="bar"><span class="fill" style="display:block;width:${v.stats[k] * 10}%;background:${v.color}"></span></span><span>${v.stats[k]}/10</span></div>`).join('');
+    b.addEventListener('click', () => { state.vehicle = v; audio.ensure(); audio.beep(740, 0.06, 'triangle', 0.05); buildMenu(); });
+    grid.appendChild(b);
+  });
+}
+
+// ---------- Alur game ----------
+function reset() {
+  Object.assign(state, {
+    distance: 0, speed: 0, playerX: 0.375, lean: 0, battery: 100,
+    health: state.vehicle.stats.tough >= 8 ? 4 : 3,
+    score: 0, combo: 0, bestCombo: 0, nearMisses: 0,
+    traffic: [], pickups: [], spawnIn: 55, pickupIn: 650,
+    invuln: 0, shake: 0, checkpointIdx: 0, elapsed: 0, startedAt: performance.now(),
+  });
+  // Macet pembuka: sudah ada kendaraan di depan biar langsung seru
+  for (let i = 0; i < 7; i++) spawnTraffic(60 + i * 34);
+}
+function start() {
+  audio.ensure();
+  reset();
+  state.mode = 'playing';
+  $('menu').hidden = true; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
+  $('hud').hidden = false; $('touch').hidden = false; $('pauseBtn').hidden = false;
+  showBanner(`🏁 ${CHECKPOINTS[0].name} — gas ke Pasar Rebo!`);
+  updateHud();
+}
+function toMenu() {
+  state.mode = 'menu'; state.speed = 0;
+  $('menu').hidden = false; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
+  $('hud').hidden = true; $('touch').hidden = true; $('pauseBtn').hidden = true;
+  audio.setSpeed(0, false); buildMenu();
+}
+function pause(on) {
+  if (on && state.mode === 'playing') {
+    state.mode = 'paused';
+    $('pauseInfo').textContent = `${state.vehicle.name} · skor ${Math.floor(state.score).toLocaleString('id-ID')} · baterai ${Math.round(state.battery)}% · ${checkpointName()}`;
+    $('pauseOverlay').hidden = false; audio.setSpeed(0, false);
+  } else if (!on && state.mode === 'paused') {
+    state.mode = 'playing'; $('pauseOverlay').hidden = true;
+  }
+}
+function gameOver(title, text) {
+  state.mode = 'over';
+  const final = Math.floor(state.score);
+  const isHigh = final > state.high;
+  if (isHigh) { state.high = final; localStorage.setItem(HIGH_KEY, String(final)); }
+  $('highScore').textContent = `🏆 ${state.high.toLocaleString('id-ID')}`;
+  $('overTitle').textContent = title;
+  $('overText').textContent = text + (isHigh ? ' Skor tertinggi baru! 🎉' : '');
+  const mins = Math.floor(state.elapsed / 60), secs = Math.floor(state.elapsed % 60);
+  $('overStats').innerHTML = [
+    [final.toLocaleString('id-ID'), 'SKOR'],
+    [`${(state.distance / 1000).toFixed(2).replace('.', ',')} km`, 'JARAK'],
+    [state.nearMisses, 'NYELIP TIPIS'],
+    [`x${state.bestCombo}`, 'COMBO TERBAIK'],
+    [`${mins}:${String(secs).padStart(2, '0')}`, 'WAKTU'],
+    [`${Math.round(state.battery)}%`, 'SISA BATERAI'],
+  ].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  $('overOverlay').hidden = false; $('touch').hidden = true; $('pauseBtn').hidden = true;
+  audio.setSpeed(0, false);
+}
+function checkpointName() {
+  let name = CHECKPOINTS[0].name;
+  for (const c of CHECKPOINTS) if (state.distance >= c.at) name = c.name;
+  return name;
+}
+let bannerTimer = 0, popupTimer = 0;
+function showBanner(text) {
+  const el = $('banner'); el.textContent = text; el.classList.add('show');
+  clearTimeout(bannerTimer); bannerTimer = setTimeout(() => el.classList.remove('show'), 2400);
+}
+function showPopup(text) {
+  const el = $('popup'); el.textContent = text;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(popupTimer); popupTimer = setTimeout(() => el.classList.remove('show'), 820);
+}
+
+// ---------- Spawn ----------
+const PLATES = ['B 1234 EV', 'B 5678 LS', 'B 9012 KW', 'B 3456 SP', 'B 7890 TB', 'B 2468 JK'];
+function spawnTraffic(z = 260) {
+  // Sisakan minimal satu celah: jangan penuhi semua lajur di z yang sama
+  const lane = LANES[Math.floor(Math.random() * LANES.length)];
+  const near = state.traffic.filter((v) => Math.abs(v.z - z) < 16);
+  if (near.some((v) => Math.abs(v.x - lane) < 0.4)) return;
+  if (new Set(near.map((v) => v.x)).size >= 3) return;
+  const t = TRAFFIC_TYPES[Math.floor(Math.random() * TRAFFIC_TYPES.length)];
+  state.traffic.push({
+    kind: t.kind, label: t.label, w: t.w, x: lane, z,
+    color: t.colors[Math.floor(Math.random() * t.colors.length)],
+    speed: 16 + Math.random() * 30, plate: PLATES[Math.floor(Math.random() * PLATES.length)],
+    counted: false,
+  });
+}
+function spawnPickup() {
+  state.pickups.push({ x: LANES[Math.floor(Math.random() * LANES.length)], z: 260 });
+}
+
+// ---------- Update ----------
+function update(dt) {
+  const v = state.vehicle.stats;
+  const topSpeed = 62 + v.top * 7.5;               // 99–137 km/j
+  const accel = 13 + v.torque * 2.6;               // km/j per detik
+  const gas = state.keys.ArrowUp || state.keys.KeyW || state.touch.gas;
+  const brake = state.keys.ArrowDown || state.keys.KeyS || state.touch.brake;
+  const left = state.keys.ArrowLeft || state.keys.KeyA || state.touch.left;
+  const right = state.keys.ArrowRight || state.keys.KeyD || state.touch.right;
+
+  if (gas && state.battery > 0) state.speed += accel * dt * (1 - state.speed / (topSpeed * 1.15));
+  else state.speed -= (brake ? 62 : 7) * dt;
+  if (brake) state.speed -= 30 * dt;
+  state.speed = Math.max(0, Math.min(topSpeed, state.speed));
+
+  const steer = (right ? 1 : 0) - (left ? 1 : 0);
+  const agility = 0.85 + v.agility * 0.24;
+  state.playerX += steer * agility * dt * (0.35 + state.speed / topSpeed);
+  state.playerX = Math.max(-1.42, Math.min(1.42, state.playerX));
+  state.lean += ((steer || 0) - state.lean) * Math.min(1, dt * 8);
+
+  const meters = (state.speed / 3.6) * dt * 2.1;   // skala arcade biar rute ~3 menit
+  state.distance += meters;
+  state.elapsed += dt;
+  state.score += meters * (1 + state.combo * 0.08);
+
+  // Baterai: boros saat ngebut, regen dari nyelip & SPKLU
+  const drain = (0.16 + Math.pow(state.speed / topSpeed, 2) * 0.85) * (11 - v.battery) / 6;
+  state.battery = Math.max(0, state.battery - drain * dt);
+  if (state.battery <= 0 && state.speed < 4) {
+    return gameOver('🪫 Baterai habis!', `Motor listrikmu berhenti di ${checkpointName()}. Lain kali rajin nyelip tipis buat regen, atau sambar SPKLU ⚡.`);
+  }
+
+  // Checkpoint
+  const idx = CHECKPOINTS.filter((c) => state.distance >= c.at).length - 1;
+  if (idx > state.checkpointIdx) {
+    state.checkpointIdx = idx;
+    showBanner(`📍 ${CHECKPOINTS[idx].name}`);
+    audio.beep(988, 0.12, 'triangle', 0.07);
+  }
+  if (state.distance >= ROUTE_METERS) {
+    state.score += state.battery * 20 + state.health * 300;
+    return gameOver('🏁 SAMPAI PASAR REBO!', `Lebak Bulus → Pasar Rebo tembus pakai ${state.vehicle.name}. Senyap, bersih, tetap nyelip.`);
+  }
+
+  // Spawn makin rapat seiring jarak
+  state.spawnIn -= meters;
+  if (state.spawnIn <= 0) {
+    spawnTraffic();
+    if (Math.random() < 0.45) spawnTraffic(268);
+    state.spawnIn = Math.max(17, 40 - state.distance / 260) * (0.7 + Math.random() * 0.7);
+  }
+  state.pickupIn -= meters;
+  if (state.pickupIn <= 0) { spawnPickup(); state.pickupIn = 750 + Math.random() * 650; }
+
+  state.invuln = Math.max(0, state.invuln - dt);
+  state.shake = Math.max(0, state.shake - dt * 2.4);
+
+  // Lalu lintas
+  for (const t of state.traffic) {
+    const prevZ = t.z;
+    t.z -= ((state.speed - t.speed) / 3.6) * dt * 2.1;
+    const gap = Math.abs(t.x - state.playerX);
+    const overlap = gap < (t.w / 2 + 0.21);
+    if (!t.counted && prevZ > 0 && t.z <= 0) {
+      t.counted = true;
+      if (!overlap && gap < t.w / 2 + 0.52 && state.speed > 38) {
+        state.combo += 1; state.bestCombo = Math.max(state.bestCombo, state.combo);
+        state.nearMisses += 1;
+        const pts = 100 + state.combo * 50;
+        state.score += pts;
+        state.battery = Math.min(100, state.battery + 2);
+        showPopup(`${NEAR_MISS_TEXT[Math.floor(Math.random() * NEAR_MISS_TEXT.length)]} +${pts}`);
+        audio.nearMiss(state.combo);
+      } else if (gap >= t.w / 2 + 0.52) {
+        state.combo = 0;
+      }
+    }
+    if (overlap && t.z > -4.5 && t.z < 4.5 && state.invuln <= 0 && state.speed > 12) {
+      state.health -= 1; state.combo = 0; state.invuln = 1.6; state.shake = 1;
+      state.speed = Math.min(state.speed, t.speed * 0.55);
+      state.playerX += (state.playerX < t.x ? -0.32 : 0.32);
+      audio.crash();
+      if (state.health <= 0) {
+        return gameOver('💥 Bodi penyok total!', `Senggolan terakhir di ${checkpointName()}. Motor listriknya masuk bengkel dulu, ya.`);
+      }
+      showPopup('ADUH! 💥');
+    }
+  }
+  state.traffic = state.traffic.filter((t) => t.z > -22);
+
+  for (const p of state.pickups) {
+    p.z -= (state.speed / 3.6) * dt * 2.1;
+    if (!p.taken && Math.abs(p.z) < 5 && Math.abs(p.x - state.playerX) < 0.42) {
+      p.taken = true;
+      state.battery = Math.min(100, state.battery + 30);
+      state.score += 150;
+      showPopup('⚡ NGECAS +30%');
+      audio.pickup();
+    }
+  }
+  state.pickups = state.pickups.filter((p) => !p.taken && p.z > -15);
+  audio.setSpeed(state.speed, true);
+  updateHud();
+}
+
+function updateHud() {
+  $('score').textContent = Math.floor(state.score).toLocaleString('id-ID');
+  $('combo').textContent = state.combo > 1 ? `COMBO x${state.combo} 🔥` : '';
+  $('speed').textContent = Math.round(state.speed);
+  $('battFill').style.width = `${state.battery}%`;
+  $('battFill').classList.toggle('low', state.battery < 25);
+  $('battText').textContent = `${Math.round(state.battery)}%`;
+  $('health').textContent = '♥'.repeat(Math.max(0, state.health)) + '♡'.repeat(Math.max(0, 4 - state.health));
+  $('checkpoint').textContent = `📍 ${checkpointName()}`;
+  $('routeFill').style.width = `${Math.min(100, state.distance / ROUTE_METERS * 100)}%`;
+  $('routeText').textContent = `${(state.distance / 1000).toFixed(1).replace('.', ',')} / 6,3 km`;
+}
+
+// ---------- Render loop ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  state.time += dt;
+  if (state.mode === 'playing') update(dt);
+  else if (state.mode === 'menu') { state.distance += dt * 14; state.speed = 0; } // latar jalan pelan di menu
+  ctx.save();
+  if (state.shake > 0) ctx.translate((Math.random() - 0.5) * 14 * state.shake, (Math.random() - 0.5) * 10 * state.shake);
+  drawScene(ctx, state);
+  const sorted = [...state.traffic].sort((a, b) => b.z - a.z);
+  for (const p of state.pickups) drawPickup(ctx, state, p);
+  for (const t of sorted) drawTrafficVehicle(ctx, state, t);
+  if (state.mode !== 'menu') {
+    if (!(state.invuln > 0 && Math.floor(state.time * 10) % 2 === 0)) drawPlayer(ctx, state);
+  }
+  ctx.restore();
+  requestAnimationFrame(frame);
+}
+
+// ---------- Input ----------
+window.addEventListener('keydown', (e) => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+  state.keys[e.code] = true;
+  if (e.code === 'Space' && state.mode === 'playing') audio.horn();
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (state.mode === 'playing') pause(true); else if (state.mode === 'paused') pause(false);
+  }
+  if (e.code === 'Enter' && state.mode === 'menu') start();
+  if (e.code === 'Enter' && state.mode === 'over') start();
+});
+window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
+
+function bindTouch(id, key) {
+  const el = $(id);
+  const on = (e) => { e.preventDefault(); state.touch[key] = true; el.classList.add('on'); };
+  const off = (e) => { e.preventDefault(); state.touch[key] = false; el.classList.remove('on'); };
+  el.addEventListener('pointerdown', on);
+  el.addEventListener('pointerup', off);
+  el.addEventListener('pointercancel', off);
+  el.addEventListener('pointerleave', off);
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+bindTouch('btnLeft', 'left'); bindTouch('btnRight', 'right');
+bindTouch('btnGas', 'gas'); bindTouch('btnBrake', 'brake');
+$('btnHorn').addEventListener('click', () => { audio.ensure(); audio.horn(); });
+
+// Geser jari di layar buat belok
+let swipeX = null;
+canvas.addEventListener('pointerdown', (e) => { swipeX = e.clientX; });
+canvas.addEventListener('pointermove', (e) => {
+  if (swipeX === null || state.mode !== 'playing') return;
+  const dx = e.clientX - swipeX;
+  state.playerX = Math.max(-1.42, Math.min(1.42, state.playerX + dx / 160));
+  state.lean = Math.max(-1, Math.min(1, dx / 40));
+  swipeX = e.clientX;
+});
+window.addEventListener('pointerup', () => { swipeX = null; });
+
+$('startBtn').addEventListener('click', start);
+$('restartBtn').addEventListener('click', start);
+$('changeBtn').addEventListener('click', toMenu);
+$('quitBtn').addEventListener('click', toMenu);
+$('resumeBtn').addEventListener('click', () => pause(false));
+$('pauseBtn').addEventListener('click', () => { if (state.mode === 'playing') pause(true); else if (state.mode === 'paused') pause(false); });
+$('soundBtn').addEventListener('click', () => {
+  audio.ensure();
+  $('soundBtn').textContent = audio.toggle() ? '🔊' : '🔇';
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && state.mode === 'playing') pause(true); });
+
+// ---------- Boot ----------
+resize();
+buildMenu();
+requestAnimationFrame(frame);
+window.__nyelipReady = true;
+$('loading').remove();
