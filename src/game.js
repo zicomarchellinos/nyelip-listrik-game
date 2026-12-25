@@ -503,6 +503,7 @@ function hubBest(id) {
 }
 function markPlayed(id) {
   try { localStorage.setItem('chainlyGamesLast', JSON.stringify({ id, at: Date.now() })); } catch { /* abaikan */ }
+  const d = hubDaily(); if (!d.played.includes(id)) { d.played.push(id); hubDailySave(d); }
 }
 function openHubGame(id) {
   const g = HUB_GAMES.find((x) => x.id === id);
@@ -512,9 +513,152 @@ function openHubGame(id) {
   if (id === 'racing') { showRacing(true); return; }
   location.href = g.href;
 }
+
+// Metadata tampilan super-app: rating/pemain adalah angka demo (dilabeli di UI).
+const HUB_META = {
+  racing:{rating:4.9,players:'12,4 rb',hue:210,badge:'🔥 #1 Populer'}, stumble:{rating:4.8,players:'9,8 rb',hue:350,badge:'🌐 Online'},
+  maze:{rating:4.7,players:'3,1 rb',hue:150}, flap:{rating:4.6,players:'2,8 rb',hue:195}, pinball:{rating:4.7,players:'1,9 rb',hue:275},
+  word:{rating:4.8,players:'2,2 rb',hue:35}, match:{rating:4.9,players:'5,6 rb',hue:320,badge:'🧩 Favorit'}, snake:{rating:4.6,players:'3,4 rb',hue:120},
+  breaker:{rating:4.5,players:'1,7 rb',hue:15}, tangkap:{rating:4.6,players:'2,5 rb',hue:45}, memory:{rating:4.7,players:'1,8 rb',hue:260},
+  shooter:{rating:4.8,players:'4,2 rb',hue:230}, runner:{rating:4.7,players:'4,9 rb',hue:175,badge:'🆕 Baru'}, catur:{rating:4.9,players:'1,5 rb',hue:90,badge:'♟️ Strategi'},
+};
+const hubMeta=(g)=>HUB_META[g.id]||{rating:4.5,players:'1 rb',hue:210};
+const DAILY_KEY='chainlyGamesDailyV6';
+function hubDaily(){
+  const today=new Date().toISOString().slice(0,10);
+  let d=null; try{d=JSON.parse(localStorage.getItem(DAILY_KEY)||'null')}catch{}
+  if(!d||d.date!==today){
+    const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+    d={date:today,claimed:false,streak:(d&&d.lastClaim===y)?(d.streak||0):0,lastClaim:d?.lastClaim||null,played:[],fav:false,search:false};
+    hubDailySave(d);
+  }
+  return d;
+}
+function hubDailySave(d){try{localStorage.setItem(DAILY_KEY,JSON.stringify(d))}catch{}}
+function hubPoints(){
+  try{const p=JSON.parse(localStorage.getItem('chainly_points')||'null');return Number(p?.balance||0)}catch{return 0}
+}
+function addHubPoints(n){
+  try{const p=JSON.parse(localStorage.getItem('chainly_points')||'{"balance":0,"demo":true,"ledger":[]}');
+    p.balance=Number(p.balance||0)+n;p.demo=true;p.ledger=[...(p.ledger||[]),{label:'Hadiah harian Chainly Games',amount:n,at:new Date().toISOString()}].slice(-30);
+    localStorage.setItem('chainly_points',JSON.stringify(p));}catch{}
+}
+function hubCardHtml(g,favs,row=false){
+  const m=hubMeta(g),best=hubBest(g.id),fav=favs.includes(g.id);
+  const cardAttr=row?`data-row-card="${g.id}"`:`data-hub-card="${g.id}"`;
+  const playAttr=row?`data-row-play="${g.id}"`:`data-hub-play="${g.id}"`;
+  const favAttr=row?`data-row-fav="${g.id}"`:`data-hub-fav="${g.id}"`;
+  return `<article class="hub-card${g.featured&&!row?' featured':''}${row?' row-card':''}" ${cardAttr}>
+    <div class="game-cover" style="--hue:${m.hue}"><span class="cover-ico" aria-hidden="true">${g.ico}</span>
+      ${m.badge?`<span class="cover-badge">${m.badge}</span>`:''}
+      <button type="button" class="hub-fav${fav?' on':''}" ${favAttr} aria-label="${fav?'Hapus dari':'Tambah ke'} favorit ${esc(g.title)}" aria-pressed="${fav}">${fav?'⭐':'☆'}</button>
+    </div>
+    <div class="hub-card-body">
+      <span class="hub-tag">${g.tag}</span><h3>${esc(g.title)}</h3>
+      ${row?'':`<p>${esc(g.desc)}</p>`}
+      <div class="hub-meta"><span>⭐ ${String(m.rating).replace('.',',')}</span><span>👥 ${m.players} demo</span></div>
+      <div class="hub-best">🏆 Skor terbaik: ${best.toLocaleString('id-ID')}</div>
+      <button type="button" class="hub-play" ${playAttr}>▶ Main</button>
+    </div></article>`;
+}
+function bindHubCards(root){
+  if(!root)return;
+  root.querySelectorAll('[data-hub-play],[data-row-play]').forEach((b)=>
+    b.addEventListener('click',()=>openHubGame(b.dataset.hubPlay||b.dataset.rowPlay)));
+  root.querySelectorAll('[data-hub-fav],[data-row-fav]').forEach((b)=>
+    b.addEventListener('click',()=>{
+      const cur=hubFavs(),id=b.dataset.hubFav||b.dataset.rowFav;
+      const next=cur.includes(id)?cur.filter((x)=>x!==id):[...cur,id];
+      try{localStorage.setItem('chainlyGamesFavs',JSON.stringify(next))}catch{}
+      const d=hubDaily();d.fav=true;hubDailySave(d);
+      renderHub();
+    }));
+}
+let carouselIdx=0,carouselTimer=0;
+function renderCarousel(){
+  const el=$('hubCarousel');if(!el)return;
+  const d=hubDaily();
+  const slides=[
+    {id:'stumble',kicker:'🌐 PARTY ONLINE',title:'Santa Stumble Party',desc:'16 pembalap, 3 ronde eliminasi, rebut mahkota bareng teman pakai kode room!',cta:'▶ Main Sekarang',hue:350,ico:'🎅🏃'},
+    {id:'racing',kicker:'🏁 UNGGULAN',title:'ChainlyRacing',desc:'Turnamen 8 pembalap, 6 rute Natal, turbo slipstream & razia polisi.',cta:'▶ Gas Balapan',hue:210,ico:'🏁🎄'},
+    {id:'daily',kicker:'🎁 EVENT NATAL',title:d.claimed?'Hadiah hari ini terklaim ✓':'Hadiah login harian',desc:d.claimed?`Streak ${d.streak} hari. Selesaikan misi harian buat poin tambahan!`:'Klaim Rp25.000 + 50 poin demo hari ini, jaga streak-mu!',cta:d.claimed?'Lihat Misi':'🎁 Klaim Hadiah',hue:140,ico:'🎁🎄'},
+  ];
+  el.innerHTML=slides.map((x,i)=>`<article class="carousel-slide${i===carouselIdx?' active':''}" style="--hue:${x.hue}" data-slide="${i}">
+    <div class="slide-txt"><span class="slide-kicker">${x.kicker}</span><h2>${x.title}</h2><p>${x.desc}</p>
+    <button type="button" class="slide-cta" data-slide-cta="${x.id}">${x.cta}</button></div>
+    <div class="slide-ico" aria-hidden="true">${x.ico}</div></article>`).join('');
+  $('hubDots').innerHTML=slides.map((_,i)=>`<button type="button" class="dot${i===carouselIdx?' active':''}" data-dot="${i}" aria-label="Banner ${i+1}"></button>`).join('');
+  el.querySelectorAll('[data-slide-cta]').forEach((b)=>b.addEventListener('click',()=>{
+    if(b.dataset.slideCta==='daily'){$('hubDaily').scrollIntoView({behavior:state.reducedMotion?'auto':'smooth',block:'center'});}
+    else openHubGame(b.dataset.slideCta);
+  }));
+  $('hubDots').querySelectorAll('[data-dot]').forEach((b)=>b.addEventListener('click',()=>{carouselIdx=Number(b.dataset.dot);renderCarousel();restartCarousel();}));
+  // swipe
+  let sx=null;
+  el.onpointerdown=(e)=>{sx=e.clientX};
+  el.onpointerup=(e)=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;
+    if(Math.abs(dx)>42){carouselIdx=(carouselIdx+(dx<0?1:slides.length-1))%slides.length;renderCarousel();restartCarousel();}};
+  restartCarousel(slides.length);
+}
+function restartCarousel(n=3){
+  clearInterval(carouselTimer);
+  if(state.reducedMotion||state.screen!=='hub')return;
+  carouselTimer=setInterval(()=>{
+    if(document.hidden||state.screen!=='hub')return;
+    carouselIdx=(carouselIdx+1)%n;renderCarousel();
+  },4500);
+}
+function renderDaily(){
+  const el=$('hubDaily');if(!el)return;
+  const d=hubDaily(),favs=hubFavs();
+  const missions=[
+    {done:d.claimed,label:'Klaim hadiah login harian',reward:'Rp25rb + 50 poin'},
+    {done:d.played.length>=1,label:'Main 1 game apa saja',reward:'+20 poin misi'},
+    {done:d.fav||favs.length>0,label:'Favoritkan 1 game ⭐',reward:'+10 poin misi'},
+    {done:d.search,label:'Cari game lewat pencarian',reward:'+10 poin misi'},
+  ];
+  const doneCount=missions.filter((m)=>m.done).length;
+  el.innerHTML=`<div class="daily-head"><div><h2>🎁 Hadiah &amp; Misi Harian</h2>
+    <p>Streak login <b>${d.streak} hari</b> · misi selesai <b>${doneCount}/${missions.length}</b> · saldo demo perangkat ini</p></div>
+    <button type="button" id="dailyClaimBtn" class="daily-claim" ${d.claimed?'disabled':''}>${d.claimed?'✓ Terklaim':'🎁 Klaim Rp25.000'}</button></div>
+    <div class="daily-progress"><div style="width:${doneCount/missions.length*100}%"></div></div>
+    <ul class="mission-list">${missions.map((m)=>`<li class="${m.done?'done':''}"><span>${m.done?'✅':'⬜'}</span>${m.label}<small>${m.reward}</small></li>`).join('')}</ul>`;
+  const btn=$('dailyClaimBtn');
+  if(btn&&!d.claimed)btn.addEventListener('click',()=>{
+    const dd=hubDaily();if(dd.claimed)return;
+    dd.claimed=true;dd.lastClaim=dd.date;dd.streak=(dd.streak||0)+1;hubDailySave(dd);
+    state.wallet+=25000;saveWallet();addHubPoints(50);
+    toast('🎁 Hadiah harian terklaim: Rp25.000 + 50 poin demo. Streak '+dd.streak+' hari!');
+    renderHub();
+  });
+  const badge=$('hubNotifBadge');if(badge)badge.hidden=d.claimed;
+}
 function renderHub() {
   const catsEl = $('hubCats');
   if (!catsEl) return;
+  // Sapaan + dompet super-app
+  const sess=getSession();
+  const firstName=sess?String(sess.name||sess.email).split(/[\s@]/)[0]:'Pemain';
+  const greet=$('hubGreet');if(greet)greet.textContent=`Halo, ${firstName}! 👋`;
+  const av=$('hubAvatar');
+  if(av){const photo=getProfilePhoto();
+    av.innerHTML=`${photo?`<img src="${esc(photo)}" alt="">`:(sess?esc(firstName.charAt(0).toUpperCase()):'🎅')}<span class="sync-dot" data-sync-dot></span>`;}
+  const wv=$('hubWalletVal');if(wv)wv.textContent=rp(state.wallet);
+  const pv=$('hubPointsVal');if(pv)pv.textContent=`⭐ ${hubPoints().toLocaleString('id-ID')} poin`;
+  // Quick menu
+  const quick=$('hubQuick');
+  if(quick){
+    const items=[['balap','🏁','Balap'],['online','🌐','Party Online'],['puzzle','🧩','Puzzle'],['arcade','🕹️','Arcade'],
+      ['strategi','♟️','Strategi'],['favorit','⭐','Favorit'],['leaderboard','🏆','Peringkat'],['semua','🎮','Semua']];
+    quick.innerHTML=items.map(([id,ico,label])=>`<button type="button" class="quick-item${state.hubCat===id?' active':''}" data-quick="${id}">
+      <span class="quick-ico">${ico}</span><span>${label}</span></button>`).join('');
+    quick.querySelectorAll('[data-quick]').forEach((b)=>b.addEventListener('click',()=>{
+      if(b.dataset.quick==='leaderboard'){openLeaderboard();return;}
+      state.hubCat=b.dataset.quick;renderHub();
+      $('hubAllTitle')?.scrollIntoView({behavior:state.reducedMotion?'auto':'smooth'});
+    }));
+  }
+  renderCarousel();renderDaily();
   catsEl.innerHTML = HUB_CATS.map((c) =>
     `<button type="button" class="pick-chip${state.hubCat === c.id ? ' selected' : ''}" data-hub-cat="${c.id}" role="option" aria-selected="${state.hubCat === c.id}">${c.label}</button>`).join('');
   catsEl.querySelectorAll('[data-hub-cat]').forEach((b) => b.addEventListener('click', () => {
@@ -522,37 +666,38 @@ function renderHub() {
   }));
   const favs = hubFavs();
   const q = state.hubQuery.trim().toLowerCase();
-  const list = HUB_GAMES.filter((g) =>
+  const searching=Boolean(q)||state.hubCat!=='semua';
+  document.querySelector('.app-home')?.classList.toggle('searching',searching);
+  // Baris horizontal ala super-app
+  const byId=(id)=>HUB_GAMES.find((g)=>g.id===id);
+  let last=null;try{last=JSON.parse(localStorage.getItem('chainlyGamesLast')||'null')}catch{}
+  const lastGame=last&&byId(last.id);
+  const rows=[
+    {title:'🔥 Sedang Populer',games:[...HUB_GAMES].sort((a,b)=>hubMeta(b).rating-hubMeta(a).rating).slice(0,8)},
+    ...(lastGame?[{title:'▶️ Lanjut Main',games:[lastGame,...HUB_GAMES.filter((g)=>g.id!==lastGame.id).slice(0,5)]}]:[]),
+    ...(favs.length?[{title:'⭐ Favorit Saya',games:favs.map(byId).filter(Boolean)}]:[]),
+    {title:'🎄 Edisi Natal',games:HUB_GAMES.slice(0,10)},
+    {title:'🆕 Terbaru',games:[byId('stumble'),byId('runner'),byId('shooter'),byId('catur'),byId('match'),byId('memory')].filter(Boolean)},
+    {title:'🏆 Turnamen & Online',games:[byId('stumble'),byId('racing'),byId('catur'),byId('word')].filter(Boolean)},
+  ];
+  const sec=$('hubSections');
+  if(sec){
+    sec.innerHTML=rows.map((r)=>`<section class="app-row"><div class="row-head"><h2>${r.title}</h2></div>
+      <div class="row-scroll">${r.games.map((g)=>hubCardHtml(g,favs,true)).join('')}</div></section>`).join('');
+    bindHubCards(sec);
+  }
+  let list = HUB_GAMES.filter((g) =>
     (state.hubCat === 'semua' || (state.hubCat === 'favorit' ? favs.includes(g.id) : g.cat === state.hubCat)) &&
     (!q || (g.title + ' ' + g.desc + ' ' + g.tag).toLowerCase().includes(q)));
-  $('hubGames').innerHTML = list.map((g) => {
-    const best = hubBest(g.id);
-    const fav = favs.includes(g.id);
-    return `<article class="hub-card${g.featured ? ' featured' : ''}" data-hub-card="${g.id}">
-      <button type="button" class="hub-fav${fav ? ' on' : ''}" data-hub-fav="${g.id}" aria-label="${fav ? 'Hapus dari' : 'Tambah ke'} favorit ${esc(g.title)}" aria-pressed="${fav}">${fav ? '⭐' : '☆'}</button>
-      <div class="hub-ico" aria-hidden="true">${g.ico}</div>
-      <span class="hub-tag">${g.tag}</span>
-      <h3>${esc(g.title)}</h3>
-      <p>${esc(g.desc)}</p>
-      <div class="hub-best">🏆 Skor terbaik: ${best.toLocaleString('id-ID')}</div>
-      <button type="button" class="hub-play" data-hub-play="${g.id}">▶ Main ${esc(g.title)}</button>
-    </article>`;
-  }).join('');
+  const sort=$('hubSort')?.value||'populer';
+  list=[...list].sort((a,b)=>sort==='nama'?a.title.localeCompare(b.title)
+    :sort==='rating'?hubMeta(b).rating-hubMeta(a).rating
+    :sort==='skor'?hubBest(b.id)-hubBest(a.id)
+    :(b.featured?1:0)-(a.featured?1:0)||hubMeta(b).rating-hubMeta(a).rating);
+  const count=$('hubCount');if(count)count.textContent=`(${list.length})`;
+  $('hubGames').innerHTML = list.map((g) => hubCardHtml(g,favs)).join('');
   $('hubEmpty').hidden = list.length > 0;
-  $('hubGames').querySelectorAll('[data-hub-play]').forEach((b) =>
-    b.addEventListener('click', () => openHubGame(b.dataset.hubPlay)));
-  $('hubGames').querySelectorAll('[data-hub-fav]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const cur = hubFavs();
-      const id = b.dataset.hubFav;
-      const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
-      try { localStorage.setItem('chainlyGamesFavs', JSON.stringify(next)); } catch { /* abaikan */ }
-      renderHub();
-    }));
-  // Terakhir dimainkan
-  let last = null;
-  try { last = JSON.parse(localStorage.getItem('chainlyGamesLast') || 'null'); } catch { /* abaikan */ }
-  const lastGame = last && HUB_GAMES.find((g) => g.id === last.id);
+  bindHubCards($('hubGames'));
   const lastEl = $('hubLastPlayed');
   if (lastGame) {
     lastEl.hidden = false;
@@ -589,7 +734,17 @@ function showRacing(pushHash = true) {
   $('menu').scrollTop = 0;
 }
 window.__chainlyGames = { showHub, showRacing, openHubGame, renderHub, games: HUB_GAMES };
-$('hubSearch').addEventListener('input', (e) => { state.hubQuery = e.target.value; renderHub(); });
+$('hubSearch').addEventListener('input', (e) => { state.hubQuery = e.target.value;
+  if(e.target.value.trim()){const d=hubDaily();if(!d.search){d.search=true;hubDailySave(d);}}
+  renderHub(); });
+$('hubSort')?.addEventListener('change', renderHub);
+$('hubAvatar')?.addEventListener('click', () => window.__chainlyProfile?.open());
+$('hubWalletChip')?.addEventListener('click', () => window.__chainlyProfile?.open());
+$('hubNotifBtn')?.addEventListener('click', () => {
+  const d=hubDaily();
+  toast(d.claimed?'🔔 Hadiah harian sudah terklaim. Selesaikan misi buat poin tambahan!':'🎁 Hadiah harian Rp25.000 + 50 poin belum diklaim!');
+  $('hubDaily')?.scrollIntoView({behavior:state.reducedMotion?'auto':'smooth',block:'center'});
+});
 $('backHubBtn').addEventListener('click', () => showHub());
 $('pauseHubBtn').addEventListener('click', () => showHub());
 $('overHubBtn').addEventListener('click', () => showHub());
@@ -602,7 +757,7 @@ document.querySelectorAll('#tabbar .tab-btn').forEach((b) => b.addEventListener(
   if (tab === 'home') { showHub(); }
   else if (tab === 'games') {
     if (state.screen !== 'hub') showHub(false);
-    document.querySelector('.hub-list-title')?.scrollIntoView({ behavior: state.reducedMotion ? 'auto' : 'smooth' });
+    document.getElementById('hubAllTitle')?.scrollIntoView({ behavior: state.reducedMotion ? 'auto' : 'smooth' });
   } else if (tab === 'leaderboard') { openLeaderboard(); }
   else if (tab === 'profile') {
     window.__chainlyProfile?.open();
@@ -1336,8 +1491,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '5.2.0';
-const APP_BUILD = 'chainlygames-5.2.0-20261225';
+const APP_VERSION = '6.0.0';
+const APP_BUILD = 'chainlygames-6.0.0-20261225';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.

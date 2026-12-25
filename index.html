@@ -139,27 +139,50 @@
 
 
   <section id="hub" class="overlay" aria-label="Halaman utama Chainly Games">
-    <div class="hub-inner">
-      <p class="kicker">🎄 SUPER APP GAME CHAINLY · SATU LINK, SEMUA GAME 🎅</p>
-      <h1 class="hub-title">Chainly<span>Games</span></h1>
-      <p class="hub-sub">Halo! Mau main apa hari ini? Balapan motor listrik lawan 7 rival AI, atau mini game Santa — semua di sini, satu akun <b>ChainlySSO</b> untuk semuanya. 🎁</p>
-      <div id="hubAccountBar" aria-live="polite"></div>
-      <div id="hubLastPlayed" class="hub-last" hidden></div>
-      <div class="hub-tools">
-        <label class="hub-search">🔎 <input id="hubSearch" type="search" placeholder="Cari game…" aria-label="Cari game" autocomplete="off"></label>
-        <div id="hubCats" class="chip-row" role="listbox" aria-label="Kategori game"></div>
+    <div class="hub-inner app-home">
+      <div class="app-head">
+        <button type="button" id="hubAvatar" class="app-avatar" aria-label="Buka profil ChainlySSO">🎅<span class="sync-dot" data-sync-dot></span></button>
+        <div class="app-greet">
+          <p class="app-hello" id="hubGreet">Halo, Pemain! 👋</p>
+          <p class="app-subline"><span data-sso-sync>● ChainlySSO</span> · 14 game · Edisi Natal 🎄</p>
+        </div>
+        <button type="button" id="hubWalletChip" class="wallet-chip" aria-label="Dompet dan poin Chainly">💰 <b id="hubWalletVal">Rp0</b><small id="hubPointsVal">⭐ 0 poin</small></button>
+        <button type="button" id="hubNotifBtn" class="app-icon-btn" aria-label="Notifikasi dan hadiah harian">🔔<span id="hubNotifBadge" class="notif-badge" hidden>1</span></button>
       </div>
-      <h2 class="hub-list-title">🎮 List Game</h2>
+      <div id="hubAccountBar" aria-live="polite"></div>
+      <div class="hub-tools">
+        <label class="hub-search">🔎 <input id="hubSearch" type="search" placeholder="Cari game, kategori, atau kata kunci…" aria-label="Cari game" autocomplete="off"></label>
+      </div>
+      <div class="hub-home-only">
+        <div id="hubCarousel" class="app-carousel" aria-label="Game unggulan"></div>
+        <div id="hubDots" class="carousel-dots" aria-hidden="true"></div>
+        <nav id="hubQuick" class="quick-menu" aria-label="Menu cepat kategori game"></nav>
+        <section id="hubDaily" class="daily-card" aria-label="Hadiah dan misi harian"></section>
+        <div id="hubSections"></div>
+      </div>
+      <div id="hubLastPlayed" class="hub-last" hidden></div>
+      <div class="all-games-head">
+        <h2 class="hub-list-title" id="hubAllTitle">🎮 Semua Game <span id="hubCount"></span></h2>
+        <label class="sort-wrap">Urutkan
+          <select id="hubSort" aria-label="Urutkan game">
+            <option value="populer">🔥 Terpopuler</option>
+            <option value="rating">⭐ Rating</option>
+            <option value="skor">🏆 Skor saya</option>
+            <option value="nama">🔤 Nama A–Z</option>
+          </select>
+        </label>
+      </div>
+      <div id="hubCats" class="chip-row app-filter" role="listbox" aria-label="Kategori game"></div>
       <div id="hubGames" class="hub-games"></div>
       <p id="hubEmpty" class="hub-empty" hidden>Game tidak ditemukan. Coba kata kunci atau kategori lain ya 🎄</p>
       <div class="hub-actions">
         <button id="hubLeaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
-        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v5.2.0</button>
+        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.0.0</button>
         <button id="hubFsBtn" type="button" class="ghost-btn">⛶ Layar Penuh</button>
         <button id="hubBgBtn" type="button" class="ghost-btn">🎅 Background Santa: Nyala</button>
         <button id="hubProfileBtn" type="button" class="ghost-btn">👤 Profil ChainlySSO</button>
       </div>
-      <p class="hub-foot">🎵 Musik Natal public domain · 📊 FPS &amp; koneksi di bar atas · skor tersimpan di perangkat ini · Selamat Natal! 🎁❄️</p>
+      <p class="hub-foot">🎵 Musik Natal public domain · 📊 FPS &amp; koneksi di bar atas · saldo, poin &amp; skor demo tersimpan di perangkat ini · Selamat Natal! 🎁❄️</p>
     </div>
   </section>
 
@@ -187,7 +210,7 @@
         <p id="raceProfileLine" class="controls-hint"></p>
         <div class="menu-row">
           <button id="garageBtn" type="button" class="ghost-btn">🔧 Garasi: Upgrade &amp; Kustomisasi</button>
-          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v5.2.0</button>
+          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v6.0.0</button>
         </div>
         <h2>⚙️ Kualitas &amp; Controller</h2>
         <div id="qualityRow" class="chip-row center-row" role="listbox" aria-label="Kualitas grafis"></div>

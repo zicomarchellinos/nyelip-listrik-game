@@ -1,6 +1,6 @@
 {
-  "version": "5.2.0",
-  "buildId": "chainlygames-5.2.0-20261225",
+  "version": "6.0.0",
+  "buildId": "chainlygames-6.0.0-20261225",
   "releasedAt": "2026-12-25",
-  "notes": "Santa Stumble Party di-improve: 4 map (Kampung Natal, Pabrik Mainan Santa, Kutub Utara Es, final Pohon Natal Raksasa), karakter lebih lucu + aksesori, lobby/HUD baru, mode spectate, pause, rematch, controller joystick analog floating, dan banyak perbaikan bug. Total 14 game di Chainly Games."
+  "notes": "Chainly Games v6: halaman utama redesign super-app mobile — sapaan + profil ChainlySSO, dompet & poin, pencarian, carousel game unggulan, menu cepat kategori, hadiah & misi harian, baris game Populer/Lanjut Main/Favorit/Edisi Natal/Terbaru/Online, semua game dengan filter sticky + urutan, kartu cover portrait, dan bottom navigation ala aplikasi mobile. Total 14 game."
 }

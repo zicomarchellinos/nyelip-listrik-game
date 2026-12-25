@@ -1,4 +1,4 @@
-// Smoke test Chainly Games super-app hub v5.2.0.
+// Smoke test Chainly Games super-app hub v6.0.0.
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 const base = process.argv[2] || 'http://localhost:5178/';
@@ -37,7 +37,25 @@ check('title Chainly Games', (await ev('document.title')).includes('Chainly Game
 check('brand Chainly Games', (await ev('document.querySelector(".brand").textContent')).includes('Games'));
 check('list 14 games', await ev('document.querySelectorAll("[data-hub-card]").length') === 14);
 check('featured racing card', await ev('!!document.querySelector("[data-hub-card=racing].featured")'));
-check('version 5.2.0', await ev('__game.appVersion') === '5.2.0', await ev('__game.appVersion'));
+check('app greeting+wallet', await ev('document.getElementById("hubGreet").textContent.includes("Halo") && document.getElementById("hubWalletVal").textContent.includes("Rp")'));
+check('carousel slide+dots', await ev('document.querySelectorAll(".carousel-slide").length===3 && document.querySelectorAll("#hubDots .dot").length===3'));
+await ev('document.querySelectorAll("#hubDots .dot")[1].click()'); await sleep(250);
+check('carousel dot switches', await ev('document.querySelector(".carousel-slide.active").dataset.slide==="1"'));
+check('quick menu 8', await ev('document.querySelectorAll("[data-quick]").length')===8);
+check('daily card+claim btn', await ev('!!document.getElementById("dailyClaimBtn") && document.querySelectorAll(".mission-list li").length===4'));
+const walletBefore = await ev('__game.wallet');
+await ev('document.getElementById("dailyClaimBtn").click()'); await sleep(300);
+check('daily claim +Rp25rb', await ev('__game.wallet') === walletBefore + 25000, String(walletBefore));
+check('daily claimed persists', await ev('JSON.parse(localStorage.getItem("chainlyGamesDailyV6")).claimed===true'));
+check('home rows >=4', await ev('document.querySelectorAll(".app-row").length')>=4);
+check('row cards present', await ev('document.querySelectorAll("[data-row-card]").length')>=20);
+await ev('document.querySelector("[data-quick=puzzle]").click()'); await sleep(350);
+check('quick puzzle filters', await ev('document.querySelectorAll("[data-hub-card]").length')===2);
+await ev('document.querySelector("[data-quick=semua]").click()'); await sleep(250);
+await ev('(()=>{const s=document.getElementById("hubSort");s.value="nama";s.dispatchEvent(new Event("change",{bubbles:true}))})()'); await sleep(250);
+check('sort nama first', (await ev('document.querySelector("[data-hub-card] h3").textContent')).startsWith('Catur'));
+await ev('(()=>{const s=document.getElementById("hubSort");s.value="populer";s.dispatchEvent(new Event("change",{bubbles:true}))})()'); await sleep(250);
+check('version 6.0.0', await ev('__game.appVersion') === '6.0.0', await ev('__game.appVersion'));
 check('FPS pill present', /FPS/.test(await ev('document.getElementById("fpsVal").textContent')));
 check('auth url ok', (await ev('window.__nyelipAuthUrl("login")')).includes('authorize=nyelip-listrik'));
 await shot('hub-desktop.png');
@@ -86,6 +104,9 @@ check('auth return -> racing', await ev('__game.screen==="racing"'), await ev('_
 // back to hub, mobile viewport
 await ev('document.getElementById("backHubBtn").click()'); await sleep(300);
 check('back button -> hub', await ev('!document.getElementById("hub").hidden'));
+await ev('document.getElementById("hubAvatar").click()'); await sleep(400);
+check('avatar opens profile panel', await ev('!!document.querySelector(".profile-panel, #profilePanel, [class*=profile]") && document.body.textContent.includes("ChainlySSO")'));
+await ev('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))'); await sleep(300);
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 await sleep(600);
 check('mobile tabbar visible', await ev('getComputedStyle(document.getElementById("tabbar")).display==="flex"'));
