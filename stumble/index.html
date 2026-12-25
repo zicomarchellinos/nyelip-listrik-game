@@ -148,6 +148,7 @@ input[type=range]{width:130px;accent-color:#dc2626}
     <button class="act" id="jumpBtn" type="button">⬆️<br>LOMPAT</button>
   </div>
 </div>
+<script src="../src/wallet.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -284,7 +285,7 @@ function makeRacer(name,isPlayer,idx,remoteId){
     skill:rand(.86,1.08),lane:rand(-4,4),tumble:0,finished:false,finishRank:0,finishTime:0,checkpoint:0,checkpointX:0,anim:rand(0,6),diveCd:0,accessory:isPlayer?accessory:['none','hat','glasses','scarf','star'][idx%5],landTimer:0,coyote:0,jumpBuffer:0,invuln:0,stuckAt:0,lastZ:0,falls:0,eliminated:false};
 }
 let player=null;
-function startMatch(online=false,remotePlayers=[]){state.online=online;state.round=1;state.qualified=[];state.ended=false;state.rewarded=false;
+function startMatch(online=false,remotePlayers=[]){state.matchStartedAt=Date.now();state.online=online;state.round=1;state.qualified=[];state.ended=false;state.rewarded=false;
   state.mapStart=mapPick==='acak'?Math.floor(Math.random()*3):Math.max(0,MAPS.findIndex(m=>m.id===mapPick));
   setupRound(remotePlayers);}
 function setupRound(remotePlayers){
@@ -468,7 +469,9 @@ function finishMatch(sorted,playerRank){
   if(state.rewarded)return;state.rewarded=true;
   state.screen='result';
   const winner=sorted[0],won=winner===player;
-  const reward=won?500000:playerRank<=4?150000:playerRank<=8?50000:10000;
+  let reward=won?25000:playerRank<=4?15000:playerRank<=8?8000:2000,rewardPts=0,rewardNote='';
+  if(window.ChainlyWallet){const res=ChainlyWallet.earn('stumble',Math.max(1,(17-playerRank)*50),{rank:playerRank,durationSec:state.matchStartedAt?(Date.now()-state.matchStartedAt)/1000:undefined,sessionId:'stumble-'+(state.matchStartedAt||Date.now())});
+    if(res.ok){reward=res.amount;rewardPts=res.points;rewardNote=res.cooling?' (cooldown: poin saja)':' masuk dompet Chainly Games, bisa ditarik ke ChainlyBank';}}
   const score=(won?1000:0)+(17-playerRank)*50+state.round*100;
   try{
     const scores=JSON.parse(localStorage.getItem('santaMiniScores')||'{}');
@@ -479,7 +482,7 @@ function finishMatch(sorted,playerRank){
   $('resultTitle').textContent=won?'👑 KAMU JUARA!':playerRank<=4?'🏆 Finalis Hebat!':'🎄 Pertandingan Selesai';
   $('resultSub').textContent='Posisi kamu #'+playerRank+' dari '+state.racers.length+' · Juara: '+winner.name;
   $('podium').innerHTML=sorted.slice(0,3).map((r,i)=>`<div class="pod" style="height:${118-i*22}px"><div style="font-size:34px">${['👑','🥈','🥉'][i]}</div>${r.name}<br><small>#${i+1}</small></div>`).join('');
-  $('rewardLabel').innerHTML='🎁 Hadiah: <b>Rp'+reward.toLocaleString('id-ID')+'</b> · Skor '+score.toLocaleString('id-ID')+'<br>🏃 Ronde dicapai: '+state.round+'/3 · 💨 Jatuh: '+(player.falls||0)+'x · 🗺️ Map final: '+state.course.map.icon+' '+state.course.map.name;
+  $('rewardLabel').innerHTML='🎁 Hadiah Play-to-Earn demo: <b>Rp'+reward.toLocaleString('id-ID')+'</b>'+(rewardPts?' +'+rewardPts+' poin':'')+rewardNote+' · Skor '+score.toLocaleString('id-ID')+'<br>🏃 Ronde dicapai: '+state.round+'/3 · 💨 Jatuh: '+(player.falls||0)+'x · 🗺️ Map final: '+state.course.map.icon+' '+state.course.map.name;
   $('hud').style.display='none';$('progressWrap').style.display='none';$('touchControls').style.display='none';joyZone.style.display='none';$('pauseBtn').classList.add('hidden');$('spectateBar').style.display='none';
   $('resultPanel').classList.remove('hidden');showBest();
   if(net.host)netBroadcast({type:'result',winner:winner.name});

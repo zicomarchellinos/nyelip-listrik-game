@@ -558,6 +558,7 @@ function hubCardHtml(g,favs,row=false){
       ${row?'':`<p>${esc(g.desc)}</p>`}
       <div class="hub-meta"><span>⭐ ${String(m.rating).replace('.',',')}</span><span>👥 ${m.players} demo</span></div>
       <div class="hub-best">🏆 Skor terbaik: ${best.toLocaleString('id-ID')}</div>
+      <div class="hub-earn">💰 Play-to-Earn demo: ${esc(window.ChainlyWallet?.REWARDS[g.id]?.range || '')}</div>
       <button type="button" class="hub-play" ${playAttr}>▶ Main</button>
     </div></article>`;
 }
@@ -628,6 +629,7 @@ function renderDaily(){
     const dd=hubDaily();if(dd.claimed)return;
     dd.claimed=true;dd.lastClaim=dd.date;dd.streak=(dd.streak||0)+1;hubDailySave(dd);
     state.wallet+=25000;saveWallet();addHubPoints(50);
+    window.ChainlyWallet?.record({id:window.ChainlyWallet.genRef('CG'),at:new Date().toISOString(),kind:'daily',label:'🎁 Hadiah login harian',amount:25000,points:50,balanceAfter:state.wallet});
     toast('🎁 Hadiah harian terklaim: Rp25.000 + 50 poin demo. Streak '+dd.streak+' hari!');
     renderHub();
   });
@@ -643,7 +645,9 @@ function renderHub() {
   const av=$('hubAvatar');
   if(av){const photo=getProfilePhoto();
     av.innerHTML=`${photo?`<img src="${esc(photo)}" alt="">`:(sess?esc(firstName.charAt(0).toUpperCase()):'🎅')}<span class="sync-dot" data-sync-dot></span>`;}
+  if(window.ChainlyWallet)state.wallet=window.ChainlyWallet.balance();
   const wv=$('hubWalletVal');if(wv)wv.textContent=rp(state.wallet);
+  renderP2E();applyCatsHidden();
   const pv=$('hubPointsVal');if(pv)pv.textContent=`⭐ ${hubPoints().toLocaleString('id-ID')} poin`;
   // Quick menu
   const quick=$('hubQuick');
@@ -739,7 +743,7 @@ $('hubSearch').addEventListener('input', (e) => { state.hubQuery = e.target.valu
   renderHub(); });
 $('hubSort')?.addEventListener('change', renderHub);
 $('hubAvatar')?.addEventListener('click', () => window.__chainlyProfile?.open());
-$('hubWalletChip')?.addEventListener('click', () => window.__chainlyProfile?.open());
+$('hubWalletChip')?.addEventListener('click', () => openWallet());
 $('hubNotifBtn')?.addEventListener('click', () => {
   const d=hubDaily();
   toast(d.claimed?'🔔 Hadiah harian sudah terklaim. Selesaikan misi buat poin tambahan!':'🎁 Hadiah harian Rp25.000 + 50 poin belum diklaim!');
@@ -925,8 +929,13 @@ function settleRaceRewards(finished) {
       notes.push(`🎯 Tantangan harian SELESAI! Bonus ${rp(d.reward)}`);
     }
   }
-  state.wallet += reward; saveWallet(); saveRaceProfile();
-  notes.push(`💰 Dapat ${rp(reward)} · dompet sekarang ${rp(state.wallet)} (bisa buat upgrade di Garasi)`);
+  const earnRes=window.ChainlyWallet
+    ? window.ChainlyWallet.earn('racing', Math.floor(state.score), { amountOverride: reward, durationSec: state.elapsed, toast:false })
+    : null;
+  if(earnRes&&earnRes.ok){state.wallet=earnRes.balance;notes.push(`💰 Play-to-Earn demo: +${rp(earnRes.amount)} +${earnRes.points} poin · dompet sekarang ${rp(state.wallet)} (bisa upgrade di Garasi / tarik ke ChainlyBank)`);}
+  else if(earnRes&&earnRes.reason==='cooldown'){state.wallet=earnRes.balance;notes.push(`⭐ Reward Rp balap lagi cooldown (maks 6x/jam), +${earnRes.points} poin masuk dompet.`);}
+  else{state.wallet+=reward;saveWallet();notes.push(`💰 Dapat ${rp(reward)} · dompet sekarang ${rp(state.wallet)} (bisa buat upgrade di Garasi)`);}
+  saveRaceProfile();
   return notes.join('\n');
 }
 function gameOver(title, text, finished = false) {
@@ -1466,6 +1475,11 @@ window.addEventListener('storage', (e) => {
   if (['chainlyid_session', 'chainlyid_profile', 'chainlyid_activity', 'chainlyid_consents'].includes(e.key)) {
     renderAccount(); renderHub();
   }
+  if (['nyelipRaceProfile', 'chainly_points', 'chainlyGamesWalletLedger', 'chainlybank_state'].includes(e.key)) {
+    if (window.ChainlyWallet) state.wallet = window.ChainlyWallet.balance();
+    renderHub();
+    if (!$('walletOverlay')?.hidden) renderWallet();
+  }
 });
 
 // ---------- 🎮 Preferensi controller ----------
@@ -1491,8 +1505,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '6.0.0';
-const APP_BUILD = 'chainlygames-6.0.0-20261225';
+const APP_VERSION = '6.3.0';
+const APP_BUILD = 'chainlygames-6.3.0-20261225';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1522,8 +1536,7 @@ async function checkVersion(manual = false) {
       $('versionMenuBtn').textContent = `🔄 Update v${data.version} tersedia! Tap buat update`;
       $('hubVersionBtn').textContent = `🔄 Update v${data.version} tersedia! Tap buat update`;
       if (manual) {
-        toast(`🔄 Versi baru v${data.version} ditemukan. Membersihkan cache aset & memuat ulang… progres & login tetap aman.`);
-        await clearAssetCacheAndReload(data.buildId);
+        showWhatsNew(data);
       } else {
         toast(`🔄 Ada update Chainly Games v${data.version}. Tap tombol Cek Versi buat update (progres & login tetap aman).`);
       }
@@ -1649,3 +1662,242 @@ $('loadStartBtn').hidden = false;
 $('loadStartBtn').addEventListener('click', () => { audio.ensure(); audio.bells(); dismissLoading(); });
 loadEl.addEventListener('click', (e) => { if (e.target === loadEl) dismissLoading(); });
 setTimeout(dismissLoading, 750); // tidak memperlambat start; klik GAS buat langsung masuk + suara
+
+// ---------- 💰 Dompet Play-to-Earn demo + tarik/isi ChainlyBank (v6.2.0) ----------
+let walletDir = 'withdraw'; // withdraw | topup
+let walletBusy = false;
+function renderP2E() {
+  const el = $('hubP2E'); if (!el || !window.ChainlyWallet) return;
+  const acct = window.ChainlyWallet.bankAccount();
+  el.innerHTML = `<h2>💰 Play-to-Earn <small>DEMO</small></h2>
+    <p>Semua 14 game sekarang menghasilkan <b>saldo Rp demo + poin</b> tiap selesai main. Saldo game <b>${rp(window.ChainlyWallet.balance())}</b> bisa <b>ditarik ke saldo demo ChainlyBank</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Bukan uang asli/crypto — demo satu browser ini saja.</p>
+    <div class="p2e-actions">
+      <button type="button" id="p2eWithdrawBtn">🏦 Tarik ke ChainlyBank</button>
+      <button type="button" id="p2eWalletBtn" class="ghost">💰 Dompet &amp; Cara Dapat Saldo</button>
+    </div>`;
+  $('p2eWithdrawBtn').addEventListener('click', () => openWallet('withdraw'));
+  $('p2eWalletBtn').addEventListener('click', () => openWallet());
+}
+function walletError(msg) {
+  const e = $('walletError'); if (!e) return;
+  e.hidden = !msg; e.textContent = msg || '';
+}
+function renderWallet() {
+  const W = window.ChainlyWallet; if (!W) return;
+  state.wallet = W.balance();
+  $('walletGameBal').textContent = rp(W.balance());
+  $('walletPointsBal').textContent = '⭐ ' + W.points().toLocaleString('id-ID');
+  const acct = W.bankAccount();
+  $('walletBankBal').textContent = acct ? rp(acct.balance) : 'Belum ada';
+  $('walletDest').innerHTML = acct
+    ? `🏦 Tujuan: <b>ChainlyBank</b> · ${esc(acct.holder)} · No. rek <b>••••${acct.number.slice(-4)}</b> · saldo bank demo <b>${rp(acct.balance)}</b>`
+    : `🏦 Kamu belum punya rekening ChainlyBank di browser ini. Saldo game tetap aman — buat/masuk dulu di <a href="../chainlybank/" target="_blank" rel="noopener">ChainlyBank</a>, lalu kembali ke sini buat tarik saldo.`;
+  $('walletPinWrap').style.display = acct && acct.hasPin ? '' : 'none';
+  $('walletTabWithdraw').classList.toggle('on', walletDir === 'withdraw');
+  $('walletTabTopup').classList.toggle('on', walletDir === 'topup');
+  $('walletSubmit').textContent = walletDir === 'withdraw' ? '🏦 Tarik ke ChainlyBank' : '🎮 Isi dari ChainlyBank';
+  $('walletSubmit').disabled = !acct || walletBusy;
+  $('walletRewardTable').innerHTML = Object.values(W.REWARDS).map((r) =>
+    `<div><span>${esc(r.title)}</span><b>${esc(r.range)}</b></div>`).join('');
+  const led = W.ledger();
+  $('walletLedger').innerHTML = led.length ? led.slice(0, 20).map((e) => {
+    const d = new Date(e.at);
+    const when = d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + ' ' +
+      d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    const amt = e.amount ? `<span class="${e.amount > 0 ? 'plus' : 'minus'}">${e.amount > 0 ? '+' : '−'}${rp(Math.abs(e.amount))}</span>` : '';
+    const pts = e.points ? `<span class="${e.points > 0 ? 'plus' : 'minus'}">${e.points > 0 ? '+' : '−'}${Math.abs(e.points)} poin</span>` : '';
+    return `<div><span>${esc(e.label)}<small>${when} · saldo ${rp(e.balanceAfter ?? 0)}${e.ref ? ' · Ref ' + esc(e.ref) : ''}</small></span><span>${amt} ${pts}</span></div>`;
+  }).join('') : '<div><span>Belum ada transaksi. Main game apa saja buat dapat saldo Play-to-Earn demo 🎮</span></div>';
+  const wv = $('hubWalletVal'); if (wv) wv.textContent = rp(W.balance());
+  const pv = $('hubPointsVal'); if (pv) pv.textContent = `⭐ ${W.points().toLocaleString('id-ID')} poin`;
+}
+function openWallet(dir) {
+  if (dir) walletDir = dir;
+  walletError(''); $('walletReceipt').hidden = true;
+  renderWallet();
+  $('walletOverlay').hidden = false;
+}
+function closeWallet() { $('walletOverlay').hidden = true; renderHub(); }
+window.__chainlyWalletUI = { open: openWallet, render: renderWallet };
+$('walletCloseBtn')?.addEventListener('click', closeWallet);
+$('walletOverlay')?.addEventListener('click', (e) => { if (e.target === e.currentTarget) closeWallet(); });
+$('walletTabWithdraw')?.addEventListener('click', () => { walletDir = 'withdraw'; walletError(''); renderWallet(); });
+$('walletTabTopup')?.addEventListener('click', () => { walletDir = 'topup'; walletError(''); renderWallet(); });
+document.querySelectorAll('[data-wamt]').forEach((b) => b.addEventListener('click', () => {
+  const W = window.ChainlyWallet;
+  $('walletAmount').value = b.dataset.wamt === 'all'
+    ? (walletDir === 'withdraw' ? W.balance() : (W.bankAccount()?.balance || 0))
+    : b.dataset.wamt;
+}));
+$('walletConvert')?.addEventListener('click', () => {
+  const W = window.ChainlyWallet;
+  const res = W.convertPoints(W.points());
+  if (!res.ok) { walletError(res.reason === 'below-minimum' ? 'Poin belum cukup: tukar minimal 100 poin = Rp1.000.' : 'Poin tidak cukup.'); return; }
+  walletError(''); state.wallet = res.gamesBalance; renderWallet(); renderHub();
+  toast(`⭐ ${res.points.toLocaleString('id-ID')} poin ditukar jadi ${rp(res.amount)} saldo game demo.`);
+});
+$('walletSubmit')?.addEventListener('click', () => {
+  if (walletBusy) return; // anti dobel-klik
+  const W = window.ChainlyWallet;
+  const amount = Math.round(Number($('walletAmount').value) || 0);
+  const pin = $('walletPin').value.trim();
+  walletError('');
+  if (amount < W.MIN_WITHDRAW) { walletError('Nominal minimal Rp1.000.'); return; }
+  if (walletDir === 'withdraw' && amount > W.balance()) { walletError(`Saldo game tidak cukup (saldo ${rp(W.balance())}).`); return; }
+  if (walletDir === 'topup' && amount > (W.bankAccount()?.balance || 0)) { walletError('Saldo ChainlyBank tidak cukup.'); return; }
+  walletBusy = true; $('walletSubmit').disabled = true;
+  $('walletSubmit').textContent = '⏳ Memproses…';
+  const ref = W.genRef(walletDir === 'withdraw' ? 'CGWD' : 'CGTP');
+  setTimeout(() => {
+    const res = walletDir === 'withdraw' ? W.withdraw(amount, pin, ref) : W.topup(amount, pin, ref);
+    walletBusy = false; $('walletPin').value = '';
+    if (!res.ok) {
+      renderWallet();
+      walletError(res.reason === 'wrong-pin' ? 'PIN ChainlyBank salah. Coba lagi ya.'
+        : res.reason === 'no-bank-account' ? 'Belum ada rekening ChainlyBank di browser ini.'
+        : res.reason === 'insufficient' || res.reason === 'insufficient-bank' ? 'Saldo tidak cukup.'
+        : 'Transaksi gagal, saldo tidak berubah. Coba lagi.');
+      return;
+    }
+    state.wallet = res.gamesBalance;
+    const rc = $('walletReceipt');
+    rc.hidden = false;
+    rc.innerHTML = `✅ <b>${walletDir === 'withdraw' ? 'Penarikan berhasil!' : 'Isi saldo berhasil!'}</b><br>` +
+      `${rp(res.amount)} ${walletDir === 'withdraw' ? 'masuk ke ChainlyBank ••••' + res.account.number.slice(-4) : 'masuk ke dompet Chainly Games'}<br>` +
+      `Saldo game: <b>${rp(res.gamesBalance)}</b> · Saldo ChainlyBank: <b>${rp(res.bankBalance)}</b><br>` +
+      `Ref: <b>${esc(res.ref)}</b> · mutasi tercatat di ChainlyBank &amp; riwayat dompet.`;
+    renderWallet(); renderHub();
+    toast(walletDir === 'withdraw' ? `🏦 ${rp(res.amount)} masuk ke ChainlyBank (demo)` : `🎮 ${rp(res.amount)} masuk dompet game (demo)`);
+  }, 650);
+});
+
+// ---------- 🙈 Hide/unhide pilihan kategori Semua Game ----------
+const CATS_HIDDEN_KEY = 'chainlyGamesCatsHidden';
+function catsHidden() { return localStorage.getItem('chainlyGamesCatsHidden') === '1'; }
+function applyCatsHidden() {
+  const row = $('hubCats'), btn = $('hubCatsToggle'), info = $('hubCatsHiddenInfo');
+  if (!row || !btn) return;
+  const hidden = catsHidden();
+  row.classList.toggle('cats-hidden', hidden);
+  row.setAttribute('aria-hidden', String(hidden));
+  btn.setAttribute('aria-expanded', String(!hidden));
+  btn.setAttribute('aria-label', hidden ? 'Tampilkan pilihan kategori' : 'Sembunyikan pilihan kategori');
+  btn.textContent = hidden ? '👁️' : '⌄';
+  if (info) {
+    const active = HUB_CATS.find((c) => c.id === state.hubCat);
+    info.hidden = !hidden;
+    info.textContent = hidden ? `Kategori: ${active ? active.label : '🎮 Semua'} · tap 👁️ buat tampilkan` : '';
+  }
+}
+$('hubCatsToggle')?.addEventListener('click', () => {
+  localStorage.setItem(CATS_HIDDEN_KEY, catsHidden() ? '0' : '1');
+  applyCatsHidden();
+});
+applyCatsHidden();
+
+// ---------- ℹ️ Tentang Aplikasi + 🕘 Riwayat Versi (v6.3.0) ----------
+const CHANGELOG = [
+  { v: '6.3.0', date: '25 Des 2026', title: 'Tentang Aplikasi & Riwayat Versi', items: [
+    'ℹ️ Halaman Tentang Aplikasi: fitur, ekosistem Chainly, developer, disclaimer demo, lisensi musik & privasi',
+    '🕘 Riwayat Versi lengkap dari v1 sampai sekarang, bisa dicari & dibuka per versi',
+    '🔄 Cek Versi menampilkan ringkasan "Apa yang baru" sebelum update'] },
+  { v: '6.2.0', date: '25 Des 2026', title: 'Play-to-Earn demo + tarik ke ChainlyBank', items: [
+    '💰 Semua 14 game jadi Play-to-Earn DEMO: selesai main dapat saldo Rp demo + poin masuk dompet',
+    '🏦 Tarik saldo game ke saldo demo ChainlyBank (PIN, struk, mutasi & notifikasi di bank) + isi saldo game dari ChainlyBank',
+    '⭐ Tukar poin 100 = Rp1.000, panel dompet berisi riwayat transaksi & tabel reward per game',
+    '🛡️ Anti-farming: skor > 0, durasi minimum, reward penuh maks 6x/jam per game',
+    '🙈 Pilihan kategori Semua Game bisa di-hide/unhide (tersimpan)',
+    '🐛 Hadiah Santa Stumble Party sekarang benar-benar masuk dompet (sebelumnya hanya ditampilkan)'] },
+  { v: '6.0.0', date: '25 Des 2026', title: 'Halaman utama super-app mobile', items: [
+    '📱 Redesign ala super-app: sapaan + dompet/poin, pencarian, carousel game unggulan',
+    '⚡ Menu cepat kategori, hadiah & misi harian, baris Populer/Lanjut Main/Favorit/Edisi Natal/Terbaru/Online',
+    '🎮 Semua Game dengan filter kategori nempel + urutan, kartu cover portrait, bottom navigation'] },
+  { v: '5.2.0', date: '25 Des 2026', title: 'Stumble: maps, karakter, UI/UX', items: [
+    '🗺️ 4 map Santa Stumble Party: Kampung Natal, Pabrik Mainan Santa, Kutub Utara Es, final Pohon Natal Raksasa',
+    '🧑 Karakter lebih lucu: squash-stretch, ekspresi, aksesori, penanda karakter sendiri',
+    '🕹️ Controller joystick analog saja, mode spectate, pause, rematch',
+    '🐛 11 bug diperbaiki (countdown, respawn loop, bot nyangkut, pintu palsu, lompat telat, reward dobel, dll)'] },
+  { v: '5.1.0', date: '25 Des 2026', title: 'Stumble ringan di HP', items: [
+    '📱 Optimasi performa: sprite cache emoji, HUD throttle, AI bot bergiliran, LOD karakter jauh',
+    '⚙️ Setting Kualitas Otomatis/Ringan/Sedang/Tinggi (tes HP lambat 15,5 → 51–55 FPS)'] },
+  { v: '5.0.0', date: '25 Des 2026', title: 'Santa Stumble Party', items: [
+    '🏃 Game party obstacle ala Stumble Guys: 16 peserta lari kaki, 3 ronde eliminasi, rebut mahkota',
+    '🌐 Mode online kode room peer-to-peer + bot pengisi, kostum & emote'] },
+  { v: '4.1.0', date: '25 Des 2026', title: 'Background Santa + profil sinkron', items: [
+    '🎅 Background animasi Santa jalan-jalan membagikan hadiah, diikuti rusa & elf',
+    '👤 Profil bisa diklik + status sinkron ChainlySSO antar-aplikasi di browser yang sama'] },
+  { v: '4.0.0', date: '25 Des 2026', title: '13 game', items: [
+    '🧩 8 game baru: Puzzle Match, Rusa Snake, Santa Breaker, Tangkap Hadiah, Memory Card, Space Shooter, Santa Runner, Catur Santa vs Elf (aturan lengkap + AI)'] },
+  { v: '3.0.0', date: '25 Des 2026', title: 'Chainly Games super-app', items: [
+    '🎮 Halaman utama Chainly Games: daftar game di bawah, favorit, lanjut main terakhir, bottom tab bar',
+    '🔗 Deep-link per game, satu link untuk semua'] },
+  { v: '2.1.0', date: '25 Des 2026', title: 'Musik Natal free lisensi', items: [
+    '🎵 "We Wish You a Merry Christmas" + "Jingle Bells" melodi public domain, aransemen synth orisinal'] },
+  { v: '2.0.0', date: '25 Des 2026', title: 'ChainlyRacing + Santa Mini Games', items: [
+    '🏁 Turnamen 8 pembalap AI, 6 rute, turbo & slipstream, cuaca, upgrade garasi, tantangan harian, polisi razia, kustomisasi',
+    '🚗 Kategori kendaraan: Motor, Mobil, Sepeda, Kendaraan Santa, Rusa',
+    '📊 Indikator FPS + koneksi, kualitas adaptif HP, controller responsif, loading screen Santa',
+    '🔄 Tombol Cek Versi (update = clear cache otomatis, sudah terbaru = tanpa clear)',
+    '🎅 4 Santa Mini Games dalam link yang sama: Maze, Terbang, Pinball, Lawan Kata',
+    '🗑️ Mode survival/open map dihapus sesuai permintaan'] },
+  { v: '1.5.0', date: '25 Des 2026', title: 'Login, leaderboard, controller', items: [
+    '👤 Login/register ChainlySSO + leaderboard (per-perangkat)',
+    '🎮 Controller layar multi-touch + mode fullscreen',
+    '🐛 Fix landscape: jalan & kendaraan terlihat benar di HP miring'] },
+  { v: '1.1.0', date: '25 Des 2026', title: 'Edisi Natal', items: [
+    '🎄 Tema Natal: salju, pohon & lampu Natal, topi Santa, lonceng synth'] },
+  { v: '1.0.0', date: '25 Des 2026', title: 'NYELIP LISTRIK rilis', items: [
+    '🏍️ Game motor listrik terobos macet TB Simatupang: 6 motor, nyelip combo, baterai & SPKLU, checkpoint sampai Pasar Rebo'] },
+];
+function renderChangelog(filter = '') {
+  const q = filter.trim().toLowerCase();
+  const list = CHANGELOG.filter((c) => !q ||
+    (c.v + ' ' + c.title + ' ' + c.items.join(' ')).toLowerCase().includes(q));
+  $('changelogList').innerHTML = list.length ? list.map((c, i) => `
+    <article class="changelog-item" data-version="${c.v}">
+      <button type="button" class="changelog-head" data-changelog-toggle="${c.v}" aria-expanded="${i === 0}">
+        <b>v${c.v}</b><span>${esc(c.title)}</span><small>${c.date}</small>
+        ${c.v === APP_VERSION ? '<span class="changelog-badge">📍 Kamu di sini</span>' : ''}
+        ${i === 0 && !q ? '<span class="changelog-badge latest">Terbaru</span>' : ''}
+        <span aria-hidden="true">${i === 0 ? '⌄' : '›'}</span>
+      </button>
+      <div class="changelog-body" ${i === 0 ? '' : 'hidden'}><ul>${c.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    </article>`).join('')
+    : '<p class="lb-note">Tidak ada versi yang cocok dengan pencarian.</p>';
+  document.querySelectorAll('[data-changelog-toggle]').forEach((b) => b.addEventListener('click', () => {
+    const body = b.parentElement.querySelector('.changelog-body');
+    const open = body.hidden;
+    body.hidden = !open;
+    b.setAttribute('aria-expanded', String(open));
+    b.lastElementChild.textContent = open ? '⌄' : '›';
+  }));
+}
+function openAbout(tab = 'info') {
+  $('aboutVersion').textContent = APP_VERSION;
+  const info = tab === 'info';
+  $('aboutInfo').hidden = !info;
+  $('aboutHistory').hidden = info;
+  $('aboutTabInfo').classList.toggle('on', info);
+  $('aboutTabHistory').classList.toggle('on', !info);
+  if (!info) renderChangelog($('changelogSearch').value || '');
+  $('aboutOverlay').hidden = false;
+}
+function showWhatsNew(data) {
+  openAbout('history');
+  const entry = CHANGELOG.find((c) => c.v === data.version);
+  const box = $('whatsNewBox');
+  box.hidden = false;
+  box.innerHTML = `🔄 <b>Apa yang baru di v${esc(data.version)}?</b><br>` +
+    (entry ? entry.items.map((x) => '• ' + esc(x)).join('<br>') : esc(data.notes || 'Perbaikan & peningkatan.')) +
+    `<br><button type="button" id="whatsNewUpdateBtn" style="margin-top:10px">⬇️ Update sekarang (cache dibersihkan, progres &amp; login aman)</button>`;
+  $('whatsNewUpdateBtn').addEventListener('click', () => clearAssetCacheAndReload(data.buildId));
+  toast(`🔄 Ada update v${data.version} — lihat apa yang baru, lalu tap Update sekarang.`);
+}
+window.__chainlyAbout = { open: openAbout, changelog: CHANGELOG };
+$('hubAboutBtn')?.addEventListener('click', () => openAbout('info'));
+$('hubChangelogBtn')?.addEventListener('click', () => openAbout('history'));
+$('aboutTabInfo')?.addEventListener('click', () => openAbout('info'));
+$('aboutTabHistory')?.addEventListener('click', () => openAbout('history'));
+$('aboutCloseBtn')?.addEventListener('click', () => { $('aboutOverlay').hidden = true; });
+$('aboutOverlay')?.addEventListener('click', (e) => { if (e.target === e.currentTarget) $('aboutOverlay').hidden = true; });
+$('changelogSearch')?.addEventListener('input', (e) => renderChangelog(e.target.value));

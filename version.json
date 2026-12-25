@@ -1,6 +1,6 @@
 {
-  "version": "6.0.0",
-  "buildId": "chainlygames-6.0.0-20261225",
+  "version": "6.3.0",
+  "buildId": "chainlygames-6.3.0-20261225",
   "releasedAt": "2026-12-25",
-  "notes": "Chainly Games v6: halaman utama redesign super-app mobile — sapaan + profil ChainlySSO, dompet & poin, pencarian, carousel game unggulan, menu cepat kategori, hadiah & misi harian, baris game Populer/Lanjut Main/Favorit/Edisi Natal/Terbaru/Online, semua game dengan filter sticky + urutan, kartu cover portrait, dan bottom navigation ala aplikasi mobile. Total 14 game."
+  "notes": "Chainly Games v6.3: Tentang Aplikasi + Riwayat Versi lengkap (apa saja yang di-update tiap versi, bisa dicari), Cek Versi menampilkan Apa yang baru sebelum update. Termasuk v6.2 Play-to-Earn DEMO semua 14 game + tarik saldo ke ChainlyBank + hide kategori."
 }

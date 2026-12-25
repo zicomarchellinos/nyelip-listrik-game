@@ -55,7 +55,7 @@ await ev('document.querySelector("[data-quick=semua]").click()'); await sleep(25
 await ev('(()=>{const s=document.getElementById("hubSort");s.value="nama";s.dispatchEvent(new Event("change",{bubbles:true}))})()'); await sleep(250);
 check('sort nama first', (await ev('document.querySelector("[data-hub-card] h3").textContent')).startsWith('Catur'));
 await ev('(()=>{const s=document.getElementById("hubSort");s.value="populer";s.dispatchEvent(new Event("change",{bubbles:true}))})()'); await sleep(250);
-check('version 6.0.0', await ev('__game.appVersion') === '6.0.0', await ev('__game.appVersion'));
+check('version 6.3.0', await ev('__game.appVersion') === '6.3.0', await ev('__game.appVersion'));
 check('FPS pill present', /FPS/.test(await ev('document.getElementById("fpsVal").textContent')));
 check('auth url ok', (await ev('window.__nyelipAuthUrl("login")')).includes('authorize=nyelip-listrik'));
 await shot('hub-desktop.png');

@@ -816,3 +816,58 @@ body.q-ringan #startBtn{box-shadow:0 6px 0 #7f1220}
 }
 .notif-badge[hidden]{display:none}
 @media (max-width:640px){.carousel-slide{min-height:0}.slide-txt h2{font-size:30px}.slide-txt p{font-size:13.5px;margin-bottom:12px}}
+
+/* ===== Dompet Play-to-Earn demo + tarik ke ChainlyBank (v6.2.0) ===== */
+.p2e-card{margin:14px 0;padding:16px;border-radius:22px;color:#fff;background:linear-gradient(120deg,#0b1f4a,#14532d 70%);box-shadow:0 14px 30px rgba(4,20,40,.35);text-align:left}
+.p2e-card h2{margin:0 0 6px;font-size:20px}.p2e-card p{margin:0 0 12px;color:#dbeafe;line-height:1.55;font-size:14px}
+.p2e-card .p2e-actions{display:flex;gap:10px;flex-wrap:wrap}
+.p2e-card button{font:inherit;font-weight:900;cursor:pointer;border:0;border-radius:999px;padding:12px 18px;min-height:48px;background:#ffd32a;color:#0b1f4a}
+.p2e-card button.ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.hub-earn{font-size:12.5px;font-weight:900;color:#14532d;background:#dcfce7;border-radius:10px;padding:6px 9px}
+.wallet-panel{max-width:560px;text-align:left;max-height:92vh;overflow:auto}
+.wallet-panel h2{text-align:center}.wallet-panel h3{margin:20px 0 8px}
+.wallet-demo-note{background:#fff7d6;border:1px solid #f5c542;border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.55;color:#5b4300}
+.wallet-balances{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.wallet-bal{background:#eef4ff;border-radius:16px;padding:12px 10px;text-align:center}
+.wallet-bal small{display:block;color:#456;font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+.wallet-bal b{font-size:17px;color:#0b1f4a;word-break:break-word}
+.wallet-dest{background:#f1f8f3;border:1px solid #bfe6cc;border-radius:14px;padding:11px 13px;font-size:14px;line-height:1.55;margin-bottom:14px}
+.wallet-dest a{font-weight:900}
+.wallet-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.wallet-tab{font:inherit;font-weight:900;cursor:pointer;border-radius:14px;padding:12px 8px;min-height:50px;border:2px solid #cbd5e1;background:#fff;color:#334155}
+.wallet-tab.on{border-color:#14532d;background:#dcfce7;color:#14532d}
+.wallet-label{display:block;font-weight:900;margin:12px 0 6px;font-size:14px}
+#walletForm input{width:100%;box-sizing:border-box;font:inherit;font-size:18px;font-weight:800;padding:13px 14px;border:2px solid #cbd5e1;border-radius:14px;min-height:52px}
+.wallet-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.wallet-chips button{font:inherit;font-weight:900;cursor:pointer;border-radius:999px;padding:10px 16px;min-height:44px;border:1px solid #94a3b8;background:#fff}
+.wallet-error{color:#b91c1c;font-weight:800;background:#fee2e2;border-radius:12px;padding:10px 12px}
+#walletSubmit{width:100%;margin-top:16px}
+#walletConvert{width:100%;margin-top:10px}
+.wallet-receipt{background:#dcfce7;border:1px solid #86efac;border-radius:16px;padding:14px;margin-top:16px;line-height:1.65;font-size:14.5px}
+.wallet-rewards,.wallet-ledger{display:grid;gap:7px;font-size:13.5px}
+.wallet-rewards div,.wallet-ledger div{display:flex;justify-content:space-between;gap:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 11px}
+.wallet-ledger small{color:#64748b;display:block}
+.wallet-ledger .plus{color:#15803d;font-weight:900;white-space:nowrap}
+.wallet-ledger .minus{color:#b91c1c;font-weight:900;white-space:nowrap}
+@media (max-width:560px){.wallet-balances{grid-template-columns:1fr 1fr}.wallet-bal:last-child{grid-column:1/-1}}
+.cats-toggle{font:inherit;font-size:18px;font-weight:900;cursor:pointer;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;width:44px;height:44px;min-height:44px;vertical-align:middle;margin-left:6px;transition:transform .25s}
+.cats-toggle[aria-expanded="false"]{transform:rotate(-90deg)}
+.cats-hidden-info{font-size:12.5px;font-weight:800;color:#ffd32a;background:rgba(0,0,0,.35);border-radius:999px;padding:5px 10px;vertical-align:middle}
+#hubCats{transition:opacity .25s,max-height .3s;max-height:140px}
+#hubCats.cats-hidden{opacity:0;max-height:0;padding-top:0;padding-bottom:0;overflow:hidden;pointer-events:none}
+
+/* ===== Tentang Aplikasi + Riwayat Versi (v6.3.0) ===== */
+.about-head{text-align:center}.about-logo{font-size:54px;line-height:1.1}
+.about-head h2{margin:4px 0 2px}.about-ver{color:#64748b;margin:0 0 14px}
+.about-info{line-height:1.65;font-size:14.5px}.about-info h3{margin:18px 0 6px}
+.about-info ul{margin:6px 0;padding-left:20px}.about-info li{margin:4px 0}
+.changelog-search{width:100%;box-sizing:border-box;font:inherit;font-weight:700;padding:12px 14px;border:2px solid #cbd5e1;border-radius:14px;min-height:50px;margin-bottom:12px}
+.changelog-list{display:grid;gap:10px}
+.changelog-item{border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;background:#fff}
+.changelog-head{width:100%;font:inherit;cursor:pointer;border:0;background:#f8fafc;text-align:left;padding:13px 14px;display:flex;gap:10px;align-items:center;min-height:52px}
+.changelog-head b{font-size:15.5px;color:#0b1f4a}.changelog-head small{color:#64748b;font-weight:700}
+.changelog-badge{font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px;background:#dcfce7;color:#14532d;white-space:nowrap}
+.changelog-badge.latest{background:#ffd32a;color:#0b1f4a}
+.changelog-body{padding:4px 16px 14px;line-height:1.6;font-size:14px}
+.changelog-body ul{margin:6px 0;padding-left:19px}.changelog-body li{margin:3px 0}
+#aboutCloseBtn{width:100%;margin-top:16px}

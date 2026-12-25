@@ -173,6 +173,7 @@ canvas.game{display:block;width:100%;height:auto;touch-action:none}
     <div class="controls" id="hint"></div>
   </main>
 </div>
+<script src="../src/wallet.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -207,10 +208,10 @@ const GAMES=[
  {id:"word",ico:"📚",title:"Lawan Kata Natal",desc:"Adu cepat lawan kata Bahasa Indonesia. Jawab benar beruntun untuk combo — jangan sampai waktu habis!",hint:"📱⌨️ Ketuk jawaban, atau tombol 1–4 di keyboard · P jeda"}
 ];
 function renderCards(){
- $("cards").innerHTML=GAMES.map(g=>`<article class="card"><div class="ico">${g.ico}</div><h2>${g.title}</h2><p>${g.desc}</p><div class="best">🏆 Skor terbaik: ${best(g.id).toLocaleString("id-ID")}</div><button class="btn primary" data-open="${g.id}">▶ Main ${g.title}</button></article>`).join("");
+ $("cards").innerHTML=GAMES.map(g=>`<article class="card"><div class="ico">${g.ico}</div><h2>${g.title}</h2><p>${g.desc}</p><div class="best">🏆 Skor terbaik: ${best(g.id).toLocaleString("id-ID")}</div><div class="best" style="background:#dcfce7;color:#14532d">💰 Play-to-Earn demo: ${(window.ChainlyWallet&&ChainlyWallet.REWARDS[g.id])?ChainlyWallet.REWARDS[g.id].range:""}</div><button class="btn primary" data-open="${g.id}">▶ Main ${g.title}</button></article>`).join("");
  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openGame(b.dataset.open));
 }
-let current=null,state="hub",paused=false,lastT=0,rafId=0;
+let current=null,state="hub",paused=false,lastT=0,rafId=0,playStartedAt=0,rewardSession=0;
 const engines={};
 function setCanvas(w,h,maxW){cv.width=w;cv.height=h;$("stage").style.maxWidth=(maxW||w)+"px"}
 function hud(items){$("hud").innerHTML=items.map(([k,v])=>`<div class="stat">${k} <span>${v}</span></div>`).join("")}
@@ -249,9 +250,15 @@ function togglePause(){
 }
 $("ovBtn").onclick=()=>{
  if(paused){togglePause();return}
- if(state==="over"||state==="ready"){engines[current].start();state="playing";hideOverlay()}
+ if(state==="over"||state==="ready"){engines[current].start();state="playing";playStartedAt=Date.now();hideOverlay()}
 };
-function gameOver(icon,title,text){state="over";showOverlay(icon,title,text,"↻ Main Lagi")}
+function gameOver(icon,title,text){state="over";
+ const sc=(engines[current]&&engines[current].state&&engines[current].state.score)||0;
+ let rewardNote="";
+ if(window.ChainlyWallet&&current){const res=ChainlyWallet.earn(current,sc,{durationSec:playStartedAt?(Date.now()-playStartedAt)/1000:undefined,sessionId:current+"-"+(++rewardSession)+"-"+playStartedAt});
+  if(res.ok&&res.amount>0)rewardNote="<br>💰 <b>Play-to-Earn demo: +"+ChainlyWallet.rp(res.amount)+" +"+res.points+" poin</b> masuk dompet Chainly Games (bisa ditarik ke ChainlyBank).";
+  else if(res.ok)rewardNote="<br>⭐ <b>+"+res.points+" poin</b> masuk dompet (reward Rp lagi cooldown).";}
+ showOverlay(icon,title,text+rewardNote,"↻ Main Lagi")}
 function loop(t){
  rafId=requestAnimationFrame(loop);
  drawSnow(t);

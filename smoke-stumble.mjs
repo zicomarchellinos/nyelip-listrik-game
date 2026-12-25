@@ -32,7 +32,7 @@ await send('Page.navigate', { url: base });
 await sleep(3500);
 check('hub 14 games', await ev('document.querySelectorAll("[data-hub-card]").length') === 14, await ev('document.querySelectorAll("[data-hub-card]").length'));
 check('stumble card', await ev('!!document.querySelector("[data-hub-card=stumble]")'));
-check('version 5.1.0', await ev('window.__game && __game.appVersion') === '5.2.0', await ev('window.__game && __game.appVersion'));
+check('version 6.3.0', await ev('window.__game && __game.appVersion') === '6.3.0', await ev('window.__game && __game.appVersion'));
 // Stumble lobby
 await send('Page.navigate', { url: base + 'stumble/' });
 await sleep(1500);
