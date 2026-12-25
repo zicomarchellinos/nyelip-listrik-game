@@ -585,3 +585,14 @@ body.q-ringan #startBtn{box-shadow:0 6px 0 #7f1220}
   #rivalBar{top:66px}
   #banner{top:34%}
 }
+
+#versionBtn{position:relative}
+#versionBtn.has-update{border-color:var(--xmas-gold);background:rgba(245,179,1,.4)}
+#versionBtn.has-update::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;
+  border-radius:50%;background:#ef4444;border:2px solid #fff}
+@media (max-width:560px){#versionBtn{display:none}} /* di HP tombol versi ada di menu */
+
+.mini-games-btn{text-decoration:none;display:inline-flex;align-items:center;
+  background:linear-gradient(180deg,#e11d48,var(--xmas-red));border-color:var(--xmas-gold);
+  box-shadow:0 4px 0 #7f1220,0 0 16px rgba(200,30,43,.55)}
+.mini-games-btn:active{transform:translateY(2px);box-shadow:none}

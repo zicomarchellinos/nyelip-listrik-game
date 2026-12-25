@@ -300,6 +300,7 @@ export function drawPickup(ctx, state, pk) {
 }
 
 export function drawPlayer(ctx, state) {
+  if (state.vehicle.cat && state.vehicle.cat !== 'motor') return drawPlayerAlt(ctx, state);
   const { w, h } = state.view;
   const pr = project(state, state.playerX, 0);
   const bw = Math.min(pr.roadHalf * 0.3, h * 0.17);
@@ -506,6 +507,25 @@ export function drawRider(ctx, state, r, opts = {}) {
   ctx.fillStyle = 'rgba(0,0,0,.3)';
   ctx.beginPath(); ctx.ellipse(x, y, bw * 0.55, bh * 0.055, 0, 0, 7); ctx.fill();
   ctx.fillStyle = '#0f172a'; rr(ctx, x - bw * 0.13, y - bh * 0.34, bw * 0.26, bh * 0.34, bw * 0.12); ctx.fill();
+  if (r.cat === 'mobil') { // rival mobil: bodi lebar
+    ctx.fillStyle = r.color; rr(ctx, x - bw * 0.95, y - bh * 0.78, bw * 1.9, bh * 0.72, bw * 0.18); ctx.fill();
+    ctx.fillStyle = '#172554'; rr(ctx, x - bw * 0.7, y - bh * 0.72, bw * 1.4, bh * 0.3, bw * 0.12); ctx.fill();
+    ctx.fillStyle = '#ef4444';
+    rr(ctx, x - bw * 0.88, y - bh * 0.28, bw * 0.3, bh * 0.09, 3); ctx.fill();
+    rr(ctx, x + bw * 0.58, y - bh * 0.28, bw * 0.3, bh * 0.09, 3); ctx.fill();
+    ctx.restore(); return;
+  }
+  if (r.cat === 'santa' || r.cat === 'rusa' || r.cat === 'sepeda') {
+    ctx.font = `${bh * 0.95}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(r.cat === 'santa' ? '🛷' : r.cat === 'rusa' ? '🦌' : '🚲', x, y - bh * 0.55);
+    if (opts.label && bw > 26) {
+      ctx.font = `900 ${Math.max(9, bw * 0.3)}px system-ui, sans-serif`;
+      const tw = ctx.measureText(opts.label).width + 14;
+      ctx.fillStyle = 'rgba(11,31,74,.85)'; rr(ctx, x - tw / 2, y - bh * 1.62, tw, bw * 0.42, 8); ctx.fill();
+      ctx.fillStyle = '#ffd32a'; ctx.fillText(opts.label, x, y - bh * 1.62 + bw * 0.22);
+    }
+    ctx.restore(); return;
+  }
   ctx.fillStyle = r.color;
   ctx.beginPath();
   ctx.moveTo(x - bw * 0.42, y - bh * 0.18); ctx.quadraticCurveTo(x - bw * 0.46, y - bh * 0.52, x - bw * 0.2, y - bh * 0.58);
@@ -612,4 +632,150 @@ export function drawWeatherFx(ctx, state) {
       ctx.stroke();
     }
   }
+}
+
+// Kendaraan pemain non-motor: mobil / sepeda / sleigh Santa / rusa.
+export function drawPlayerAlt(ctx, state) {
+  const { w, h } = state.view;
+  const pr = project(state, state.playerX, 0);
+  const cat = state.vehicle.cat;
+  const cust = state.custom || {};
+  const color = cust.bike || state.vehicle.color;
+  const jacket = cust.jacket || state.vehicle.jacket;
+  const helmet = cust.helmet || state.vehicle.helmet;
+  const bw = Math.min(pr.roadHalf * 0.3, h * 0.17) * (cat === 'mobil' ? 1.9 : 1.15);
+  const bh = bw * (cat === 'mobil' ? 0.85 : 1.35);
+  const x = pr.x;
+  const baseY = h * 0.985 - (w < h ? h * 0.085 : 0);
+  const hover = (cat === 'santa' && state.boosting) ? bh * 0.34
+    : (cat === 'rusa' && state.boosting) ? Math.abs(Math.sin(state.time * 7)) * bh * 0.3 : 0;
+  const y = baseY - hover;
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(state.lean * 0.1);
+  // bayangan di aspal (tetap di tanah saat melayang/lompat)
+  ctx.fillStyle = 'rgba(0,0,0,.32)';
+  ctx.beginPath(); ctx.ellipse(0, hover - bh * 0.02, bw * 0.6, bh * 0.055, 0, 0, 7); ctx.fill();
+  if (cat === 'mobil') {
+    ctx.fillStyle = '#111827';
+    for (const dx of [-0.46, 0.34]) { rr(ctx, bw * dx, -bh * 0.22, bw * 0.14, bh * 0.22, bw * 0.04); ctx.fill(); }
+    ctx.fillStyle = color; rr(ctx, -bw * 0.52, -bh * 0.92, bw * 1.04, bh * 0.86, bw * 0.14); ctx.fill();
+    ctx.strokeStyle = 'rgba(15,23,42,.35)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#172554'; rr(ctx, -bw * 0.38, -bh * 0.84, bw * 0.76, bh * 0.34, bw * 0.08); ctx.fill();
+    // karangan Natal di kaca belakang
+    ctx.strokeStyle = '#0e7a3d'; ctx.lineWidth = bw * 0.05;
+    ctx.beginPath(); ctx.arc(0, -bh * 0.62, bw * 0.13, 0, 7); ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    for (const dx of [-0.46, 0.3]) { rr(ctx, bw * dx, -bh * 0.3, bw * 0.16, bh * 0.1, 3); ctx.fill(); }
+    ctx.fillStyle = '#f8fafc'; rr(ctx, -bw * 0.17, -bh * 0.3, bw * 0.34, bh * 0.12, 2); ctx.fill();
+    ctx.fillStyle = '#111827'; ctx.font = `700 ${bw * 0.09}px ui-monospace, monospace`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('B 25 EV', 0, -bh * 0.24);
+    ctx.font = `${bh * 0.2}px system-ui, sans-serif`; ctx.fillText('🎄', 0, -bh * 0.98);
+  } else if (cat === 'sepeda') {
+    const pedal = Math.sin(state.time * (2 + state.speed * 0.22));
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = bw * 0.09;
+    ctx.beginPath(); ctx.arc(0, -bh * 0.16, bw * 0.3, 0, 7); ctx.stroke(); // roda belakang
+    ctx.strokeStyle = color; ctx.lineWidth = bw * 0.11; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, -bh * 0.16); ctx.lineTo(-bw * 0.06, -bh * 0.62); ctx.lineTo(bw * 0.3, -bh * 0.78); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-bw * 0.34, -bh * 0.8); ctx.lineTo(bw * 0.34, -bh * 0.8); ctx.stroke(); // setang
+    // kaki mengayuh
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = bw * 0.16;
+    for (const sd of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(sd * bw * 0.16, -bh * 0.78);
+      ctx.lineTo(sd * bw * 0.3, -bh * (0.42 + pedal * sd * 0.12)); ctx.stroke();
+    }
+    // jaket + helm + topi Santa
+    ctx.fillStyle = jacket;
+    ctx.beginPath();
+    ctx.moveTo(-bw * 0.38, -bh * 0.74); ctx.quadraticCurveTo(-bw * 0.42, -bh * 1.14, -bw * 0.22, -bh * 1.2);
+    ctx.lineTo(bw * 0.22, -bh * 1.2); ctx.quadraticCurveTo(bw * 0.42, -bh * 1.14, bw * 0.38, -bh * 0.74);
+    ctx.quadraticCurveTo(0, -bh * 0.66, -bw * 0.38, -bh * 0.74); ctx.fill();
+    ctx.strokeStyle = jacket; ctx.lineWidth = bw * 0.14;
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd * bw * 0.34, -bh * 1.12); ctx.lineTo(sd * bw * 0.4, -bh * 0.82); ctx.stroke(); }
+    ctx.fillStyle = helmet; ctx.beginPath(); ctx.arc(0, -bh * 1.36, bw * 0.3, Math.PI, 0); ctx.fill();
+    rr(ctx, -bw * 0.3, -bh * 1.37, bw * 0.6, bh * 0.15, bw * 0.08); ctx.fill();
+    drawSantaHat(ctx, bw, bh, 1.36);
+    ctx.font = `${bh * 0.16}px system-ui, sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText({ petir: '⚡', bintang: '⭐', garland: '🎄', api: '🔥', hati: '💙' }[cust.decal] || '⚡', 0, -bh * 1.02);
+  } else if (cat === 'santa') {
+    // kereta luncur: runner emas, bodi merah, karung hadiah, Santa melambai
+    ctx.strokeStyle = '#f5b301'; ctx.lineWidth = bw * 0.07; ctx.lineCap = 'round';
+    for (const sd of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(sd * bw * 0.42, -bh * 0.04);
+      ctx.quadraticCurveTo(sd * bw * 0.5, -bh * 0.2, sd * bw * 0.34, -bh * 0.26); ctx.stroke();
+    }
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(-bw * 0.55, -bh * 0.24); ctx.quadraticCurveTo(-bw * 0.6, -bh * 0.62, -bw * 0.34, -bh * 0.68);
+    ctx.lineTo(bw * 0.34, -bh * 0.68); ctx.quadraticCurveTo(bw * 0.6, -bh * 0.62, bw * 0.55, -bh * 0.24);
+    ctx.quadraticCurveTo(0, -bh * 0.12, -bw * 0.55, -bh * 0.24); ctx.fill();
+    ctx.fillStyle = '#f5b301'; rr(ctx, -bw * 0.55, -bh * 0.7, bw * 1.1, bh * 0.07, bh * 0.03); ctx.fill();
+    drawGift(ctx, -bw * 0.34, -bh * 0.62, bw * 0.34, '#0e7a3d', '#ffd32a');
+    drawGift(ctx, bw * 0.36, -bh * 0.62, bw * 0.3, '#0b6bff', '#ffffff');
+    // Santa
+    ctx.fillStyle = '#c81e2b';
+    ctx.beginPath(); ctx.ellipse(0, -bh * 0.92, bw * 0.34, bh * 0.3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffffff'; rr(ctx, -bw * 0.06, -bh * 1.18, bw * 0.12, bh * 0.5, bw * 0.05); ctx.fill();
+    ctx.fillStyle = '#fcd7b0'; ctx.beginPath(); ctx.arc(0, -bh * 1.3, bw * 0.24, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(0, -bh * 1.16, bw * 0.22, bh * 0.14, 0, 0, 7); ctx.fill(); // jenggot
+    drawSantaHat(ctx, bw * 0.85, bh, 1.42);
+    const wave = Math.sin(state.time * 6) * 0.35;
+    ctx.strokeStyle = '#c81e2b'; ctx.lineWidth = bw * 0.15;
+    ctx.beginPath(); ctx.moveTo(bw * 0.3, -bh * 1.05);
+    ctx.lineTo(bw * (0.62 + wave * 0.2), -bh * (1.42 + wave * 0.1)); ctx.stroke(); // tangan melambai
+    ctx.beginPath(); ctx.moveTo(-bw * 0.3, -bh * 1.05); ctx.lineTo(-bw * 0.52, -bh * 0.78); ctx.stroke();
+    if (state.boosting) { // kilau sihir saat melayang
+      ctx.font = `${bh * 0.2}px system-ui, sans-serif`; ctx.textAlign = 'center';
+      ctx.fillText('✨', -bw * 0.62, -bh * 0.3); ctx.fillText('✨', bw * 0.62, -bh * 0.42);
+    }
+  } else if (cat === 'rusa') {
+    const gallop = Math.sin(state.time * (4 + state.speed * 0.16));
+    // kaki
+    ctx.strokeStyle = color === '#e2e8f0' ? '#94a3b8' : '#6b3410'; ctx.lineWidth = bw * 0.13; ctx.lineCap = 'round';
+    for (const sd of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(sd * bw * 0.2, -bh * 0.42);
+      ctx.lineTo(sd * bw * 0.3, -bh * (0.08 + Math.max(0, gallop * sd) * 0.14)); ctx.stroke();
+    }
+    // badan
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.ellipse(0, -bh * 0.62, bw * 0.46, bh * 0.34, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(0, -bh * 0.5, bw * 0.3, bh * 0.18, 0, 0, 7); ctx.fill();
+    // pelana merah + lonceng
+    ctx.fillStyle = '#c81e2b'; rr(ctx, -bw * 0.3, -bh * 0.94, bw * 0.6, bh * 0.16, bw * 0.07); ctx.fill();
+    ctx.font = `${bh * 0.16}px system-ui, sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText('🔔', -bw * 0.42, -bh * 0.78); ctx.fillText('🔔', bw * 0.42, -bh * 0.78);
+    // kepala + tanduk + hidung
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, -bh * 1.08, bw * 0.27, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#a16207'; ctx.lineWidth = bw * 0.07;
+    for (const sd of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(sd * bw * 0.14, -bh * 1.28);
+      ctx.quadraticCurveTo(sd * bw * 0.42, -bh * 1.52, sd * bw * 0.5, -bh * 1.74);
+      ctx.moveTo(sd * bw * 0.3, -bh * 1.44); ctx.lineTo(sd * bw * 0.52, -bh * 1.5);
+      ctx.moveTo(sd * bw * 0.42, -bh * 1.58); ctx.lineTo(sd * bw * 0.62, -bh * 1.62);
+      ctx.stroke();
+    }
+    ctx.fillStyle = state.vehicle.id === 'rusa-rudolph' ? '#ef4444' : '#334155';
+    ctx.beginPath(); ctx.arc(0, -bh * 1.02, bw * 0.09, 0, 7); ctx.fill();
+    ctx.fillStyle = '#111827';
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * bw * 0.13, -bh * 1.14, bw * 0.035, 0, 7); ctx.fill(); }
+    // rider Santa kecil di pelana
+    ctx.fillStyle = '#c81e2b';
+    ctx.beginPath(); ctx.ellipse(0, -bh * 1.06, bw * 0.24, bh * 0.22, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fcd7b0'; ctx.beginPath(); ctx.arc(0, -bh * 1.34, bw * 0.17, 0, 7); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(0, -bh * 1.24, bw * 0.16, bh * 0.1, 0, 0, 7); ctx.fill();
+    drawSantaHat(ctx, bw * 0.62, bh, 1.44);
+  }
+  ctx.restore();
+}
+
+function drawSantaHat(ctx, bw, bh, top) {
+  ctx.fillStyle = '#c81e2b';
+  ctx.beginPath();
+  ctx.moveTo(-bw * 0.3, -bh * top);
+  ctx.quadraticCurveTo(-bw * 0.05, -bh * (top + 0.34), bw * 0.34, -bh * (top + 0.22));
+  ctx.quadraticCurveTo(bw * 0.52, -bh * (top + 0.16), bw * 0.46, -bh * top);
+  ctx.quadraticCurveTo(bw * 0.1, -bh * (top - 0.06), -bw * 0.3, -bh * top);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  rr(ctx, -bw * 0.34, -bh * (top + 0.05), bw * 0.7, bh * 0.07, bh * 0.03); ctx.fill();
+  ctx.beginPath(); ctx.arc(bw * 0.47, -bh * top, bw * 0.1, 0, 7); ctx.fill();
 }

@@ -32,6 +32,10 @@ const check = (label, ok, extra = '') => { console.log(ok ? 'PASS' : 'FAIL', lab
 await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable'); await send('Network.enable');
 await send('Page.navigate', { url: base });
 for (let i = 0; i < 24; i++) { if (await ev('window.__nyelipReady===true')) break; await sleep(400); }
+await ev('localStorage.clear()');
+await send('Page.reload');
+for (let i = 0; i < 24; i++) { if (await ev('window.__nyelipReady===true')) break; await sleep(400); }
+await sleep(900);
 check('ready', await ev('window.__nyelipReady===true'));
 check('title ChainlyRacing', (await ev('document.title')).includes('ChainlyRacing'), await ev('document.title'));
 check('menu brand ChainlyRacing', (await ev('document.querySelector(".brand").textContent')).includes('Chainly'));
@@ -42,7 +46,9 @@ check('race modes 4', await ev('document.querySelectorAll("#raceModeGrid .mode-c
 check('routes 6', await ev('document.querySelectorAll("#routeGrid .route-card").length') === 6);
 check('weather chips 6', await ev('document.querySelectorAll("#weatherRow .weather-chip").length') === 6);
 check('quality chips 4', await ev('document.querySelectorAll("#qualityRow .weather-chip").length') === 4);
-check('vehicle cards 6', await ev('document.querySelectorAll("#vehicleGrid .card").length') === 6);
+check('vehicle cards motor 6', await ev('document.querySelectorAll("#vehicleGrid .card").length') === 6, await ev('__game.vehicle.cat+"/"+document.querySelectorAll("#vehicleGrid .card").length'));
+check('mini games button', await ev('document.getElementById("miniGamesBtn")?.getAttribute("href")==="minigames/"'));
+check('vehicle categories 5', await ev('document.querySelectorAll("[data-vehicle-cat]").length') === 5);
 await sleep(1200);
 const fpsText = await ev('document.getElementById("fpsVal").textContent');
 check('FPS indicator >0', /\d+ FPS/.test(fpsText) && parseInt(fpsText) > 0, fpsText);
@@ -181,6 +187,50 @@ await shot('race-landscape.png');
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
 await sleep(500);
 check('rotate back portrait ok', await ev('__game.mode==="playing"'));
+
+// Kategori kendaraan: mobil/sepeda/santa/rusa
+await key('KeyP'); await sleep(200); await key('KeyP', false);
+await ev('document.getElementById("quitBtn").click()'); await sleep(300);
+for (const cat of ['mobil', 'sepeda', 'santa', 'rusa']) {
+  await ev(`document.querySelector("[data-vehicle-cat=${'$'}{cat}]").click()`.replace('${cat}', cat));
+  await sleep(150);
+  const cards = await ev('document.querySelectorAll("#vehicleGrid .card").length');
+  await ev('document.querySelector("[data-race-mode=bebas]").click()');
+  await ev('document.getElementById("startBtn").click()'); await sleep(350);
+  await key('ArrowUp'); await sleep(1400);
+  const st = await ev('({cat:__game.vehicle.cat,speed:Math.round(__game.speed),dist:Math.round(__game.distance),mode:__game.mode})');
+  check(`category ${cat} drives`, st.cat === cat && st.mode === 'playing' && st.speed > 8 && cards >= 2, JSON.stringify(st) + ' cards=' + cards);
+  if (cat === 'santa' || cat === 'rusa') {
+    await ev('__game.turbo=90; __game.speed=Math.max(__game.speed,60)');
+    await key('ShiftLeft'); await sleep(500);
+    check(`${cat} turbo airborne`, await ev('__game.boosting===true'));
+    await shot(`race-${cat}.png`);
+    await key('ShiftLeft', false);
+  }
+  await key('ArrowUp', false);
+  await key('KeyP'); await sleep(200); await key('KeyP', false);
+  await ev('document.getElementById("quitBtn").click()'); await sleep(300);
+}
+check('vehicle choice persists', await ev('JSON.parse(localStorage.getItem("nyelipRaceProfile")).vehicleId===__game.vehicle.id'));
+
+// Cek versi: sama -> terbaru tanpa reload; baru -> clear cache + reload; gagal -> pesan
+await ev('document.getElementById("versionMenuBtn").click()'); await sleep(700);
+check('version same latest toast', (await ev('document.getElementById("toast").textContent')).includes('Sudah versi terbaru'));
+const verTest = await ev(`(async () => {
+  const realFetch = window.fetch; let reloaded = null;
+  window.__nyelipReload = (u) => { reloaded = u; };
+  window.fetch = async () => ({ ok: true, json: async () => ({ version: '9.9.9', buildId: 'test-new-build' }) });
+  const r1 = await window.__checkVersion(true);
+  const badge = document.getElementById('versionBtn').classList.contains('has-update');
+  window.fetch = async () => { throw new Error('offline'); };
+  const r2 = await window.__checkVersion(true);
+  const failToast = document.getElementById('toast').textContent;
+  window.fetch = realFetch; delete window.__nyelipReload;
+  return { update: r1.update, reloaded, badge, failToast, err: !!r2.error };
+})()`);
+check('version newer clears+reloads', verTest.update && verTest.badge && String(verTest.reloaded).includes('test-new-build'), JSON.stringify(verTest));
+check('version fetch fail message', verTest.err && verTest.failToast.includes('Gagal cek versi'), verTest.failToast);
+check('app version 2.0.0', await ev('__game.appVersion==="2.0.0"'));
 
 console.log(`\nTOTAL ${pass} PASS / ${fail} FAIL`);
 console.log('ERRORS:', errs.length ? errs.join('\n') : '(tidak ada)');

@@ -81,6 +81,7 @@
   <div class="top-actions">
     <span id="highScore" title="Skor tertinggi">🏆 0</span>
     <span id="perfHud" title="FPS & koneksi internet"><span id="fpsVal">— FPS</span><span id="netVal">🌐 …</span></span>
+    <button id="versionBtn" type="button" aria-label="Cek versi / check version" title="Cek versi">🔄</button>
     <button id="perfBtn" type="button" aria-label="Tampil/sembunyi FPS & koneksi" aria-pressed="true" title="FPS & koneksi">📊</button>
     <button id="padBtn" type="button" aria-label="Tampil/sembunyi controller layar" aria-pressed="true" title="Controller layar">🎮</button>
     <button id="fsBtn" type="button" aria-label="Layar penuh" aria-pressed="false" title="Layar penuh (F)">⛶</button>
@@ -96,7 +97,7 @@
   <section id="hud" hidden>
     <div class="hud-left">
       <div class="hud-box"><span class="hud-label">SKOR</span><strong id="score">0</strong><span id="combo"></span></div>
-      <div class="hud-box"><span class="hud-label">BATERAI</span>
+      <div class="hud-box"><span class="hud-label" id="energyLabel">BATERAI</span>
         <div class="batt"><div id="battFill"></div></div><strong id="battText">100%</strong>
       </div>
       <div class="hud-box"><span class="hud-label">BODI</span><strong id="health">♥♥♥</strong></div>
@@ -132,6 +133,7 @@
       <div class="menu-row">
         <button id="leaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
         <button id="fsMenuBtn" type="button" class="ghost-btn">⛶ Layar Penuh</button>
+        <a id="miniGamesBtn" class="ghost-btn mini-games-btn" href="minigames/">🎅 Mini Games Santa</a>
       </div>
       <div id="raceSetup">
         <h2>Mode balap 🏁</h2>
@@ -144,6 +146,7 @@
         <p id="raceProfileLine" class="controls-hint"></p>
         <div class="menu-row">
           <button id="garageBtn" type="button" class="ghost-btn">🔧 Garasi: Upgrade &amp; Kustomisasi</button>
+          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v2.0.0</button>
         </div>
         <h2>⚙️ Kualitas &amp; Controller</h2>
         <div id="qualityRow" class="chip-row center-row" role="listbox" aria-label="Kualitas grafis"></div>
@@ -154,8 +157,10 @@
         </div>
         <p class="controls-hint">Kualitas <b>Otomatis</b> menyesuaikan resolusi &amp; partikel salju/hujan dari FPS biar HP tidak berat. Controller bisa digeser jempolnya antar tombol, beloknya progresif.</p>
       </div>
-      <h2>Pilih motor listrik Edisi Natalmu 🎅</h2>
-      <div id="vehicleGrid" role="listbox" aria-label="Pilihan motor listrik"></div>
+      <h2>Pilih kategori kendaraan 🎅</h2>
+      <div id="vehicleCatRow" class="chip-row center-row" role="listbox" aria-label="Kategori kendaraan"></div>
+      <p id="vehicleCatDesc" class="controls-hint"></p>
+      <div id="vehicleGrid" role="listbox" aria-label="Pilihan kendaraan"></div>
       <button id="startBtn" type="button">GAS NATAL! 🎄⚡</button>
       <p class="controls-hint">🎮 Controller layar: tahan <b>◀ ▶</b> buat belok, <b>GAS</b>/<b>REM</b> di kanan — bisa ditekan barengan pakai dua jempol. Tombol 🎮 di atas buat tampil/sembunyi controller, ⛶ / tombol F buat layar penuh.<br>⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · <b>Shift turbo ⚡</b> (charge dari slipstream di belakang kendaraan + nyelip tipis) · Spasi klakson · P jeda · atau geser jari di layar</p>
     </div>

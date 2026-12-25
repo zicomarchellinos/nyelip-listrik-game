@@ -117,3 +117,39 @@ export const HORNS = [
   { id:'lonceng', name:'Lonceng Natal 🔔' },
   { id:'petir', name:'Petir ⚡' },
 ];
+
+// ---------- Kategori kendaraan pemain ----------
+export const VEHICLE_CATEGORIES = [
+  { id:'motor', emoji:'🏍️', name:'Motor', desc:'Motor listrik lincah buat nyelip.' },
+  { id:'mobil', emoji:'🚗', name:'Mobil', desc:'Lebar & kuat, tapi nyelip lebih susah.' },
+  { id:'sepeda', emoji:'🚲', name:'Sepeda', desc:'Pelan tapi super lincah, pakai stamina.' },
+  { id:'santa', emoji:'🎅', name:'Kendaraan Santa', desc:'Kereta luncur melayang di atas macet saat turbo!' },
+  { id:'rusa', emoji:'🦌', name:'Rusa', desc:'Rusa kutub lincah, turbo = lompat gallop.' },
+];
+export const EXTRA_VEHICLES = [
+  { id:'citycar', cat:'mobil', name:'Voltara City EV', tag:'Hatchback listrik mungil. Tetap lebih lebar dari motor.', color:'#0b6bff', accent:'#b6ff3c', jacket:'#123a8f', helmet:'#f5f7ff', width:1.9,
+    stats:{ top:7, torque:7, agility:4, battery:8, tough:9 } },
+  { id:'suv', cat:'mobil', name:'ArusMax SUV X', tag:'SUV listrik gagah. Senggol sekali, lawan yang mikir.', color:'#0f766e', accent:'#99f6e4', jacket:'#134e4a', helmet:'#ecfdf5', width:2.2,
+    stats:{ top:8, torque:8, agility:3, battery:9, tough:10 } },
+  { id:'pickup', cat:'mobil', name:'GesitWorks Pickup E', tag:'Pickup listrik buat angkut kado Natal sekalian.', color:'#f97316', accent:'#fff7ed', jacket:'#7c2d12', helmet:'#ffedd5', width:2.1,
+    stats:{ top:7, torque:9, agility:3, battery:7, tough:10 } },
+  { id:'sepedakota', cat:'sepeda', name:'Sepeda Kota Senja', tag:'Kayuh santai, celah sekecil apa pun masuk.', color:'#db2777', accent:'#fce7f3', jacket:'#831843', helmet:'#fff1f2', width:0.55,
+    stats:{ top:3, torque:4, agility:10, battery:9, tough:3 } },
+  { id:'sepedagunung', cat:'sepeda', name:'Sepeda Gunung Kilat', tag:'Ban tebal, kaki atlet. Stamina badak.', color:'#16a34a', accent:'#dcfce7', jacket:'#14532d', helmet:'#f0fdf4', width:0.6,
+    stats:{ top:4, torque:5, agility:9, battery:10, tough:4 } },
+  { id:'sepedalipat', cat:'sepeda', name:'Sepeda Lipat MiniVolt', tag:'Kecil-kecil cabai rawit versi kayuh.', color:'#f5b301', accent:'#fff7ed', jacket:'#78350f', helmet:'#111827', width:0.5,
+    stats:{ top:3, torque:6, agility:11, battery:7, tough:3 } },
+  { id:'sleigh', cat:'santa', name:'Kereta Luncur Santa', tag:'Meluncur rendah di atas aspal. Turbo = melayang di atas macet!', color:'#c81e2b', accent:'#f5b301', jacket:'#7f1220', helmet:'#ffffff', width:1.5,
+    stats:{ top:8, torque:8, agility:7, battery:8, tough:7 } },
+  { id:'sleigh-turbo', cat:'santa', name:'Sleigh Turbo Kutub', tag:'Versi sport dari bengkel Kutub Utara. Loncengnya nyaring.', color:'#0e7a3d', accent:'#ffd32a', jacket:'#7f1220', helmet:'#ffffff', width:1.4,
+    stats:{ top:10, torque:9, agility:6, battery:6, tough:6 } },
+  { id:'rusa-rudolph', cat:'rusa', name:'Rusa Hidung Merah', tag:'Hidung menyala, tanduk megah. Turbo = lompat gallop!', color:'#92400e', accent:'#ef4444', jacket:'#7f1220', helmet:'#ffffff', width:0.9,
+    stats:{ top:7, torque:8, agility:9, battery:8, tough:6 } },
+  { id:'rusa-salju', cat:'rusa', name:'Rusa Salju Arktik', tag:'Bulu putih bersih, lari senyap di atas salju.', color:'#e2e8f0', accent:'#38bdf8', jacket:'#0b1f4a', helmet:'#ffffff', width:0.9,
+    stats:{ top:8, torque:7, agility:10, battery:7, tough:5 } },
+];
+export const ALL_VEHICLES = [
+  ...VEHICLES.map((v) => ({ ...v, cat: 'motor', width: 1 })),
+  ...EXTRA_VEHICLES,
+];
+export const ENERGY_LABEL = { motor: 'BATERAI', mobil: 'BATERAI', sepeda: 'STAMINA', santa: 'SIHIR NATAL', rusa: 'ENERGI RUSA' };

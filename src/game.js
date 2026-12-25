@@ -1,4 +1,4 @@
-import { VEHICLES, CHECKPOINTS, ROUTE_METERS, TRAFFIC_TYPES, NEAR_MISS_TEXT, ROUTES, RACE_MODES, RIVALS, WEATHERS, UPGRADES, UPGRADE_COSTS, CUSTOM_COLORS, DECALS, HORNS } from './data.js';
+import { VEHICLES, CHECKPOINTS, ROUTE_METERS, TRAFFIC_TYPES, NEAR_MISS_TEXT, ROUTES, RACE_MODES, RIVALS, WEATHERS, UPGRADES, UPGRADE_COSTS, CUSTOM_COLORS, DECALS, HORNS, VEHICLE_CATEGORIES, ALL_VEHICLES, ENERGY_LABEL } from './data.js';
 import { drawScene, drawTrafficVehicle, drawPickup, drawPlayer, drawSnow, drawRider, drawPolice, drawWeatherFx } from './render.js';
 import { GameAudio } from './audio.js';
 import { getSession, getProfilePhoto, authUrl, goLogin, logout, recordActivity, getLeaderboard, submitScore, myBest, savePending, takePending } from './account.js';
@@ -14,7 +14,7 @@ const padDefaultOn = window.matchMedia('(pointer: coarse)').matches || window.in
 
 const state = {
   mode: 'menu', // menu | playing | paused | over
-  vehicle: VEHICLES[0],
+  vehicle: { ...VEHICLES[0], cat: 'motor', width: 1 },
   view: { w: 800, h: 600 },
   time: 0, distance: 0, speed: 0, playerX: 0.375, lean: 0,
   battery: 100, health: 3, score: 0, combo: 0, bestCombo: 0, nearMisses: 0,
@@ -64,6 +64,7 @@ function loadRaceProfile() {
       state.bestTimes = pr.bestTimes || {};
       state.ghostStore = pr.ghosts || {};
       state.dailyDone = pr.dailyDone || null;
+      if (pr.vehicleId) state.vehicle = ALL_VEHICLES.find((v) => v.id === pr.vehicleId) || state.vehicle;
       if (pr.routeId) state.route = ROUTES.find((r) => r.id === pr.routeId) || ROUTES[0];
       if (pr.raceMode) state.raceMode = pr.raceMode;
       if (pr.weatherPick) state.weatherPick = pr.weatherPick;
@@ -78,7 +79,7 @@ function saveRaceProfile() {
       wallet: Math.round(state.wallet),
       upgrades: state.upgrades, custom: state.custom, championship: state.championship,
       bestTimes: state.bestTimes, ghosts: state.ghostStore, dailyDone: state.dailyDone,
-      routeId: state.route.id, raceMode: state.raceMode, weatherPick: state.weatherPick,
+      routeId: state.route.id, raceMode: state.raceMode, weatherPick: state.weatherPick, vehicleId: state.vehicle.id,
     }));
   } catch { /* abaikan */ }
 }
@@ -150,12 +151,26 @@ function bikeSvg(v, cust = null) {
     <circle cx="84" cy="48" r="3" fill="#2ed573"/><circle cx="100" cy="44" r="3" fill="#54a0ff"/>
   </svg>`;
 }
-const STAT_LABELS = [['top', 'Ngebut'], ['torque', 'Tarikan'], ['agility', 'Lincah'], ['battery', 'Baterai'], ['tough', 'Tahan senggol']];
+const STAT_LABELS = [['top', 'Ngebut'], ['torque', 'Tarikan'], ['agility', 'Lincah'], ['battery', 'Energi'], ['tough', 'Tahan senggol']];
 function buildMenu() {
   $('highScore').textContent = `🏆 ${state.high.toLocaleString('id-ID')}`;
+  const catRow = $('vehicleCatRow'); catRow.innerHTML = '';
+  VEHICLE_CATEGORIES.forEach((c) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'weather-chip' + (state.vehicle.cat === c.id ? ' selected' : '');
+    b.dataset.vehicleCat = c.id; b.textContent = `${c.emoji} ${c.name}`;
+    b.addEventListener('click', () => {
+      state.vehicle = ALL_VEHICLES.find((v) => v.cat === c.id) || state.vehicle;
+      audio.ensure(); audio.beep(740, 0.06, 'triangle', 0.05);
+      saveRaceProfile(); buildMenu();
+    });
+    catRow.appendChild(b);
+  });
+  const cat = VEHICLE_CATEGORIES.find((c) => c.id === state.vehicle.cat);
+  $('vehicleCatDesc').textContent = cat ? `${cat.emoji} ${cat.desc}` : '';
   const grid = $('vehicleGrid');
   grid.innerHTML = '';
-  VEHICLES.forEach((v) => {
+  ALL_VEHICLES.filter((v) => v.cat === state.vehicle.cat).forEach((v) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'card' + (v === state.vehicle ? ' selected' : '');
     b.setAttribute('role', 'option');
@@ -167,7 +182,7 @@ function buildMenu() {
       const eff = Math.min(12, v.stats[k] + upBonus[k]);
       return `<div class="stat"><span>${label}</span><span class="bar"><span class="fill" style="display:block;width:${Math.min(100, eff * 10)}%;background:${v.color}"></span></span><span>${Math.round(eff * 10) / 10}/10</span></div>`;
     }).join('');
-    b.addEventListener('click', () => { state.vehicle = v; audio.ensure(); audio.beep(740, 0.06, 'triangle', 0.05); buildMenu(); });
+    b.addEventListener('click', () => { state.vehicle = v; audio.ensure(); audio.beep(740, 0.06, 'triangle', 0.05); saveRaceProfile(); buildMenu(); });
     grid.appendChild(b);
   });
 }
@@ -253,7 +268,11 @@ function renderGarage() {
   $('garagePreview').innerHTML = `${bikeSvg(state.vehicle, state.custom)}
     <div class="gp-name">${state.vehicle.name}${s ? ` · rider ${esc(s.name || s.email)}` : ''}</div>`;
   const ul = $('upgradeList'); ul.innerHTML = '';
-  UPGRADES.forEach((u) => {
+  UPGRADES.forEach((u0) => {
+    const u = u0.id === 'battery'
+      ? { ...u0, name: { sepeda: 'Stamina', santa: 'Sihir Natal', rusa: 'Energi Rusa' }[state.vehicle.cat] || u0.name,
+          emoji: { sepeda: '🦵', santa: '✨', rusa: '🥕' }[state.vehicle.cat] || u0.emoji }
+      : u0;
     const lv = state.upgrades[u.id];
     const cost = lv >= 5 ? null : UPGRADE_COSTS[lv]; // biaya naik dari Lv ini ke Lv berikutnya
     const row = document.createElement('div'); row.className = 'upgrade-row';
@@ -499,6 +518,7 @@ function reset() {
     ghost: state.raceMode === 'timetrial' ? (state.ghostStore[state.route.id] || null) : null,
     rivals: state.raceMode === 'turnamen'
       ? RIVALS.map((r, i) => ({ ...r, x: LANES[i % LANES.length], dist: -18 - i * 9, speed: 0,
+          cat: ['motor', 'motor', 'mobil', 'sepeda', 'santa', 'rusa', 'motor'][i % 7],
           lanePhase: Math.random() * 9, finished: false, finishTime: null }))
       : [],
     racePos: state.raceMode === 'turnamen' ? 8 : 1,
@@ -701,7 +721,7 @@ function update(dt) {
   const drain = (0.16 + Math.pow(state.speed / topSpeed, 2) * 0.85) * (11 - v.battery) / 6 * (state.boosting ? 1.8 : 1);
   state.battery = Math.max(0, state.battery - drain * dt);
   if (state.battery <= 0 && state.speed < 4) {
-    return gameOver('🪫 Baterai habis di malam Natal!', `Motor listrikmu berhenti di ${checkpointName()}, di bawah lampu Natal. Lain kali rajin nyelip tipis buat regen, atau sambar kado SPKLU 🎁⚡.`);
+    return gameOver(`🪫 ${ENERGY_LABEL[state.vehicle.cat] || 'Baterai'} habis di malam Natal!`, `${state.vehicle.name} berhenti di ${checkpointName()}, di bawah lampu Natal. Lain kali rajin nyelip tipis buat regen, atau sambar kado SPKLU 🎁⚡.`);
   }
 
   // Checkpoint rute aktif
@@ -745,7 +765,8 @@ function update(dt) {
     const prevZ = t.z;
     t.z -= ((state.speed - t.speed) / 3.6) * dt * 2.1;
     const gap = Math.abs(t.x - state.playerX);
-    const overlap = gap < (t.w / 2 + 0.21);
+    const airborne = state.boosting && (state.vehicle.cat === 'santa' || state.vehicle.cat === 'rusa');
+    const overlap = !airborne && gap < (t.w / 2 + 0.21 * (state.vehicle.width || 1));
     if (!t.counted && prevZ > 0 && t.z <= 0) {
       t.counted = true;
       if (!overlap && gap < t.w / 2 + 0.52 && state.speed > 38) {
@@ -881,6 +902,7 @@ function updateHud() {
   $('checkpoint').textContent = `${state.route.emoji} ${checkpointName()}`;
   $('routeFill').style.width = `${Math.min(100, state.distance / routeMeters() * 100)}%`;
   $('routeText').textContent = `${(state.distance / 1000).toFixed(1).replace('.', ',')} / ${(routeMeters() / 1000).toFixed(1).replace('.', ',')} km · ${fmtTime(state.elapsed)}`;
+  $('energyLabel').textContent = ENERGY_LABEL[state.vehicle.cat] || 'BATERAI';
   $('turboFill').style.width = `${state.turbo}%`;
   $('turboFill').classList.toggle('full', state.turbo >= 99);
   $('turboText').textContent = `${Math.round(state.turbo)}%${state.boosting ? ' 🚀' : ''}`;
@@ -973,7 +995,7 @@ function frame(now) {
 window.addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   state.keys[e.code] = true;
-  if (e.code === 'Space' && state.mode === 'playing' && !e.repeat) audio.horn(state.custom.horn);
+  if (e.code === 'Space' && state.mode === 'playing' && !e.repeat) audio.horn(state.custom.horn === 'klasik' && ['santa','rusa','sepeda'].includes(state.vehicle.cat) ? 'lonceng' : state.custom.horn);
   if (e.code === 'KeyP' || e.code === 'Escape') {
     if (state.mode === 'playing') pause(true); else if (state.mode === 'paused') pause(false);
   }
@@ -1105,6 +1127,57 @@ $('buzzBtn').addEventListener('click', () => {
   localStorage.setItem('nyelipBuzz', state.buzzOn ? 'on' : 'off'); applyPadPrefs(); buzz(25);
 });
 
+// ---------- 🔄 Cek versi / check version ----------
+const APP_VERSION = '2.0.0';
+const APP_BUILD = 'chainlyracing-2.0.0-20261225';
+state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
+async function clearAssetCacheAndReload(buildId) {
+  // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
+  try {
+    if (window.caches) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+    if (navigator.serviceWorker?.getRegistrations) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+  } catch { /* tetap reload */ }
+  const url = `${location.pathname}?v=${encodeURIComponent(buildId || Date.now())}`;
+  if (window.__nyelipReload) window.__nyelipReload(url);
+  else location.replace(url);
+}
+async function checkVersion(manual = false) {
+  try {
+    const res = await fetch(`version.json?ts=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const newer = data.buildId && data.buildId !== APP_BUILD;
+    state.latestVersion = data;
+    if (newer) {
+      $('versionBtn').classList.add('has-update');
+      $('versionMenuBtn').textContent = `🔄 Update v${data.version} tersedia! Tap buat update`;
+      if (manual) {
+        toast(`🔄 Versi baru v${data.version} ditemukan. Membersihkan cache aset & memuat ulang… progres & login tetap aman.`);
+        await clearAssetCacheAndReload(data.buildId);
+      } else {
+        toast(`🔄 Ada update ChainlyRacing v${data.version}. Tap tombol Cek Versi buat update (progres & login tetap aman).`);
+      }
+      return { update: true, data };
+    }
+    $('versionBtn').classList.remove('has-update');
+    $('versionMenuBtn').textContent = `🔄 Cek Versi · v${APP_VERSION}`;
+    if (manual) toast(`✅ Sudah versi terbaru (v${APP_VERSION}). Tidak perlu clear cache.`);
+    return { update: false, data };
+  } catch (err) {
+    if (manual) toast('📴 Gagal cek versi (koneksi?). Cache tidak dibersihkan, coba lagi nanti.');
+    return { update: false, error: String(err) };
+  }
+}
+$('versionBtn').addEventListener('click', () => checkVersion(true));
+$('versionMenuBtn').addEventListener('click', () => checkVersion(true));
+window.__checkVersion = checkVersion;
+
 // ---------- 📊 FPS + koneksi internet ----------
 const PERF_KEY = 'nyelipPerfHud';
 state.perfOn = localStorage.getItem(PERF_KEY) !== 'off';
@@ -1151,6 +1224,7 @@ $('perfBtn').addEventListener('click', () => {
   updatePerfVisibility();
 });
 updatePerfVisibility(); renderNet(); measurePing();
+checkVersion(false); // cek ringan sekali saat menu dibuka; clear+reload hanya via klik
 pingTimer = setInterval(measurePing, 10000);
 window.__nyelipPerf = { renderNet, measurePing };
 
