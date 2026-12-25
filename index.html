@@ -7,28 +7,81 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="NYELIP LISTRIK">
-<title>NYELIP LISTRIK! Edisi Natal 🎄 Balapan TB Simatupang + Survival Open Map Indonesia ala Open-World</title>
-<meta name="description" content="Edisi Natal: nyelip macet TB Simatupang Lebak Bulus ke Pasar Rebo, plus Mode Survival Open Map Indonesia ala open-world — jalan-jalan, masuk kendaraan apa pun, ambil misi, cari Rp, hindari wanted polisi, keliling Sumatra sampai Papua.">
+<meta name="apple-mobile-web-app-title" content="ChainlyRacing">
+<title>ChainlyRacing 🎄🏁 Turnamen 8 Pembalap, 6 Rute, Turbo, Cuaca, Upgrade Motor Listrik</title>
+<meta name="description" content="Mode balap: turnamen 8 pembalap AI, 6 rute (TB Simatupang, Sudirman-Thamrin, Antasari, Jagorawi, Pantura, Puncak), turbo & slipstream, cuaca hujan/malam/kabut, upgrade & kustomisasi motor, tantangan harian, ghost time trial, razia polisi.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="loading" role="status">
-  <div class="load-bolt">🎄</div>
-  <p>Ngecas dulu, saljunya disiapin…</p>
+<div id="loading" role="status" aria-label="Memuat ChainlyRacing">
+  <div class="load-snow" aria-hidden="true"></div>
+  <div class="load-santa" aria-hidden="true">🛷🎅</div>
+  <svg class="load-tree" viewBox="0 0 120 150" aria-hidden="true">
+    <rect x="54" y="128" width="12" height="16" rx="2" fill="#78350f"/>
+    <path d="M60 18 L96 72 L24 72 Z" fill="#0e7a3d"/>
+    <path d="M60 44 L104 104 L16 104 Z" fill="#0a5c2e"/>
+    <path d="M60 72 L110 132 L10 132 Z" fill="#0e7a3d"/>
+    <path d="M24 72 Q60 84 96 72 L92 80 Q60 90 28 80Z" fill="#ffffff" opacity=".9"/>
+    <path d="M16 104 Q60 118 104 104 L100 113 Q60 125 20 113Z" fill="#ffffff" opacity=".9"/>
+    <text x="60" y="22" font-size="24" text-anchor="middle">⭐</text>
+    <circle class="load-light l1" cx="46" cy="62" r="4" fill="#ff4757"/>
+    <circle class="load-light l2" cx="72" cy="70" r="4" fill="#ffd32a"/>
+    <circle class="load-light l3" cx="38" cy="94" r="4" fill="#54a0ff"/>
+    <circle class="load-light l4" cx="62" cy="100" r="4" fill="#ff9ff3"/>
+    <circle class="load-light l5" cx="84" cy="96" r="4" fill="#2ed573"/>
+    <circle class="load-light l2" cx="30" cy="122" r="4" fill="#ffd32a"/>
+    <circle class="load-light l1" cx="58" cy="126" r="4" fill="#ff4757"/>
+    <circle class="load-light l3" cx="88" cy="122" r="4" fill="#54a0ff"/>
+    <text x="18" y="146" font-size="17">🎁</text>
+    <text x="86" y="146" font-size="17">🎁</text>
+  </svg>
+  <div class="load-logo">Chainly<span>Racing</span></div>
+  <p class="load-sub">🎄 Edisi Natal · balapan motor listrik 🎅⚡</p>
+  <div class="load-bar"><div id="loadFill"></div></div>
+  <p id="loadStatus">Menyiapkan salju… 20%</p>
+  <p id="loadTip">💡 Tips: nempel di belakang kendaraan buat charge turbo slipstream.</p>
+  <button id="loadStartBtn" type="button" hidden>GAS NATAL! 🎄⚡</button>
   <p id="loadError" hidden>Game gagal dimuat. <button type="button" onclick="location.reload()">Muat ulang</button></p>
 </div>
 <script>
-  setTimeout(function () {
-    if (!window.__nyelipReady) document.getElementById('loadError').hidden = false;
-  }, 6000);
+  window.__loadPct = 20;
+  window.__loadProgress = function (pct, label) {
+    if (pct < window.__loadPct) return;
+    window.__loadPct = pct;
+    var f = document.getElementById('loadFill');
+    var st = document.getElementById('loadStatus');
+    if (f) f.style.width = pct + '%';
+    if (st && label) st.textContent = label + ' ' + pct + '%';
+  };
+  (function () {
+    var tips = [
+      '💡 Tips: nempel di belakang kendaraan buat charge turbo slipstream.',
+      '🎅 Tips: nyelip tipis = combo + regen baterai + charge turbo.',
+      '🚔 Tips: lewat razia di bawah 95 km/j biar bintang wanted tidak naik.',
+      '🌧️ Tips: hujan bikin jalan licin — upgrade Ban di Garasi sangat membantu.',
+      '🏁 Tips: di Turnamen, posisi live ada di bar atas layar.',
+      '👻 Tips: Time Trial melawan ghost rekor terbaikmu sendiri.'
+    ];
+    var i = 0;
+    window.__loadTipTimer = setInterval(function () {
+      var el = document.getElementById('loadTip');
+      if (!el) { clearInterval(window.__loadTipTimer); return; }
+      i = (i + 1) % tips.length; el.textContent = tips[i];
+    }, 1800);
+    setTimeout(function () { window.__loadProgress(55, 'Memuat modul game…'); }, 250);
+    setTimeout(function () {
+      if (!window.__nyelipReady) document.getElementById('loadError').hidden = false;
+    }, 8000);
+  })();
 </script>
 
 <header id="topbar">
-  <div class="brand"><span class="bolt">🎄</span> NYELIP <em>LISTRIK!</em> <span class="brand-xmas">Edisi Natal</span></div>
+  <div class="brand"><span class="bolt">🎄</span> Chainly<em>Racing</em> <span class="brand-xmas">Edisi Natal</span></div>
   <div class="top-actions">
     <span id="highScore" title="Skor tertinggi">🏆 0</span>
+    <span id="perfHud" title="FPS & koneksi internet"><span id="fpsVal">— FPS</span><span id="netVal">🌐 …</span></span>
+    <button id="perfBtn" type="button" aria-label="Tampil/sembunyi FPS & koneksi" aria-pressed="true" title="FPS & koneksi">📊</button>
     <button id="padBtn" type="button" aria-label="Tampil/sembunyi controller layar" aria-pressed="true" title="Controller layar">🎮</button>
     <button id="fsBtn" type="button" aria-label="Layar penuh" aria-pressed="false" title="Layar penuh (F)">⛶</button>
     <button id="soundBtn" type="button" aria-label="Suara nyala/mati">🔊</button>
@@ -38,7 +91,7 @@
 <div class="garland" aria-hidden="true"></div>
 
 <main id="stage">
-  <canvas id="game" aria-label="Area game NYELIP LISTRIK"></canvas>
+  <canvas id="game" aria-label="Area game ChainlyRacing"></canvas>
 
   <section id="hud" hidden>
     <div class="hud-left">
@@ -47,6 +100,10 @@
         <div class="batt"><div id="battFill"></div></div><strong id="battText">100%</strong>
       </div>
       <div class="hud-box"><span class="hud-label">BODI</span><strong id="health">♥♥♥</strong></div>
+      <div class="hud-box" id="posBox" hidden><span class="hud-label">POSISI</span><strong id="racePos">8/8</strong></div>
+      <div class="hud-box"><span class="hud-label">⚡ TURBO <span id="draftTag"></span></span>
+        <div class="batt turbo-bar"><div id="turboFill"></div></div><strong id="turboText">0%</strong>
+      </div>
     </div>
     <div class="hud-right">
       <div id="speedo"><strong id="speed">0</strong><span>km/j</span></div>
@@ -55,57 +112,52 @@
         <div class="route"><div id="routeFill"></div></div>
         <span id="routeText">0 / 6,3 km</span>
       </div>
+      <div id="raceWanted" aria-label="Bintang wanted balap"></div>
+      <div class="hud-box" id="deltaBox" hidden><span class="hud-label">⏱️ DELTA GHOST</span><strong id="ghostDelta">—</strong></div>
+      <div class="hud-box race-meta"><span id="raceMeta">🏁</span><strong id="raceMoney">Rp0</strong></div>
     </div>
+    <div id="rivalBar" hidden aria-label="Posisi pembalap"></div>
     <div id="popup" aria-live="polite"></div>
     <div id="banner" aria-live="polite"></div>
   </section>
 
-  <section id="survivalHud" hidden>
-    <div class="sv-left">
-      <div class="hud-box sv-box"><span class="hud-label">❤️ NYAWA</span><div class="sv-bar"><div id="svHealthFill" class="sv-fill health"></div></div></div>
-      <div class="hud-box sv-box"><span class="hud-label">🍜 LAPAR</span><div class="sv-bar"><div id="svHungerFill" class="sv-fill hunger"></div></div></div>
-      <div class="hud-box sv-box"><span class="hud-label">🏃 STAMINA</span><div class="sv-bar"><div id="svStaminaFill" class="sv-fill stamina"></div></div></div>
-      <div class="hud-box sv-box"><span class="hud-label">⚡ BATERAI / BENSIN</span><div class="sv-bar"><div id="svBatteryFill" class="sv-fill battery"></div></div></div>
-      <div class="hud-box sv-box"><span class="hud-label">🛡️ ARMOR</span><div class="sv-bar"><div id="svArmorFill" class="sv-fill armor"></div></div></div>
-    </div>
-    <div class="sv-right">
-      <div id="svWanted" aria-label="Bintang wanted"></div>
-      <canvas id="svMinimap" width="168" height="168" aria-label="Radar peta Indonesia"></canvas>
-      <div class="hud-box sv-box sv-day"><strong id="svMoney">Rp150.000</strong><strong id="svDay">☀️ Hari 1 · 07.00</strong><span class="hud-label">SKOR SURVIVAL</span><strong id="svScore">0</strong></div>
-      <div class="hud-box sv-box" id="svBustedWrap" hidden><span class="hud-label">🚔 DITANGKAP…</span><div class="sv-bar"><div id="svBustedFill" class="sv-fill busted"></div></div></div>
-    </div>
-    <div id="svPlace"></div>
-    <div id="svVehicle"></div>
-    <div id="svObjective"></div>
-  </section>
 
   <section id="menu" class="overlay">
     <div class="menu-inner">
-      <p class="kicker">🎄 EDISI NATAL · LEBAK BULUS → PASAR REBO · KHUSUS MOTOR LISTRIK 🎅</p>
-      <h1>NYELIP <span>LISTRIK!</span></h1>
+      <p class="kicker">🎄 EDISI NATAL · 6 RUTE · TURNAMEN 8 PEMBALAP · KHUSUS MOTOR LISTRIK 🎅</p>
+      <h1>Chainly<span>Racing</span></h1>
       <p class="xmas-badge">🎄 Edisi Natal 🎁</p>
-      <p class="sub">Terobos macet TB Simatupang di tengah salju dan lampu Natal, tanpa knalpot, tanpa bensin. Nyelip tipis-tipis buat regen baterai, sambar kado <b>🎁⚡ SPKLU</b> buat ngecas, jangan sampai bodi penyok.</p>
+      <p class="sub">Balapan motor listrik di tengah salju dan lampu Natal: turnamen lawan 7 rival AI, 6 rute dari TB Simatupang sampai Puncak, turbo slipstream, cuaca hujan/malam/kabut, upgrade & kustomisasi di garasi. Nyelip tipis buat regen baterai, sambar kado <b>🎁⚡ SPKLU</b> buat ngecas!</p>
       <div id="accountBar" aria-live="polite"></div>
       <div class="menu-row">
         <button id="leaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
         <button id="fsMenuBtn" type="button" class="ghost-btn">⛶ Layar Penuh</button>
       </div>
-      <h2>Pilih mode main 🗺️</h2>
-      <div class="mode-grid" role="listbox" aria-label="Pilihan mode">
-        <button id="modeRaceBtn" type="button" class="mode-card selected" aria-selected="true">
-          <span class="mode-emoji">🏍️🎄</span><strong>Mode Balap</strong>
-          <span>Nyelip macet TB Simatupang, Lebak Bulus → Pasar Rebo.</span>
-        </button>
-        <button id="modeSurvivalBtn" type="button" class="mode-card" aria-selected="false">
-          <span class="mode-emoji">🗺️🚶</span><strong>Mode Survival — Open Map Indonesia</strong>
-          <span>Jelajah bebas ala open-world: jalan-jalan, masuk kendaraan apa pun, ambil misi, cari Rp, belanja, dan hindari bintang wanted polisi keliling Sumatra sampai Papua!</span>
-        </button>
+      <div id="raceSetup">
+        <h2>Mode balap 🏁</h2>
+        <div id="raceModeGrid" class="mode-grid race-mode-grid" role="listbox" aria-label="Pilihan mode balap"></div>
+        <p id="dailyCard" class="controls-hint daily-card" hidden></p>
+        <h2>Pilih rute 🛣️</h2>
+        <div id="routeGrid" role="listbox" aria-label="Pilihan rute"></div>
+        <h2>Cuaca 🌦️</h2>
+        <div id="weatherRow" role="listbox" aria-label="Pilihan cuaca"></div>
+        <p id="raceProfileLine" class="controls-hint"></p>
+        <div class="menu-row">
+          <button id="garageBtn" type="button" class="ghost-btn">🔧 Garasi: Upgrade &amp; Kustomisasi</button>
+        </div>
+        <h2>⚙️ Kualitas &amp; Controller</h2>
+        <div id="qualityRow" class="chip-row center-row" role="listbox" aria-label="Kualitas grafis"></div>
+        <div class="menu-row">
+          <button id="padSizeBtn" type="button" class="ghost-btn">🎮 Ukuran controller: Sedang</button>
+          <button id="padOpacityBtn" type="button" class="ghost-btn">👁️ Transparansi: 100%</button>
+          <button id="buzzBtn" type="button" class="ghost-btn">📳 Getar: Nyala</button>
+        </div>
+        <p class="controls-hint">Kualitas <b>Otomatis</b> menyesuaikan resolusi &amp; partikel salju/hujan dari FPS biar HP tidak berat. Controller bisa digeser jempolnya antar tombol, beloknya progresif.</p>
       </div>
-      <p id="survivalHint" class="controls-hint" hidden>🗺️ <b>Survival open-world:</b> WASD/panah jalan &amp; berkendara, <b>Shift</b> lari, <b>E</b> masuk/keluar kendaraan apa pun (mobil/angkot/bus/truk/motor), <b>F</b> pukul 👊, <b>G</b> semprot air 💦, <b>H</b> klakson. Nyuri kendaraan/nabrak/mukul = bintang wanted ⭐ naik, polisi mengejar! Ambil misi 📦🧍🏁🛍️ di penanda kuning buat Rp, makan di warung 🍜, servis di bengkel 🔧, beli armor di toko 🛒. Di HP pakai D-pad + tombol aksi.</p>
       <h2>Pilih motor listrik Edisi Natalmu 🎅</h2>
       <div id="vehicleGrid" role="listbox" aria-label="Pilihan motor listrik"></div>
       <button id="startBtn" type="button">GAS NATAL! 🎄⚡</button>
-      <p class="controls-hint">🎮 Controller layar: tahan <b>◀ ▶</b> buat belok, <b>GAS</b>/<b>REM</b> di kanan — bisa ditekan barengan pakai dua jempol. Tombol 🎮 di atas buat tampil/sembunyi controller, ⛶ / tombol F buat layar penuh.<br>⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · Spasi klakson · P jeda · atau geser jari di layar<br>🗺️ Survival: WASD/panah jalan &amp; berkendara · Shift lari · E masuk/keluar kendaraan · F pukul · G semprot air · H klakson · P jeda</p>
+      <p class="controls-hint">🎮 Controller layar: tahan <b>◀ ▶</b> buat belok, <b>GAS</b>/<b>REM</b> di kanan — bisa ditekan barengan pakai dua jempol. Tombol 🎮 di atas buat tampil/sembunyi controller, ⛶ / tombol F buat layar penuh.<br>⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · <b>Shift turbo ⚡</b> (charge dari slipstream di belakang kendaraan + nyelip tipis) · Spasi klakson · P jeda · atau geser jari di layar</p>
     </div>
   </section>
 
@@ -130,9 +182,24 @@
     </div>
   </section>
 
+  <section id="garageOverlay" class="overlay" hidden>
+    <div class="panel lb-panel garage-panel">
+      <h2>🔧 Garasi ChainlyRacing</h2>
+      <p id="garageWallet"></p>
+      <div id="garagePreview"></div>
+      <h3>⬆️ Upgrade motor</h3>
+      <div id="upgradeList"></div>
+      <h3>🎨 Kustomisasi</h3>
+      <div id="customList"></div>
+      <p class="lb-note">Upgrade berlaku untuk semua motor listrikmu di mode balap dan tersimpan di perangkat ini. Dompet Rp dari hasil balapan, turnamen, dan tantangan harian — pakai buat upgrade di garasi ini.</p>
+      <button id="garageResetBtn" type="button" class="ghost">Reset upgrade &amp; kustomisasi</button>
+      <button id="garageCloseBtn" type="button">Tutup garasi</button>
+    </div>
+  </section>
+
   <section id="leaderboardOverlay" class="overlay" hidden>
     <div class="panel lb-panel">
-      <h2>🏆 Leaderboard Natal 🎄</h2>
+      <h2>🏆 Leaderboard ChainlyRacing 🎄</h2>
       <p id="lbMyBest"></p>
       <div class="lb-wrap">
         <table class="lb-table">
@@ -157,38 +224,17 @@
     <div class="pad-cluster pad-right">
       <span class="pad-label">PEDAL 🎁</span>
       <div class="pad-row pedals">
+        <button id="btnTurbo" type="button" class="pad-btn turbo" aria-label="Turbo"><span class="pad-icon">🚀</span><span class="pad-text">TURBO</span></button>
         <button id="btnHorn" type="button" class="pad-btn horn" aria-label="Klakson"><span class="pad-icon">📣</span><span class="pad-text">KLAKSON</span></button>
         <button id="btnBrake" type="button" class="pad-btn brake" aria-label="Rem"><span class="pad-icon">🛑</span><span class="pad-text">REM</span></button>
         <button id="btnGas" type="button" class="pad-btn gas" aria-label="Gas"><span class="pad-icon">⚡</span><span class="pad-text">GAS</span></button>
       </div>
     </div>
   </nav>
-  <nav id="survivalPad" hidden aria-label="Controller survival">
-    <div class="pad-cluster">
-      <span class="pad-label">🗺️ JALAN</span>
-      <div class="dpad">
-        <span></span><button id="svUp" type="button" class="pad-btn dpad-btn" aria-label="Jalan ke atas">▲</button><span></span>
-        <button id="svLeft" type="button" class="pad-btn dpad-btn" aria-label="Jalan ke kiri">◀</button>
-        <button id="svDown" type="button" class="pad-btn dpad-btn" aria-label="Jalan ke bawah">▼</button>
-        <button id="svRight" type="button" class="pad-btn dpad-btn" aria-label="Jalan ke kanan">▶</button>
-      </div>
-    </div>
-    <button id="svPauseCtl" type="button" class="pad-btn pad-pause" aria-label="Jeda"><span class="pad-icon">⏸</span><span class="pad-text">JEDA</span></button>
-    <div class="pad-cluster">
-      <span class="pad-label">AKSI 🎁</span>
-      <div class="pad-row pedals">
-        <button id="svPunch" type="button" class="pad-btn horn" aria-label="Pukul"><span class="pad-icon">👊</span><span class="pad-text">PUKUL</span></button>
-        <button id="svSpray" type="button" class="pad-btn horn" aria-label="Semprot air"><span class="pad-icon">💦</span><span class="pad-text">AIR</span></button>
-        <button id="svHorn" type="button" class="pad-btn horn" aria-label="Klakson"><span class="pad-icon">📣</span><span class="pad-text">KLAKSON</span></button>
-        <button id="svSprint" type="button" class="pad-btn horn" aria-label="Lari"><span class="pad-icon">🏃</span><span class="pad-text">LARI</span></button>
-        <button id="svMount" type="button" class="pad-btn gas" aria-label="Masuk atau keluar kendaraan"><span class="pad-icon">🚗</span><span class="pad-text">MASUK</span></button>
-      </div>
-    </div>
-  </nav>
 </main>
 
 
-<footer id="footbar">🎄 Edisi Natal · 🏍️ balap TB Simatupang · 🗺️ survival open map Indonesia ala open-world ⭐🚔 · login ChainlySSO · 🎮 controller layar</footer>
+<footer id="footbar">🏁 turnamen 8 pembalap · 🛣️ 6 rute · ⚡ turbo slipstream · 🌧️ cuaca · 🔧 upgrade · login ChainlySSO</footer>
 <script type="module" src="src/game.js"></script>
 </body>
 </html>

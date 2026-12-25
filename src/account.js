@@ -1,4 +1,4 @@
-// Akun ChainlySSO + leaderboard NYELIP LISTRIK.
+// Akun ChainlySSO + leaderboard ChainlyRacing (app id tetap nyelip-listrik).
 // Login/register memakai portal ChainlySSO yang sama dengan aplikasi Chainly lain
 // (satu akun, localStorage same-origin di zmsg.my.id).
 // Leaderboard saat ini tersimpan per-perangkat (localStorage): Firestore proyek
@@ -7,7 +7,7 @@
 
 const LB_KEY = 'nyelipLeaderboardV1';
 const PENDING_KEY = 'nyelipPendingScore';
-const APP_NAME = 'NYELIP LISTRIK';
+const APP_NAME = 'ChainlyRacing';
 const APP_PATH = '/nyelip-listrik/';
 
 const SEEDS = [

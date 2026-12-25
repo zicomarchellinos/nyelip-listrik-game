@@ -1,77 +1,67 @@
-# NYELIP LISTRIK! Edisi Natal 🎄 Balapan TB Simatupang + Survival Open Map Indonesia 🗺️⚡
+# ChainlyRacing 🎄🏁⚡ Balapan Motor Listrik
 
-Game browser original **Edisi Natal** (25 Desember 2026) dengan dua mode: **Mode Balap** nyelip macet Jalan TB Simatupang, Jakarta, dari **Lebak Bulus** ke **Pasar Rebo**, dan **Mode Survival — Open Map Indonesia** buat jalan-jalan keliling kepulauan. Khusus **motor listrik** saja. Tanpa knalpot, tanpa bensin, tapi pakai topi Santa.
+Game browser original, khusus **motor listrik** saja — tanpa knalpot, tanpa bensin. Nyelip macet, charge turbo dari slipstream, lawan 7 rival AI, hindari razia polisi.
 
 Demo live: https://zmsg.my.id/nyelip-listrik/
 
-## Cara main
+> Catatan versi 1.5.0 (25 Des 2026): game berganti nama jadi **ChainlyRacing** (sebelumnya NYELIP LISTRIK; URL demo & nama repo tetap sama biar link lama tidak putus) dan Mode Survival Open Map **dihapus** atas permintaan pemilik — game kini fokus mode balap. Kode survival diarsipkan di luar bundle live dan tidak dimuat lagi. Loading screen Natal: salju, pohon berhiaskan lampu, Santa melintas, progress + tips.
 
-- Pilih 1 dari 6 motor listrik fiktif (Voltara Nusa E1, Kilat Motorik K-7, SenjaVolt Retro E, ArusMax Tourer X, GesitWorks MiniVolt, PetirWorks Apex E-R), masing-masing dengan statistik Ngebut, Tarikan, Lincah, Baterai, dan Tahan senggol.
-- Nyelip tipis di samping mobil/angkot/bus/truk buat **combo + regen baterai**.
-- Sambar pickup kado **🎁⚡ SPKLU** buat ngecas +30%.
-- Baterai habis atau bodi penyok total = game over. Sampai Pasar Rebo = menang.
-- Skor tertinggi tersimpan di `localStorage`.
-- **Login/register ChainlySSO**: tombol "Masuk dengan ChainlySSO" / "Daftar" di menu mengarah ke portal ChainlySSO (satu akun untuk semua aplikasi Chainly), lalu kembali dengan layar persetujuan akses. Main sebagai tamu tetap bisa.
-- **Leaderboard Natal** 🏆: peringkat, nama, skor, jarak/checkpoint, motor, dan tanggal. Kalau login, skor otomatis masuk atas namamu saat game over/menang; kalau tamu, skor disimpan sebagai pending dan otomatis terkirim setelah login. Skor terbaikmu ditampilkan dan barismu disorot.
-- Catatan jujur: leaderboard di demo live saat ini **per-perangkat** (localStorage, ada pembalap contoh fiktif) karena Firestore proyek Firebase yang ada menolak akses publik. Untuk leaderboard global, jalankan backend repo ini (`npm run dev`) di hosting: ada API `POST /api/auth/register`, `POST /api/auth/login`, `GET/POST /api/leaderboard` (SQLite, akun demo `demo@nyelip.id` / `nyelip-demo`).
+## Mode balap
 
-Tema Natal: salju jatuh di menu & gameplay, pohon Natal + kado + untaian lampu di pinggir jalan, kendaraan macet pakai karangan bunga dan lampu hias, pengendara pakai topi Santa + syal, banner checkpoint dan layar menang/game over bertema Natal, dan suara lonceng synth WebAudio (arpeggio original). Semua motor tetap motor listrik, statistik tidak berubah.
+- 🏍️ **Balap Bebas** — kejar skor & combo, dapat Rp dari jarak + nyelip.
+- 🏁 **Turnamen 8 Pembalap** — lawan 7 rival AI (Raka Volt, Sinta Kilat, Bimo Arus, Dewi Senja, Fajar Gesit, Nadia Petir, Galih Tourer) dengan rubber-banding adil, posisi live 1–8 + bar posisi, podium di finis, hadiah Rp + poin kejuaraan tersimpan.
+- ⏱️ **Time Trial + Ghost** — ghost transparan dari rekor terbaikmu sendiri per rute, delta waktu live, lalu lintas lebih sepi.
+- 🎯 **Tantangan Harian** — deterministik dari tanggal (target waktu / combo / finis bersih / nyelip), hadiah Rp150.000, sekali per hari.
 
-Checkpoint rute: Lebak Bulus → Fatmawati → Cilandak → Ampera → Ragunan → Tanjung Barat → Lenteng Agung → Pasar Rebo.
+## 6 rute
 
-## Mode Survival — Open Map Indonesia ala Open-World 🗺️⭐
-
-Pilih **Mode Survival** di menu, pilih motor listrikmu, lalu **MULAI SURVIVAL**. Kamu mulai di Jakarta dan bebas menjelajah peta stilasi Indonesia (Sumatra, Jawa, Kalimantan, Sulawesi, Papua, Bali–Nusa Tenggara, Maluku, dan pulau kecil lain) dengan kamera mengikuti pemain + minimap.
-
-- **Jalan kaki** keliling kota/desa, atau **naik motor listrik** buat perjalanan jauh. Motor tidak bisa menyeberang laut: turun dulu, berenang (stamina terkuras), motor tertinggal di pantai — minimap menandai posisinya.
-- Jaga empat bar: **❤️ nyawa, 🍜 lapar, 🏃 stamina, ⚡ baterai motor**. Lapar habis = nyawa terkuras; baterai habis = motor mati.
-- Pickup tersebar dan respawn: **🍜 warung** (+lapar), **⚡ SPKLU** (+baterai), **✚ P3K** (+nyawa).
-- **Siklus siang–malam** (1 hari = 3 menit): malam gelap, hewan liar 🐗 memburu; zona badai ⛈️ bergerak menguras stamina/nyawa; lalu lintas di jalan antar-kota bisa menyenggolmu.
-- Misi jelajah: kunjungi **15 kota** (Medan, Padang, Palembang, Jakarta, Bandung, Semarang, Surabaya, Denpasar, Pontianak, Balikpapan, Banjarmasin, Makassar, Manado, Jayapura, Kupang) — kota baru memberi bonus skor + pemulihan, HUD menunjukkan kota terdekat berikutnya.
-- Skor = hari bertahan + jarak jelajah + pickup + kota; skor tertinggi survival tersimpan di `localStorage`, dan kalau login ChainlySSO skor masuk leaderboard yang sama (label `Survival Hari X · N kota`).
-
-### Ala open-world (baru)
-
-- **Wanted ⭐ 1–5** di kanan atas: naik kalau nyuri kendaraan, nabrak kendaraan/pejalan/properti, atau mukulin warga. **Polisi patroli** (label POLISI, lampu merah-biru, sirene) mengejar, menyeruduk, dan mengisi meter **DITANGKAP** kalau kamu lambat di dekat mereka → **TERTANGKAP**: denda Rp, bebas di kantor polisi terdekat, wanted reset. Bintang turun perlahan kalau kabur jauh/sembunyi dekat bangunan. Nyawa habis → **PINGSAN**: dirawat di RS terdekat, bayar biaya, lanjut main.
-- **Masuk kendaraan apa pun**: mobil, angkot, bus, truk, motor warga — terparkir maupun yang sedang jalan (sopirnya kabur/marah). Fisika per tipe (kecepatan/handling/bensin/kerusakan + asap), klakson, lampu malam. Motor listrik sendiri tetap ada.
-- **NPC pejalan kaki** jalan-jalan di kota, kabur kalau kamu ngebut/klakson, bisa dipukul 👊 (pusing 💫) atau disemprot air 💦 — kartun, tidak grafis, tapi wanted naik.
-- **Uang Rp + ekonomi**: mulai Rp150.000, dapat dari misi & pickup 💸; belanja otomatis saat berdiri di **warung 🍜** (makan Rp15.000), **bengkel + SPKLU 🔧** (servis/cas Rp25.000), **toko 🛒** (armor Rp50.000 / minuman stamina Rp10.000). Tiap kota punya kantor polisi 🚔, RS 🏥, warung, bengkel, toko, bangunan blok, jalan kota, lampu jalan.
-- **Misi** penanda kuning: 📦 antar paket, 🧍 antar penumpang (butuh kendaraan), 🏁 balapan checkpoint, 🛍️ ambil barang — ada timer, hadiah Rp + bonus cepat, banner + jingle saat selesai.
-- **Radar bundar** kanan atas: utara (N), panah pemain, blip misi kuning, polisi biru/merah berkedip, warung/SPKLU/RS/kantor polisi/toko, kota. HUD juga menampilkan uang, jam, armor, dan info kendaraan.
-- Hujan 🌧️ sesekali bikin jalan licin; progres (uang, misi selesai, kota, hari terbaik) tersimpan di `localStorage`. Akhiri survival dari menu jeda buat menyimpan skor ke leaderboard.
-
-| Aksi survival | Keyboard | 🎮 Controller layar |
+| Rute | Jarak | Ciri khas |
 | --- | --- | --- |
-| Jalan / berkendara | WASD atau panah | D-pad kiri bawah |
-| Lari | Tahan Shift | Tahan 🏃 LARI |
-| Masuk/keluar kendaraan | E | 🚗 MASUK / KELUAR |
-| Pukul 👊 | F | 👊 PUKUL |
-| Semprot air 💦 | G | 💦 AIR |
-| Klakson | H / Spasi | 📣 KLAKSON |
-| Jeda | P / Esc | ⏸ JEDA |
+| 🎄 TB Simatupang | 6,3 km | Lebak Bulus → Pasar Rebo, Edisi Natal |
+| 🏙️ Sudirman–Thamrin | 5,2 km | Gedung tinggi, jalur busway oranye, banyak bus |
+| 🌉 Antasari | 5,8 km | Pilar flyover, celah sempit |
+| 🛣️ Tol Jagorawi | 9,0 km | Cawang → Bogor, gerbang tol, ngebut |
+| 🚛 Pantura | 11,0 km | Pesisir, truk besar, rute terpanjang |
+| ⛰️ Jalur Puncak | 7,5 km | Kebun teh, tanjakan, kabut |
 
+Tiap rute punya checkpoint, billboard, campuran lalu lintas, dan pemandangan sendiri. Rekor waktu per rute tersimpan.
 
-## Kontrol Mode Balap
+## Fitur balap
+
+- ⚡ **Turbo & slipstream**: nempel di belakang kendaraan (slipstream) atau nyelip tipis buat charge meter turbo; tahan **Shift** / tombol 🚀 TURBO buat boost (speed lines, baterai lebih boros).
+- 🌦️ **Cuaca**: Acak / ☀️ Cerah / 🎄 Salju Natal / 🌧️ Hujan (jalan licin, rem & belok berkurang, pantulan lampu) / 🌙 Malam (lampu depan) / 🌫️ Kabut (jarak pandang turun).
+- 🔧 **Garasi — Upgrade**: Baterai, Motor, Ban, Rem level 1–5 pakai Rp hasil balapan; stat beneran berubah di gameplay dan di kartu motor. Dompet Rp tersimpan di profil balap (saldo lama termigrasi sekali).
+- 🎨 **Kustomisasi**: warna motor/helm/jaket, stiker punggung (⚡⭐🎄🔥💙), 3 suara klakson synth; preview langsung, tersimpan per perangkat, nama rider mengikuti ChainlySSO bila login.
+- 🚔 **Polisi & razia**: titik razia di 30/60/85% rute — lewat di atas 95 km/j, nabrak, atau nyelip super bahaya di atas 108 km/j menaikkan bintang wanted ⭐; polisi mengejar dengan sirene, tertangkap = denda Rp + penalti 10 detik, kabur bersih = bintang turun.
+- 📊 **FPS + koneksi**: indikator real-time di topbar (FPS + ms, hijau ≥50 / kuning 30–49 / merah <30) dan status internet 🌐 Online/📴 Offline (+ effectiveType/downlink bila tersedia, ping same-origin tiap 10 detik). Tombol 📊 buat tampil/sembunyi, preferensi tersimpan.
+- 🎄 Edisi Natal tetap ada sebagai cuaca/rute TB Simatupang: salju, pohon Natal, kado SPKLU, topi Santa, lonceng synth original.
+
+## Dasar permainan
+
+- Pilih 1 dari 6 motor listrik fiktif (Voltara Nusa E1, Kilat Motorik K-7, SenjaVolt Retro E, ArusMax Tourer X, GesitWorks MiniVolt, PetirWorks Apex E-R) — statistik Ngebut, Tarikan, Lincah, Baterai, Tahan senggol.
+- Nyelip tipis = combo + regen baterai + charge turbo. Sambar 🎁⚡ SPKLU buat ngecas +30%.
+- Baterai habis / bodi penyok total = game over. Sampai tujuan = finis + bonus.
+- **Login/register ChainlySSO** (satu akun semua aplikasi Chainly) + **Leaderboard** per-perangkat di demo live (pembalap contoh fiktif; entri mode lama disembunyikan). Backend repo (`npm run dev`) menyediakan API auth + leaderboard SQLite buat hosting global (akun demo `demo@nyelip.id` / `nyelip-demo`).
+
+## Kontrol
 
 | Aksi | Keyboard | 🎮 Controller layar |
 | --- | --- | --- |
-| Belok | ← → atau A / D | Tahan ◀ KIRI / ▶ KANAN (kiri bawah) atau geser jari |
-| Gas | ↑ atau W | Tahan ⚡ GAS hijau besar (kanan bawah) |
-| Rem | ↓ atau S | Tahan 🛑 REM merah |
+| Belok | ← → atau A / D | Tahan ◀ KIRI / ▶ KANAN atau geser jari |
+| Gas | ↑ atau W | Tahan ⚡ GAS |
+| Rem | ↓ atau S | Tahan 🛑 REM |
+| Turbo | Tahan Shift | Tahan 🚀 TURBO |
 | Klakson | Spasi | 📣 KLAKSON |
-| Jeda | P / Esc | ⏸ JEDA di tengah bawah |
+| Jeda | P / Esc | ⏸ JEDA |
+| Layar penuh | F | ⛶ di topbar |
+| FPS & koneksi | — | 📊 di topbar |
 
-Mode **layar penuh** lewat tombol ⛶ di bar atas / menu atau tombol **F** (di HP mencoba kunci landscape; iPhone yang tidak mendukung Fullscreen API dikasih petunjuk Tambah ke Layar Utama). Controller layar gaya gamepad muncul sebagai overlay saat main: kemudi di kiri, pedal di kanan, **multi-touch sejati** (belok + gas bisa ditahan barengan pakai dua jempol), getar halus saat ditekan/nabrak, dan tidak menutupi HUD. Default nyala di perangkat sentuh; tombol 🎮 di bar atas buat tampil/sembunyi (pilihan tersimpan di `localStorage`).
+Controller layar multi-touch sejati (belok + gas + turbo barengan dua jempol), tampil otomatis di HP, bisa disembunyikan tombol 🎮. Landscape HP didukung (HUD & controller ramping, mobil tetap kelihatan).
 
-## Jalankan lokal
+## Jalan lokal
 
 ```bash
-npm run dev
-# buka http://localhost:5178
+npm run dev   # server.mjs, port 5178
 ```
 
-Tanpa dependensi dan tanpa CDN: HTML + CSS + JavaScript modular (`src/data.js`, `src/render.js`, `src/audio.js`, `src/account.js`, `src/survival.js`, `src/game.js`), rendering canvas, suara synth WebAudio. Folder ini bisa disalin apa adanya ke hosting statis mana pun.
-
-## Catatan
-
-Semua merek/model kendaraan fiktif dan art digambar prosedural di canvas. Game ini terinspirasi konsep umum game nyelip macet Jakarta, dengan implementasi, nama, dan tampilan original.
+Struktur modular: `index.html`, `styles.css`, `src/data.js` (motor/rute/rival/cuaca/upgrade), `src/game.js`, `src/render.js`, `src/audio.js`, `src/account.js`. Tanpa dependensi/CDN.

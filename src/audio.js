@@ -42,6 +42,30 @@ export class GameAudio {
   }
   pickup() { this.bells([1319, 1760, 2637]); }
   crash() { this.beep(90, 0.3, 'square', 0.14); }
-  horn() { this.beep(392, 0.16, 'square', 0.05); setTimeout(() => this.beep(1568, 0.14, 'sine', 0.035), 60); }
+  horn(kind = 'klasik') {
+    if (kind === 'lonceng') { this.bells([2093, 2637, 2093, 3136]); return; }
+    if (kind === 'petir') {
+      this.beep(1245, 0.07, 'sawtooth', 0.06);
+      setTimeout(() => this.beep(1865, 0.07, 'sawtooth', 0.06), 70);
+      setTimeout(() => this.beep(2489, 0.12, 'sawtooth', 0.05), 140);
+      return;
+    }
+    this.beep(392, 0.16, 'square', 0.05); setTimeout(() => this.beep(1568, 0.14, 'sine', 0.035), 60);
+  }
+  // Sirene polisi synth dua nada, original.
+  siren() {
+    if (!this.enabled || !this.ensure()) return;
+    this.beep(760, 0.16, 'triangle', 0.045);
+    setTimeout(() => this.beep(1080, 0.16, 'triangle', 0.045), 170);
+  }
+  turbo() {
+    if (!this.enabled || !this.ensure()) return;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime;
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(220, t);
+    o.frequency.exponentialRampToValueAtTime(880, t + 0.28);
+    g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+    o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + 0.34);
+  }
   toggle() { this.enabled = !this.enabled; if (!this.enabled) this.setSpeed(0, false); return this.enabled; }
 }

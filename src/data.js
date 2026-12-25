@@ -36,3 +36,84 @@ export const TRAFFIC_TYPES = [
 
 export const BILLBOARDS = ['SELAMAT NATAL! 🎄','SPKLU 500 m →','HO HO HO! 🎅','NGECAS DULU?','SENYAP ITU KEREN','JAGA JARAK!','TB SIMATUPANG','KADO ⚡ DI DEPAN'];
 export const NEAR_MISS_TEXT = ['NYELIP! 🎄','TIPIS BANGET!','HO HO HO! 🎅','REGEN +2%','HAMPIR KENA!','KADO BUATMU! 🎁'];
+
+// ---------- Update mode balap v1.5: rute, rival, cuaca, upgrade, kustomisasi ----------
+export const ROUTES = [
+  { id:'simatupang', name:'TB Simatupang', emoji:'🎄', desc:'Lebak Bulus → Pasar Rebo. Rute klasik Edisi Natal, macet campur angkot & bus.',
+    meters:6300, density:1, difficulty:'Sedang', scene:'natal',
+    checkpoints:CHECKPOINTS,
+    billboards:BILLBOARDS, mix:{car:3,angkot:2,box:1,bus:1,truck:1} },
+  { id:'sudirman', name:'Sudirman–Thamrin', emoji:'🏙️', desc:'Bundaran HI → Blok M. Gedung tinggi, jalur busway oranye, bus kota di mana-mana.',
+    meters:5200, density:1.15, difficulty:'Sedang', scene:'sudirman',
+    checkpoints:[{at:0,name:'Bundaran HI'},{at:900,name:'Dukuh Atas'},{at:1800,name:'Setiabudi'},{at:2700,name:'Karet'},{at:3600,name:'Semanggi'},{at:4500,name:'Senayan'},{at:5200,name:'Blok M'}],
+    billboards:['SUDIRMAN','BUSWAY →','JAKARTA KEREN','NGECAS DULU?','SENYAP ITU KEREN','THAMRIN','SPKLU 500 m →','JAGA JARAK!'],
+    mix:{car:4,angkot:1,box:1,bus:3,truck:0} },
+  { id:'antasari', name:'Antasari', emoji:'🌉', desc:'Blok M → Cipete. Di bawah flyover panjang, pilar-pilar beton, celah sempit.',
+    meters:5800, density:1.05, difficulty:'Sulit', scene:'antasari',
+    checkpoints:[{at:0,name:'Blok M'},{at:1000,name:'Panglima Polim'},{at:2000,name:'Ampera Antasari'},{at:3000,name:'Cipete'},{at:4000,name:'Fatmawati Antasari'},{at:5000,name:'TB Simatupang'},{at:5800,name:'Cilandak'}],
+    billboards:['ANTASARI','FLYOVER →','NYELIP TIPIS','SPKLU 500 m →','SENYAP ITU KEREN','JAGA JARAK!','CIPETE','NGECAS DULU?'],
+    mix:{car:4,angkot:2,box:2,bus:0,truck:1} },
+  { id:'jagorawi', name:'Tol Jagorawi', emoji:'🛣️', desc:'Cawang → Bogor. Jalan tol lebar, gerbang tol, kecepatan tinggi, baterai boros!',
+    meters:9000, density:0.8, difficulty:'Sedang', scene:'jagorawi',
+    checkpoints:[{at:0,name:'Cawang'},{at:1500,name:'Cililitan'},{at:3000,name:'TMII'},{at:4500,name:'Cibubur'},{at:6000,name:'Cimanggis'},{at:7500,name:'Sentul'},{at:9000,name:'Bogor'}],
+    billboards:['JAGORAWI','BOGOR 20 KM','GERBANG TOL →','SPKLU REST AREA','SENYAP ITU KEREN','JAGA JARAK!','SENTUL','NGECAS DULU?'],
+    mix:{car:5,angkot:0,box:2,bus:2,truck:2} },
+  { id:'pantura', name:'Pantura', emoji:'🚛', desc:'Cikampek → Cirebon. Pesisir utara, truk-truk besar, angin laut, rute terpanjang.',
+    meters:11000, density:0.9, difficulty:'Sulit', scene:'pantura',
+    checkpoints:[{at:0,name:'Cikampek'},{at:1800,name:'Subang'},{at:3600,name:'Pamanukan'},{at:5400,name:'Indramayu'},{at:7200,name:'Kandanghaur'},{at:9000,name:'Arjawinangun'},{at:11000,name:'Cirebon'}],
+    billboards:['PANTURA','CIREBON →','AWAS TRUK!','SPKLU 500 m →','SENYAP ITU KEREN','JAGA JARAK!','INDRAMAYU','NGECAS DULU?'],
+    mix:{car:2,angkot:1,box:3,bus:2,truck:5} },
+  { id:'puncak', name:'Jalur Puncak', emoji:'⛰️', desc:'Bogor → Puncak Pass. Tanjakan, kebun teh hijau, kabut turun, rem harus sehat.',
+    meters:7500, density:0.85, difficulty:'Sulit', scene:'puncak',
+    checkpoints:[{at:0,name:'Bogor'},{at:1200,name:'Ciawi'},{at:2400,name:'Cisarua'},{at:3600,name:'Tugu'},{at:4800,name:'Kebun Teh'},{at:6200,name:'Masjid Attaawun'},{at:7500,name:'Puncak Pass'}],
+    billboards:['PUNCAK','KEBUN TEH','AWAS KABUT!','SPKLU 500 m →','SENYAP ITU KEREN','JAGA JARAK!','CISARUA','NGECAS DULU?'],
+    mix:{car:4,angkot:2,box:1,bus:1,truck:1} },
+];
+
+export const RACE_MODES = [
+  { id:'bebas', emoji:'🏍️', name:'Balap Bebas', desc:'Nyelip santai, kejar skor & combo. Dapat Rp dari jarak + nyelip.' },
+  { id:'turnamen', emoji:'🏁', name:'Turnamen 8 Pembalap', desc:'Lawan 7 rival AI. Posisi live 1–8, podium & poin kejuaraan di finis!' },
+  { id:'timetrial', emoji:'⏱️', name:'Time Trial + Ghost', desc:'Lawan ghost rekor terbaikmu sendiri di rute ini. Delta waktu live.' },
+  { id:'harian', emoji:'🎯', name:'Tantangan Harian', desc:'Satu tantangan baru tiap hari. Selesaikan buat bonus Rp besar.' },
+];
+
+export const RIVALS = [
+  { name:'Raka Volt', color:'#ef4444', helmet:'#111827', jacket:'#7f1d1d', skill:0.97 },
+  { name:'Sinta Kilat', color:'#f59e0b', helmet:'#fff7ed', jacket:'#78350f', skill:0.95 },
+  { name:'Bimo Arus', color:'#06b6d4', helmet:'#ecfeff', jacket:'#164e63', skill:0.93 },
+  { name:'Dewi Senja', color:'#ec4899', helmet:'#fdf2f8', jacket:'#831843', skill:0.91 },
+  { name:'Fajar Gesit', color:'#22c55e', helmet:'#f0fdf4', jacket:'#14532d', skill:0.89 },
+  { name:'Nadia Petir', color:'#8b5cf6', helmet:'#ede9fe', jacket:'#4c1d95', skill:0.87 },
+  { name:'Galih Tourer', color:'#f97316', helmet:'#fff7ed', jacket:'#7c2d12', skill:0.85 },
+];
+
+export const WEATHERS = [
+  { id:'acak', emoji:'🎲', name:'Acak', grip:1 },
+  { id:'cerah', emoji:'☀️', name:'Cerah', grip:1 },
+  { id:'natal', emoji:'🎄', name:'Salju Natal', grip:0.88 },
+  { id:'hujan', emoji:'🌧️', name:'Hujan', grip:0.7 },
+  { id:'malam', emoji:'🌙', name:'Malam', grip:0.95 },
+  { id:'kabut', emoji:'🌫️', name:'Kabut', grip:0.9 },
+];
+
+export const UPGRADES = [
+  { id:'battery', emoji:'🔋', name:'Baterai', desc:'Kapasitas & efisiensi naik, drain lebih irit tiap level.' },
+  { id:'motor', emoji:'⚡', name:'Motor', desc:'Top speed & tarikan naik tiap level.' },
+  { id:'tires', emoji:'🛞', name:'Ban', desc:'Grip & kelincahan belok naik, vital pas hujan.' },
+  { id:'brake', emoji:'🛑', name:'Rem', desc:'Pengereman makin pakem tiap level.' },
+];
+export const UPGRADE_COSTS = [0, 75000, 150000, 300000, 500000]; // index = level tujuan-1.. biaya naik ke Lv2..5
+
+export const CUSTOM_COLORS = ['#0b6bff','#c81e2b','#0e7a3d','#f5b301','#7c3aed','#db2777','#0f766e','#111827','#f8fafc','#f97316'];
+export const DECALS = [
+  { id:'petir', emoji:'⚡', name:'Petir' },
+  { id:'bintang', emoji:'⭐', name:'Bintang' },
+  { id:'garland', emoji:'🎄', name:'Garland Natal' },
+  { id:'api', emoji:'🔥', name:'Api' },
+  { id:'hati', emoji:'💙', name:'Hati' },
+];
+export const HORNS = [
+  { id:'klasik', name:'Klasik 📣' },
+  { id:'lonceng', name:'Lonceng Natal 🔔' },
+  { id:'petir', name:'Petir ⚡' },
+];

@@ -346,7 +346,7 @@ body{
   .panel{margin-top:3vh}
 }
 
-/* ===== 🗺️ Mode Survival — Open Map Indonesia ===== */
+/* ===== 🏁 Update mode balap v1.5 ===== */
 .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:760px;margin:0 auto;text-align:left}
 .mode-card{font:inherit;cursor:pointer;background:rgba(255,255,255,.96);color:var(--ink);
   border:3px solid transparent;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:5px;
@@ -356,88 +356,232 @@ body{
 .mode-card strong{font-size:17px;line-height:1.2}
 .mode-card span:last-child{font-size:13px;line-height:1.4;color:#475569}
 .mode-emoji{font-size:30px;line-height:1}
-#survivalHint{max-width:680px;margin:12px auto 0;background:rgba(8,22,54,.55);border:1.5px solid rgba(245,179,1,.6);
-  border-radius:14px;padding:10px 14px}
-@media (max-width:560px){.mode-grid{grid-template-columns:1fr}.mode-card{padding:11px}}
-#survivalHud{position:absolute;inset:0;pointer-events:none;z-index:10}
-#survivalHud[hidden]{display:none}
-.sv-left{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}
-.sv-right{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.sv-box{min-width:150px;padding:6px 11px}
-.sv-bar{height:10px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden;margin:3px 0 1px}
-.sv-fill{height:100%;width:100%;border-radius:99px;transition:width .18s}
-.sv-fill.health{background:linear-gradient(90deg,#e11d48,#fb7185)}
-.sv-fill.hunger{background:linear-gradient(90deg,#ea580c,#fbbf24)}
-.sv-fill.stamina{background:linear-gradient(90deg,#0284c7,#38bdf8)}
-.sv-fill.battery{background:linear-gradient(90deg,#65a30d,var(--lime))}
-.sv-fill.low{background:linear-gradient(90deg,#dc2626,#f97316)}
-#svMinimap{border:2px solid rgba(245,179,1,.8);border-radius:14px;background:#0b3b66;
-  box-shadow:0 8px 22px rgba(0,0,0,.4)}
-.sv-day{text-align:right}
-.sv-day strong{font-size:16px}
-#svScore{color:#ffd32a}
-#svPlace,#svObjective{position:absolute;left:50%;transform:translateX(-50%);max-width:94%;
-  background:rgba(11,31,74,.85);color:#fff;border:1.5px solid rgba(245,179,1,.65);border-radius:999px;
-  padding:6px 16px;font-weight:900;font-size:13.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#svPlace{top:10px}
-#svObjective{bottom:118px;font-size:13px;border-color:rgba(182,255,60,.6)}
-#survivalPad{position:absolute;left:0;right:0;bottom:0;z-index:12;display:flex;
-  justify-content:space-between;align-items:flex-end;gap:8px;pointer-events:none;touch-action:none;
-  padding:10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
-#survivalPad[hidden]{display:none}
-.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:5px}
-.pad-btn.dpad-btn{width:52px;height:52px;border-radius:16px;font-size:21px;color:#ffd32a}
+@media (max-width:560px){.mode-card{padding:11px}}
+.race-mode-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));max-width:900px}
+#routeGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;text-align:left}
+.route-card{font:inherit;cursor:pointer;background:#fff;color:var(--ink);border:3px solid transparent;
+  border-radius:18px;padding:12px;transition:transform .12s,border-color .12s;width:100%}
+.route-card:hover{transform:translateY(-3px)}
+.route-card.selected{border-color:var(--xmas-gold);box-shadow:0 0 0 3px var(--xmas-red),0 10px 24px rgba(0,0,0,.35)}
+.route-card .route-emoji{font-size:28px;line-height:1}
+.route-card h3{margin:5px 0 2px;font-size:15.5px;line-height:1.15}
+.route-card p{margin:0 0 7px;font-size:12px;line-height:1.35;color:#475569;min-height:48px}
+.route-meta{display:flex;flex-wrap:wrap;gap:5px}
+.route-meta span{background:#eef2ff;color:var(--navy);border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900}
+#weatherRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.weather-chip{font:inherit;font-weight:900;cursor:pointer;border-radius:999px;padding:9px 16px;
+  background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.45)}
+.weather-chip.selected{background:var(--xmas-gold);color:var(--navy);border-color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.daily-card{max-width:680px;margin:12px auto 0;background:rgba(8,22,54,.55);
+  border:1.5px solid rgba(182,255,60,.65);border-radius:14px;padding:10px 14px}
+#raceProfileLine{margin-top:10px}
+.turbo-bar{background:rgba(255,255,255,.22)}
+#turboFill{height:100%;width:0;background:linear-gradient(90deg,#f97316,#ffd32a,#b6ff3c);border-radius:99px;transition:width .12s}
+#turboFill.full{box-shadow:0 0 12px #ffd32a}
+#draftTag{color:#ffd32a}
+#raceWanted{font-size:26px;letter-spacing:3px;color:#facc15;min-height:32px;line-height:1;text-align:right;
+  text-shadow:0 2px 0 #92400e,0 0 14px rgba(250,204,21,.75)}
+#raceWanted:empty{min-height:0}
+.race-meta{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.race-meta span{font-size:11.5px;font-weight:900;color:#ffd32a}
+.race-meta strong{font-size:15px;color:#4ade80}
+#ghostDelta.ahead{color:#4ade80}#ghostDelta.behind{color:#f87171}
+#rivalBar{position:absolute;left:50%;transform:translateX(-50%);top:10px;max-width:min(520px,46vw);
+  background:rgba(11,31,74,.82);border:1.5px solid rgba(245,179,1,.65);border-radius:14px;
+  padding:7px 12px;color:#fff;font-size:11.5px;font-weight:800;line-height:1.5;backdrop-filter:blur(3px)}
+#rivalBar .rb-track{position:relative;height:8px;background:rgba(255,255,255,.2);border-radius:99px;margin:3px 0 5px}
+#rivalBar .rb-dot{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);
+  border:2px solid #fff}
+#rivalBar .rb-names{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:center}
+#rivalBar .rb-me{color:#b6ff3c}
+.pad-btn.turbo{width:60px;height:60px;border-color:#ffd32a;
+  background:radial-gradient(circle at 32% 28%,#ffe29a,#ea580c 62%,#7c2d12)}
+.pad-btn.turbo .pad-icon{font-size:23px}
+.pad-btn.turbo .pad-text{font-size:9px}
+.garage-panel{text-align:left;max-height:88dvh;overflow-y:auto}
+.garage-panel h2,.garage-panel h3{text-align:center}
+.garage-panel h3{margin:18px 0 8px}
+#garageWallet{text-align:center;font-weight:1000;font-size:18px;color:#0e7a3d}
+#garagePreview{text-align:center}
+#garagePreview svg{width:min(300px,80%);height:auto}
+#garagePreview .gp-name{font-weight:1000}
+.upgrade-row{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1.5px solid #e2e8f0;
+  border-radius:16px;padding:10px 12px;margin:8px 0}
+.upgrade-row .up-info{flex:1;min-width:0}
+.upgrade-row .up-name{font-weight:1000}
+.upgrade-row .up-desc{font-size:12px;color:#475569;line-height:1.35}
+.up-pips{letter-spacing:2px;color:var(--xmas-gold);font-size:15px}
+.up-btn{font:inherit;font-weight:1000;border:0;border-radius:999px;padding:10px 14px;cursor:pointer;
+  background:#0e7a3d;color:#fff;box-shadow:0 4px 0 #084d26;white-space:nowrap}
+.up-btn:disabled{background:#cbd5e1;color:#64748b;box-shadow:none;cursor:not-allowed}
+.up-btn:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.custom-group{margin:10px 0}
+.custom-group .cg-label{font-weight:1000;font-size:13px;letter-spacing:.4px;margin-bottom:6px}
+.swatch-row{display:flex;flex-wrap:wrap;gap:8px}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid #e2e8f0;cursor:pointer;padding:0}
+.swatch.selected{border-color:var(--xmas-gold);box-shadow:0 0 0 3px var(--navy);transform:scale(1.12)}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px}
+.pick-chip{font:inherit;font-weight:900;cursor:pointer;border-radius:999px;padding:8px 14px;
+  background:#eef2ff;color:var(--navy);border:2px solid #c7d2fe}
+.pick-chip.selected{background:var(--navy);color:#ffd32a;border-color:var(--xmas-gold)}
+#garageCloseBtn{background:var(--xmas-red);color:#fff;border:0;border-radius:999px;padding:13px;
+  font:inherit;font-weight:1000;cursor:pointer;box-shadow:0 5px 0 #7f1220;width:100%;margin-top:12px}
 @media (max-width:560px){
-  .sv-box{min-width:112px;padding:5px 8px}
-  .sv-left{gap:4px;top:6px;left:6px}
-  .sv-right{top:6px;right:6px}
-  #svMinimap{width:118px;height:63px}
-  .sv-day strong{font-size:13px}
-  #svPlace{display:none}
-  #svObjective{bottom:166px;font-size:11.5px;padding:5px 11px}
-  .dpad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px)}
-  .pad-btn.dpad-btn{width:46px;height:46px}
+  #rivalBar{max-width:52vw;font-size:10px;top:6px;padding:5px 8px}
+  #raceWanted{font-size:19px;min-height:23px}
+  .pad-btn.turbo{width:46px;height:46px}
+  .pad-btn.turbo .pad-text{display:none}
+  .route-card p{min-height:0}
+  .upgrade-row{flex-wrap:wrap}
 }
 @media (orientation:landscape) and (max-height:500px){
-  .sv-left{top:6px;left:6px;gap:4px}
-  .sv-box{min-width:118px;padding:3px 9px}
-  .sv-bar{height:7px}
-  .sv-right{top:6px;right:6px;flex-direction:row;align-items:flex-start}
-  #svMinimap{width:132px;height:71px}
-  .sv-day strong{font-size:13px}
-  #svPlace{top:6px;font-size:12px;padding:4px 12px}
-  #svObjective{bottom:120px;font-size:11.5px;padding:4px 11px}
-  #survivalPad{padding:6px calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
-  .dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:4px}
-  .pad-btn.dpad-btn{width:42px;height:42px;font-size:17px}
+  #rivalBar{top:6px;font-size:10px;padding:4px 9px}
+  #raceWanted{font-size:17px;min-height:20px}
+  .pad-btn.turbo{width:44px;height:44px}
+  .pad-btn.turbo .pad-text{display:none}
+  .hud-left{flex-wrap:wrap;max-width:46vw}
 }
 
-/* ===== ⭐ Survival open-world: wanted, radar bundar, uang ===== */
-.sv-fill.armor{background:linear-gradient(90deg,#64748b,#cbd5e1)}
-.sv-fill.busted{background:linear-gradient(90deg,#1d4ed8,#ef4444)}
-#svMinimap{border-radius:50%;width:168px;height:168px}
-#svWanted{font-size:30px;letter-spacing:3px;color:#facc15;text-shadow:0 2px 0 #92400e,0 0 14px rgba(250,204,21,.75);min-height:36px;line-height:1;text-align:right}
-#svWanted.hot{color:#f87171;text-shadow:0 2px 0 #7f1d1d,0 0 16px rgba(239,68,68,.9)}
-#svMoney{color:#4ade80;font-size:19px}
-.sv-day{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
-#svVehicle{position:absolute;left:50%;transform:translateX(-50%);bottom:158px;max-width:94%;
-  background:rgba(8,22,54,.78);color:#b6ff3c;border:1.5px solid rgba(182,255,60,.55);border-radius:999px;
-  padding:4px 14px;font-weight:900;font-size:12.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#svVehicle:empty{display:none}
-#survivalPad .pedals{flex-wrap:wrap;justify-content:flex-end;max-width:300px}
-#svMount.ready{box-shadow:0 0 0 3px #b6ff3c,0 8px 20px rgba(0,0,0,.4)}
+/* ===== 📊 FPS + koneksi ===== */
+#perfHud{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 11px;
+  font-size:12px;font-weight:900;white-space:nowrap}
+#fpsVal.good{color:#4ade80}#fpsVal.ok{color:#facc15}#fpsVal.bad{color:#f87171}
+#netVal{color:#bae6fd}#netVal.off{color:#f87171}
+#perfBtn.off{opacity:.45;filter:grayscale(1)}
+@media (max-width:700px){#perfHud{font-size:10.5px;padding:4px 8px;gap:5px}}
+@media (max-width:460px){.brand-xmas{display:none}}
+
+/* ===== 🎄 UI/UX Natal & Salju v1.5 ===== */
+body{background:linear-gradient(180deg,#081636,#3d0a12)}
+#menu{background:linear-gradient(180deg,rgba(8,22,54,.28),rgba(61,10,18,.62) 72%,rgba(8,46,26,.72))}
+.menu-inner h1{text-shadow:3px 3px 0 rgba(127,18,32,.85),0 0 26px rgba(245,179,1,.45)}
+.menu-inner h2{color:#ffe9a8;text-shadow:0 2px 6px rgba(0,0,0,.65)}
+.menu-inner h2::before,.menu-inner h2::after{content:" ❄️ ";font-size:.8em;opacity:.9}
+.kicker{color:#ffd32a}
+.card,.route-card,.mode-card{background:linear-gradient(180deg,#ffffff,#fff7ed);border-color:#d9f2e2;
+  box-shadow:0 6px 18px rgba(0,0,0,.28),inset 0 10px 0 rgba(255,255,255,.9)}
+.card::after,.route-card::after{content:"❄";position:absolute;top:6px;left:10px;color:#7dd3fc;font-size:15px;opacity:.85}
+.route-card{position:relative}
+.card.selected,.route-card.selected,.mode-card.selected{border-color:var(--xmas-gold);
+  box-shadow:0 0 0 3px var(--xmas-red),0 0 22px rgba(245,179,1,.65),0 12px 26px rgba(0,0,0,.4)}
+.weather-chip{background:rgba(8,22,54,.55);border-color:rgba(245,179,1,.7)}
+.weather-chip.selected{background:linear-gradient(180deg,#ffd32a,#f5b301)}
+.ghost-btn{background:rgba(8,46,26,.55)}
+.ghost-btn:hover{background:rgba(14,122,61,.75)}
+#startBtn{background:linear-gradient(180deg,#e11d48,var(--xmas-red));border:2px solid var(--xmas-gold);
+  box-shadow:0 6px 0 #7f1220,0 0 24px rgba(200,30,43,.65)}
+.hud-box{background:rgba(61,10,18,.82);border-color:rgba(245,179,1,.75)}
+.hud-label{color:#ffd32a}
+#speedo{background:rgba(8,46,26,.88);border-color:var(--xmas-gold)}
+#rivalBar{background:rgba(61,10,18,.88)}
+.panel{background:linear-gradient(180deg,#ffffff,#fff7ed)}
+.panel h2{color:#7f1220}
+#overStats div{background:#fff1f2;border:1px solid #fecdd3}
+.upgrade-row{background:linear-gradient(180deg,#ffffff,#f0fdf4);border-color:#bbf7d0}
+.garage-panel h3{color:#065f46}
+.lb-table th{background:#7f1220}
+#toast{background:#7f1220}
+.pad-cluster{background:rgba(61,10,18,.46);border-color:rgba(245,179,1,.7)}
+#footbar{background:#2a060d;color:#fda4af}
+.daily-card{background:rgba(8,46,26,.6);border-color:rgba(182,255,60,.7)}
+#accountBar .account-chip{border-color:var(--xmas-gold)}
+@media (prefers-reduced-motion:reduce){.card,.route-card,.mode-card{transition:none}}
+
+/* ===== ⚙️ Performa & controller responsive ===== */
+.center-row{justify-content:center}
+#controller{opacity:var(--pad-opacity,1)}
+.pad-cluster{transform:scale(var(--pad-scale,1))}
+.pad-left{transform-origin:bottom left}
+.pad-right{transform-origin:bottom right}
+.pad-pause{transform:scale(var(--pad-scale,1));transform-origin:bottom center}
+body.q-ringan .hud-box,body.q-ringan .pad-cluster,body.q-ringan #rivalBar{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.q-ringan .card,body.q-ringan .route-card,body.q-ringan .mode-card{box-shadow:0 3px 8px rgba(0,0,0,.25)}
+body.q-ringan #startBtn{box-shadow:0 6px 0 #7f1220}
+.pad-btn{will-change:transform}
+
+/* ===== 🎅 Loading screen ChainlyRacing ===== */
+#loading{background:linear-gradient(180deg,#081636 0%,#0b1f4a 45%,#3d0a12 78%,#0a2e1a 100%);
+  overflow:hidden;text-align:center;padding:20px}
+.load-snow{position:absolute;inset:-40px 0 0;pointer-events:none;opacity:.95;
+  background-image:
+    radial-gradient(circle 2.5px at 20px 30px,#fff 98%,transparent),
+    radial-gradient(circle 2px at 90px 80px,#fff 98%,transparent),
+    radial-gradient(circle 3px at 160px 20px,#fff 98%,transparent),
+    radial-gradient(circle 2px at 230px 110px,#fff 98%,transparent),
+    radial-gradient(circle 2.5px at 300px 55px,#fff 98%,transparent),
+    radial-gradient(circle 2px at 370px 130px,#fff 98%,transparent);
+  background-size:420px 180px;animation:loadSnow 2.6s linear infinite}
+@keyframes loadSnow{from{background-position:0 -180px}to{background-position:36px 0}}
+.load-santa{position:absolute;top:9%;left:-90px;font-size:44px;animation:loadSanta 5.5s ease-in-out infinite;
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));z-index:2}
+@keyframes loadSanta{0%{transform:translateX(0) translateY(0) rotate(-4deg)}
+  50%{transform:translateX(calc(100vw + 60px)) translateY(-26px) rotate(4deg)}
+  100%{transform:translateX(0) translateY(0) rotate(-4deg) scaleX(-1)}}
+.load-tree{width:min(168px,44vw);height:auto;z-index:1;filter:drop-shadow(0 14px 22px rgba(0,0,0,.5));
+  animation:loadTree 2.2s ease-in-out infinite alternate}
+@keyframes loadTree{from{transform:scale(1)}to{transform:scale(1.035)}}
+.load-light{animation:loadBlink .8s steps(2,start) infinite}
+.load-light.l2{animation-delay:.16s}.load-light.l3{animation-delay:.32s}
+.load-light.l4{animation-delay:.48s}.load-light.l5{animation-delay:.64s}
+@keyframes loadBlink{50%{opacity:.15}}
+.load-logo{font-size:clamp(38px,9vw,64px);font-weight:1000;line-height:1;z-index:1;
+  text-shadow:3px 3px 0 rgba(127,18,32,.9),0 0 26px rgba(245,179,1,.5)}
+.load-logo span{color:var(--lime)}
+.load-sub{margin:2px 0 4px;color:#ffe9a8;font-weight:900;z-index:1}
+.load-bar{width:min(380px,84vw);height:16px;border-radius:999px;overflow:hidden;z-index:1;
+  background:rgba(255,255,255,.18);border:2px solid rgba(245,179,1,.8)}
+#loadFill{height:100%;width:20%;border-radius:999px;transition:width .35s ease;
+  background:repeating-linear-gradient(45deg,#c81e2b 0 14px,#f5b301 14px 28px,#0e7a3d 28px 42px,#54a0ff 42px 56px)}
+#loadStatus{margin:2px 0 0;font-size:14px;z-index:1}
+#loadTip{margin:0;max-width:520px;font-size:13.5px;font-weight:700;color:#bae6fd;z-index:1;min-height:20px}
+#loadStartBtn{font:inherit;font-size:20px;font-weight:1000;background:linear-gradient(180deg,#e11d48,var(--xmas-red));
+  color:#fff;border:2px solid var(--xmas-gold);border-radius:999px;padding:12px 38px;cursor:pointer;z-index:1;
+  box-shadow:0 6px 0 #7f1220,0 0 24px rgba(200,30,43,.65)}
+#loading.done{opacity:0;pointer-events:none;transition:opacity .35s}
+@media (prefers-reduced-motion:reduce){
+  .load-snow,.load-santa,.load-tree,.load-light{animation:none}
+  .load-santa{left:auto;right:8%}
+}
+
+/* ===== 📱 Fix mobile: topbar/HUD/controller tidak overflow ===== */
 @media (max-width:560px){
-  #svMinimap{width:112px;height:112px}
-  #svWanted{font-size:21px;min-height:25px}
-  #svMoney{font-size:15px}
-  #svVehicle{bottom:206px;font-size:11px}
-  #survivalPad .pedals{max-width:196px}
+  #topbar{gap:4px}
+  .brand{font-size:13px}
+  #perfHud{font-size:10px;padding:3px 7px}
+  .top-actions{gap:4px}
+  .top-actions button{width:31px;height:31px}
+  .hud-left{max-width:44vw}
+  .hud-box{min-width:88px}
+  .race-meta{max-width:40vw}
+  .race-meta span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+  #rivalBar{max-width:46vw}
+  #rivalBar .rb-names{display:none}
+  #banner{max-width:88%;font-size:12.5px}
+  .pad-btn.steer{width:48px;height:48px}
+  .pad-btn.turbo{width:40px;height:40px}
+  .pad-btn.horn{width:38px;height:38px}
+  .pad-btn.brake{width:44px;height:44px}
+  .pad-btn.gas{width:60px;height:60px}
+  .pad-pause{width:34px;height:34px}
+  .pad-row{gap:4px}
 }
 @media (orientation:landscape) and (max-height:500px){
-  #svMinimap{width:104px;height:104px}
-  #svWanted{font-size:19px;min-height:22px}
-  #svVehicle{bottom:160px;font-size:11px}
-  #survivalPad .pedals{max-width:300px}
+  .pad-btn.turbo{width:40px;height:40px}
+  #rivalBar .rb-names{display:none}
+}
+@media (max-width:560px){
+  .brand{font-size:12px}
+  #perfHud{max-width:132px;overflow:hidden}
+  #netVal{overflow:hidden;text-overflow:ellipsis}
+  .top-actions button{width:28px;height:28px;font-size:13px;border-radius:9px}
+  #topbar{padding:0 6px}
 }
 
-@media (max-width:560px){.sv-box{min-width:96px;padding:4px 8px}.sv-bar{height:7px}#svMinimap{width:96px;height:96px}}
+@media (orientation:landscape) and (max-height:500px){
+  .hud-left{max-width:54vw;flex-wrap:wrap}
+  .hud-box{min-width:78px}
+  .race-meta{display:none}
+  #rivalBar{top:66px}
+  #banner{top:34%}
+}
