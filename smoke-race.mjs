@@ -230,7 +230,7 @@ const verTest = await ev(`(async () => {
 })()`);
 check('version newer clears+reloads', verTest.update && verTest.badge && String(verTest.reloaded).includes('test-new-build'), JSON.stringify(verTest));
 check('version fetch fail message', verTest.err && verTest.failToast.includes('Gagal cek versi'), verTest.failToast);
-check('app version 2.0.0', await ev('__game.appVersion==="2.0.0"'));
+check('app version 2.1.0', await ev('__game.appVersion==="2.1.0"'));
 
 console.log(`\nTOTAL ${pass} PASS / ${fail} FAIL`);
 console.log('ERRORS:', errs.length ? errs.join('\n') : '(tidak ada)');

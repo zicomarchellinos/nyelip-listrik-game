@@ -65,3 +65,7 @@ npm run dev   # server.mjs, port 5178
 ```
 
 Struktur modular: `index.html`, `styles.css`, `src/data.js` (motor/rute/rival/cuaca/upgrade), `src/game.js`, `src/render.js`, `src/audio.js`, `src/account.js`. Tanpa dependensi/CDN.
+
+## Musik Natal (v2.1.0)
+
+🎵 Tombol musik di bar atas: **We Wish You a Merry Christmas** & **Jingle Bells** — melodi public domain, aransemen synth WebAudio original (`src/music.js`, tanpa file audio eksternal). Play/pause, lagu berikutnya, volume, preferensi tersimpan dan dipakai bersama Mini Games Santa.

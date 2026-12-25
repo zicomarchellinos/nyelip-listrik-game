@@ -1,11 +1,14 @@
 import { VEHICLES, CHECKPOINTS, ROUTE_METERS, TRAFFIC_TYPES, NEAR_MISS_TEXT, ROUTES, RACE_MODES, RIVALS, WEATHERS, UPGRADES, UPGRADE_COSTS, CUSTOM_COLORS, DECALS, HORNS, VEHICLE_CATEGORIES, ALL_VEHICLES, ENERGY_LABEL } from './data.js';
 import { drawScene, drawTrafficVehicle, drawPickup, drawPlayer, drawSnow, drawRider, drawPolice, drawWeatherFx } from './render.js';
 import { GameAudio } from './audio.js';
+import { ChristmasMusic } from './music.js';
 import { getSession, getProfilePhoto, authUrl, goLogin, logout, recordActivity, getLeaderboard, submitScore, myBest, savePending, takePending } from './account.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d');
 const audio = new GameAudio();
+const music = new ChristmasMusic();
+window.__chainlyMusic = music; // buat smoke test
 const LANES = [-1.125, -0.375, 0.375, 1.125];
 const HIGH_KEY = 'nyelipListrikHighScore';
 const PAD_KEY = 'nyelipListrikController';
@@ -529,7 +532,7 @@ function reset() {
 function start() {
   audio.ensure();
   reset();
-  state.mode = 'playing';
+  state.mode = 'playing'; music.setDuck(0.55);
   $('menu').hidden = true; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
   $('hud').hidden = false; $('pauseBtn').hidden = false; updateController();
   const wInfo = WEATHERS.find((w) => w.id === state.weather);
@@ -539,7 +542,7 @@ function start() {
   updateHud();
 }
 function toMenu() {
-  state.mode = 'menu'; state.speed = 0;
+  state.mode = 'menu'; state.speed = 0; music.setDuck(1);
   $('menu').hidden = false; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
   $('hud').hidden = true; $('pauseBtn').hidden = true; clearPad(); updateController();
   $('restartBtn').textContent = 'Coba lagi 🎄⚡';
@@ -548,11 +551,11 @@ function toMenu() {
 }
 function pause(on) {
   if (on && state.mode === 'playing') {
-    state.mode = 'paused';
+    state.mode = 'paused'; music.setDuck(0.8);
     $('pauseInfo').textContent = `${state.vehicle.name} · ${state.route.name} · skor ${Math.floor(state.score).toLocaleString('id-ID')} · baterai ${Math.round(state.battery)}% · ${checkpointName()}${state.raceMode === 'turnamen' ? ` · posisi ${state.racePos}/8` : ''} · 💰 ${rp(state.wallet)}`;
     $('pauseOverlay').hidden = false; audio.setSpeed(0, false); clearPad(); updateController();
   } else if (!on && state.mode === 'paused') {
-    state.mode = 'playing'; $('pauseOverlay').hidden = true; updateController();
+    state.mode = 'playing'; music.setDuck(0.55); $('pauseOverlay').hidden = true; updateController();
   }
 }
 function settleRaceRewards(finished) {
@@ -595,7 +598,7 @@ function settleRaceRewards(finished) {
   return notes.join('\n');
 }
 function gameOver(title, text, finished = false) {
-  state.mode = 'over';
+  state.mode = 'over'; music.setDuck(1);
   const final = Math.floor(state.score);
   const isHigh = final > state.high;
   if (isHigh) { state.high = final; localStorage.setItem(HIGH_KEY, String(final)); }
@@ -1085,8 +1088,33 @@ $('resumeBtn').addEventListener('click', () => pause(false));
 $('pauseBtn').addEventListener('click', () => { if (state.mode === 'playing') pause(true); else if (state.mode === 'paused') pause(false); });
 $('soundBtn').addEventListener('click', () => {
   audio.ensure();
-  $('soundBtn').textContent = audio.toggle() ? '🔊' : '🔇';
+  const on = audio.toggle();
+  $('soundBtn').textContent = on ? '🔊' : '🔇';
+  music.setMasterMuted(!on);
+  if (on) music.startAfterInteraction();
 });
+// ---------- 🎵 Musik Natal public domain ----------
+function syncMusicUI() {
+  $('musicSongTitle').textContent = music.song.title;
+  $('musicPlayBtn').textContent = music.playing ? '⏸' : '▶️';
+  $('musicPlayBtn').setAttribute('aria-label', music.playing ? 'Jeda musik' : 'Putar musik');
+  $('musicBtn').classList.toggle('playing', music.playing);
+  $('musicBtn').textContent = music.playing ? '🎶' : '🎵';
+  if (document.activeElement !== $('musicVolume')) $('musicVolume').value = Math.round(music.prefs.volume * 100);
+}
+music.onChange = syncMusicUI;
+$('musicBtn').addEventListener('click', () => {
+  const panel = $('musicPanel');
+  panel.hidden = !panel.hidden;
+  $('musicBtn').setAttribute('aria-expanded', String(!panel.hidden));
+  if (!panel.hidden) { music.startAfterInteraction(); syncMusicUI(); }
+});
+$('musicPlayBtn').addEventListener('click', () => { music.toggle(); syncMusicUI(); });
+$('musicNextBtn').addEventListener('click', () => { music.next(); syncMusicUI(); });
+$('musicVolume').addEventListener('input', (e) => music.setVolume(e.target.value / 100));
+document.addEventListener('pointerdown', () => music.startAfterInteraction(), { once: true });
+document.addEventListener('keydown', () => music.startAfterInteraction(), { once: true });
+syncMusicUI();
 document.addEventListener('visibilitychange', () => { if (document.hidden && state.mode === 'playing') pause(true); });
 $('fsBtn').addEventListener('click', toggleFullscreen);
 $('fsMenuBtn').addEventListener('click', toggleFullscreen);
@@ -1128,8 +1156,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '2.0.0';
-const APP_BUILD = 'chainlyracing-2.0.0-20261225';
+const APP_VERSION = '2.1.0';
+const APP_BUILD = 'chainlyracing-2.1.0-20261225';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.

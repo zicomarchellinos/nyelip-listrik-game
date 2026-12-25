@@ -82,6 +82,14 @@ canvas.game{display:block;width:100%;height:auto;touch-action:none}
 .opts button.wrong{background:#ffe0e3;border-color:var(--red)}
 #wordMsg{min-height:48px;margin-top:16px;font-size:15.5px;line-height:1.55;color:#345}
 @media (max-width:560px){.opts{grid-template-columns:1fr}.hero .santa{font-size:52px}.card .ico{font-size:40px}}
+#musicPanel{position:fixed;top:calc(64px + env(safe-area-inset-top));right:12px;z-index:60;width:min(320px,calc(100vw - 24px));background:linear-gradient(160deg,rgba(8,46,26,.97),rgba(11,31,74,.97));border:1px solid rgba(255,201,77,.55);border-radius:18px;padding:14px 16px;color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+#musicPanel[hidden]{display:none}.music-title{font-weight:900;font-size:15px;margin-bottom:10px}
+.music-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.music-controls button{font:inherit;font-weight:800;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+#musicPlayBtn{font-size:17px;min-width:52px;background:linear-gradient(180deg,#e63946,#b91c2e);border-color:#ffb3ba}
+.music-vol{display:flex;align-items:center;gap:6px;font-size:13px;flex:1;min-width:130px}.music-vol input{flex:1;accent-color:#ffc94d;min-width:70px}
+.music-credit{margin:10px 0 0;font-size:12px;line-height:1.5;color:#b9d4ea}
+#musicBtn.playing{box-shadow:0 0 0 2px #ffc94d,0 0 14px rgba(255,201,77,.7)}
 @media (prefers-reduced-motion:reduce){.hero .santa,.garland i{animation:none}}
 </style>
 </head>
@@ -93,9 +101,19 @@ canvas.game{display:block;width:100%;height:auto;touch-action:none}
     <span class="spacer"></span>
     <span class="pill">📊 <b id="fps">–</b> FPS</span>
     <span class="pill" id="netPill">🌐 <b id="net">Online</b></span>
+    <button class="btn" id="musicBtn" aria-label="Musik Natal" aria-expanded="false">🎵</button>
     <button class="btn" id="muteBtn" aria-label="Suara">🔊</button>
     <button class="btn" id="fsBtn" aria-label="Layar penuh">⛶</button>
   </header>
+  <div id="musicPanel" hidden role="dialog" aria-label="Pemutar musik Natal">
+    <div class="music-title">🎵 <span id="musicSongTitle">We Wish You a Merry Christmas</span></div>
+    <div class="music-controls">
+      <button id="musicPlayBtn" type="button" aria-label="Putar/jeda musik">⏸</button>
+      <button id="musicNextBtn" type="button" aria-label="Lagu berikutnya">⏭ Lagu berikutnya</button>
+      <label class="music-vol">🔈 <input id="musicVolume" type="range" min="0" max="100" value="70" aria-label="Volume musik"> 🔊</label>
+    </div>
+    <p class="music-credit">Musik: We Wish You a Merry Christmas &amp; Jingle Bells — melodi public domain, aransemen synth original.</p>
+  </div>
   <main id="hubView">
     <div class="hero">
       <span class="santa" aria-hidden="true">🎅</span>
@@ -104,7 +122,7 @@ canvas.game{display:block;width:100%;height:auto;touch-action:none}
       <div class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
     <section class="cards" id="cards"></section>
-    <p class="foot">Bagian dari <a href="../">ChainlyRacing 🎄</a> · Semua game original, canvas &amp; JavaScript tanpa dependensi.<br>Selamat Natal! 🎁❄️</p>
+    <p class="foot">Bagian dari <a href="../">ChainlyRacing 🎄</a> · Semua game original, canvas &amp; JavaScript tanpa dependensi.<br>🎵 Musik: We Wish You a Merry Christmas &amp; Jingle Bells — melodi public domain, aransemen synth original.<br>Selamat Natal! 🎁❄️</p>
   </main>
   <main id="gameView">
     <div class="gbar">
@@ -730,6 +748,43 @@ engines.word=(()=>{
 renderCards();
 /* test hooks (also handy for debugging) */
 window.__santaMini={openGame,closeGame,engines,get current(){return current},get state(){return state},best};
+</script>
+
+<script type="module">
+import { ChristmasMusic } from '../src/music.js';
+const music = new ChristmasMusic();
+window.__chainlyMusic = music;
+const $id = (id) => document.getElementById(id);
+function syncMusicUI(){
+  $id('musicSongTitle').textContent = music.song.title;
+  $id('musicPlayBtn').textContent = music.playing ? '⏸' : '▶️';
+  $id('musicBtn').classList.toggle('playing', music.playing);
+  $id('musicBtn').textContent = music.playing ? '🎶' : '🎵';
+  if (document.activeElement !== $id('musicVolume')) $id('musicVolume').value = Math.round(music.prefs.volume*100);
+}
+music.onChange = syncMusicUI;
+music.setMasterMuted(localStorage.getItem('santaMiniMuted') === '1');
+$id('musicBtn').addEventListener('click', () => {
+  const panel = $id('musicPanel');
+  panel.hidden = !panel.hidden;
+  $id('musicBtn').setAttribute('aria-expanded', String(!panel.hidden));
+  if (!panel.hidden) { music.startAfterInteraction(); syncMusicUI(); }
+});
+$id('musicPlayBtn').addEventListener('click', () => { music.toggle(); syncMusicUI(); });
+$id('musicNextBtn').addEventListener('click', () => { music.next(); syncMusicUI(); });
+$id('musicVolume').addEventListener('input', (e) => music.setVolume(e.target.value/100));
+$id('muteBtn').addEventListener('click', () => {
+  const mutedNow = localStorage.getItem('santaMiniMuted') === '1';
+  music.setMasterMuted(mutedNow);
+  if (!mutedNow) music.startAfterInteraction();
+});
+document.addEventListener('pointerdown', () => music.startAfterInteraction(), { once:true });
+document.addEventListener('keydown', () => music.startAfterInteraction(), { once:true });
+// Ducking: hub penuh, saat main mini game lebih pelan.
+const gv = $id('gameView');
+const applyDuck = () => music.setDuck(gv.style.display === 'block' ? 0.65 : 1);
+new MutationObserver(applyDuck).observe(gv, { attributes:true, attributeFilter:['style'] });
+applyDuck(); syncMusicUI();
 </script>
 </body>
 </html>
