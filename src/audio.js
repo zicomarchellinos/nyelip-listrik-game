@@ -31,9 +31,17 @@ export class GameAudio {
     g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(this.ctx.destination); o.start(t); o.stop(t + dur);
   }
-  nearMiss(combo) { this.beep(660 + Math.min(combo, 12) * 45, 0.1, 'triangle', 0.09); }
-  pickup() { this.beep(880, 0.09, 'sine', 0.08); setTimeout(() => this.beep(1320, 0.12, 'sine', 0.08), 80); }
+  // Lonceng Natal: arpeggio original, bukan melodi lagu mana pun.
+  bells(notes = [1568, 2093, 2637, 2093]) {
+    if (!this.enabled || !this.ensure()) return;
+    notes.forEach((f, i) => setTimeout(() => this.beep(f, 0.22, 'sine', 0.045), i * 95));
+  }
+  nearMiss(combo) {
+    this.beep(660 + Math.min(combo, 12) * 45, 0.1, 'triangle', 0.09);
+    if (combo > 0 && combo % 4 === 0) this.bells([2093, 2637, 3136]);
+  }
+  pickup() { this.bells([1319, 1760, 2637]); }
   crash() { this.beep(90, 0.3, 'square', 0.14); }
-  horn() { this.beep(392, 0.16, 'square', 0.05); }
+  horn() { this.beep(392, 0.16, 'square', 0.05); setTimeout(() => this.beep(1568, 0.14, 'sine', 0.035), 60); }
   toggle() { this.enabled = !this.enabled; if (!this.enabled) this.setSpeed(0, false); return this.enabled; }
 }

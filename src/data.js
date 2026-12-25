@@ -34,5 +34,5 @@ export const TRAFFIC_TYPES = [
   { kind:'truck', label:'TRUK',    w:0.88, colors:['#f97316','#dc2626','#78716c'] },
 ];
 
-export const BILLBOARDS = ['SPKLU 500 m →','MACET? SABAR.','NGECAS DULU?','SENYAP ITU KEREN','JAGA JARAK!','TB SIMATUPANG'];
-export const NEAR_MISS_TEXT = ['NYELIP!','TIPIS BANGET!','CIAMIK!','REGEN +2%','HAMPIR KENA!','GILA SIH INI'];
+export const BILLBOARDS = ['SELAMAT NATAL! 🎄','SPKLU 500 m →','HO HO HO! 🎅','NGECAS DULU?','SENYAP ITU KEREN','JAGA JARAK!','TB SIMATUPANG','KADO ⚡ DI DEPAN'];
+export const NEAR_MISS_TEXT = ['NYELIP! 🎄','TIPIS BANGET!','HO HO HO! 🎅','REGEN +2%','HAMPIR KENA!','KADO BUATMU! 🎁'];

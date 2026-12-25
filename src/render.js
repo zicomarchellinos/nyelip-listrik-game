@@ -25,22 +25,34 @@ export function drawScene(ctx, state) {
   const { w, h } = state.view;
   // Langit sore Jakarta
   const sky = ctx.createLinearGradient(0, 0, 0, h * 0.42);
-  sky.addColorStop(0, '#7dd3fc'); sky.addColorStop(0.65, '#bae6fd'); sky.addColorStop(1, '#fef3c7');
+  sky.addColorStop(0, '#1e3a6e'); sky.addColorStop(0.55, '#5b7fb8'); sky.addColorStop(0.85, '#e8907c'); sky.addColorStop(1, '#ffd9a0');
   ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.42);
+  // bintang Natal + bulan
+  ctx.fillStyle = 'rgba(255,255,255,.9)';
+  for (let i = 0; i < 42; i++) {
+    const sx = seeded(i * 3.7) * w, sy = seeded(i * 9.1) * h * 0.24;
+    ctx.globalAlpha = 0.35 + seeded(i) * 0.65;
+    ctx.fillRect(sx, sy, 2, 2);
+  }
+  ctx.globalAlpha = 1;
   ctx.fillStyle = '#fff7cc'; ctx.beginPath(); ctx.arc(w * 0.82, h * 0.11, Math.min(w, h) * 0.045, 0, 7); ctx.fill();
+  // bintang besar di langit (bintang Natal)
+  drawStar(ctx, w * 0.16, h * 0.1, Math.min(w, h) * 0.035, '#ffd32a');
   // Gedung jauh (parallax pelan)
   const off = (state.distance * 0.6) % 140;
   for (let i = -1; i < w / 70 + 2; i++) {
     const bx = i * 70 - off, bh = 46 + seeded(i + Math.floor(state.distance / 140)) * 95;
-    ctx.fillStyle = i % 2 ? '#94a3b8' : '#a8bdd3';
+    ctx.fillStyle = i % 2 ? '#5b6b8c' : '#7186ab';
     ctx.fillRect(bx, h * 0.36 - bh, 54, bh);
-    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    ctx.fillStyle = 'rgba(255,214,120,.85)';
     for (let wy = 8; wy < bh - 8; wy += 14) for (let wx = 7; wx < 46; wx += 13)
       if (seeded(i * 31 + wy + wx) > 0.45) ctx.fillRect(bx + wx, h * 0.36 - bh + wy, 6, 7);
   }
   // Tanah / trotoar
-  ctx.fillStyle = '#65a30d'; ctx.fillRect(0, h * 0.36, w, h * 0.64);
-  ctx.fillStyle = '#84cc16'; ctx.fillRect(0, h * 0.36, w, h * 0.05);
+  const snowGround = ctx.createLinearGradient(0, h * 0.36, 0, h);
+  snowGround.addColorStop(0, '#e8f1fd'); snowGround.addColorStop(1, '#bcd6f5');
+  ctx.fillStyle = snowGround; ctx.fillRect(0, h * 0.36, w, h * 0.64);
+  ctx.fillStyle = '#eff6ff'; ctx.fillRect(0, h * 0.36, w, h * 0.05);
 
   // Jalan: strip per segmen biar garis & trotoar bergerak
   const seg = 12, rows = 26;
@@ -49,7 +61,7 @@ export function drawScene(ctx, state) {
     const a = project(state, 0, z1), b = project(state, 0, z2);
     const alt = Math.floor((state.distance + z1) / seg) % 2 === 0;
     // trotoar
-    ctx.fillStyle = alt ? '#d6d3d1' : '#b91c1c';
+    ctx.fillStyle = alt ? '#f8fafc' : '#b91c1c';
     quad(ctx, a.cx - a.roadHalf * 1.22, a.y, a.cx + a.roadHalf * 1.22, a.y, b.cx + b.roadHalf * 1.22, b.y, b.cx - b.roadHalf * 1.22, b.y);
     // aspal
     ctx.fillStyle = alt ? '#3f4756' : '#454e5e';
@@ -80,14 +92,14 @@ function quad(ctx, x1, y1, x2, y2, x3, y3, x4, y4) {
 
 function drawRoadside(ctx, state) {
   const { w, h } = state.view;
-  // Pohon, tiang, billboard & pilar layang bergantian tiap 60 m
-  const base = Math.floor(state.distance / 60);
+  // Pohon Natal, kado, tiang, billboard & pilar layang bergantian tiap 42 m
+  const base = Math.floor(state.distance / 42);
   for (let i = 14; i >= 0; i--) {
     const idx = base + i;
-    const z = idx * 60 - state.distance;
+    const z = idx * 42 - state.distance;
     if (z < -10 || z > 300) continue;
     for (const side of [-1, 1]) {
-      const pr = project(state, side * 2.05, z);
+      const pr = project(state, side * 1.92, z);
       const s = pr.p;
       if (s < 0.04) continue;
       const kind = (idx + (side > 0 ? 2 : 0)) % 5;
@@ -98,17 +110,23 @@ function drawRoadside(ctx, state) {
         ctx.fillStyle = '#b6ff3c'; ctx.font = `800 ${Math.max(6, 17 * s)}px system-ui, sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(BILLBOARDS[Math.abs(idx) % BILLBOARDS.length], pr.x, pr.y - 95 * s - bh / 2, bw * 0.92);
-      } else if (kind === 1) { // pohon
-        ctx.fillStyle = '#78350f'; ctx.fillRect(pr.x - 4 * s, pr.y - 55 * s, 8 * s, 55 * s);
-        ctx.fillStyle = '#15803d';
-        for (const [dx, dy, r] of [[0, -78, 34], [-24, -58, 24], [24, -58, 24]]) {
-          ctx.beginPath(); ctx.arc(pr.x + dx * s, pr.y + dy * s, r * s, 0, 7); ctx.fill();
-        }
+      } else if (kind === 1) { // pohon Natal
+        drawChristmasTree(ctx, pr.x, pr.y, s * 1.45, idx);
+      } else if (kind === 4) { // tumpukan kado pinggir jalan
+        drawGift(ctx, pr.x - 16 * s, pr.y, 34 * s, '#c81e2b', '#f5b301');
+        drawGift(ctx, pr.x + 14 * s, pr.y, 26 * s, '#0e7a3d', '#ffd32a');
+        drawGift(ctx, pr.x, pr.y - 30 * s, 22 * s, '#0b6bff', '#ffffff');
       } else if (kind === 2) { // tiang lampu
         ctx.strokeStyle = '#475569'; ctx.lineWidth = Math.max(1, 5 * s);
         ctx.beginPath(); ctx.moveTo(pr.x, pr.y); ctx.lineTo(pr.x, pr.y - 120 * s);
         ctx.lineTo(pr.x - side * 42 * s, pr.y - 120 * s); ctx.stroke();
         ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(pr.x - side * 44 * s, pr.y - 118 * s, 6 * s, 0, 7); ctx.fill();
+        // untaian lampu Natal di tiang
+        const cols = ['#ff4757', '#ffd32a', '#2ed573', '#54a0ff'];
+        for (let li = 0; li < 6; li++) {
+          ctx.fillStyle = cols[(li + Math.abs(idx)) % 4];
+          ctx.beginPath(); ctx.arc(pr.x + Math.sin(li * 1.4) * 7 * s, pr.y - (104 - li * 15) * s, Math.max(1.2, 3.4 * s), 0, 7); ctx.fill();
+        }
       } else if (kind === 3 && side < 0) { // pilar layang
         ctx.fillStyle = '#cbd5e1'; ctx.fillRect(pr.x - 16 * s, pr.y - 190 * s, 32 * s, 190 * s);
         ctx.fillStyle = '#94a3b8'; ctx.fillRect(pr.x - 16 * s, pr.y - 190 * s, 32 * s, 14 * s);
@@ -122,6 +140,13 @@ function drawRoadside(ctx, state) {
     ctx.fillStyle = 'rgba(100,116,139,.92)';
     ctx.fillRect(0, pr.y - 150 * pr.p, w, 26 * pr.p);
     ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, pr.y - 150 * pr.p, w, 5 * pr.p);
+    // garland lampu Natal di jembatan layang
+    const cols = ['#ff4757', '#ffd32a', '#2ed573', '#54a0ff'];
+    const step = Math.max(14, 46 * pr.p);
+    for (let gx = step / 2, gi = 0; gx < w; gx += step, gi++) {
+      ctx.fillStyle = cols[gi % 4];
+      ctx.beginPath(); ctx.arc(gx, pr.y - 122 * pr.p + Math.sin(gi * 1.1) * 3 * pr.p, Math.max(1.4, 4.5 * pr.p), 0, 7); ctx.fill();
+    }
   }
 }
 
@@ -164,6 +189,28 @@ export function drawTrafficVehicle(ctx, state, v) {
     ctx.fillStyle = '#111827'; ctx.font = `700 ${vw * 0.075}px ui-monospace, monospace`;
     ctx.fillText(v.plate, pr.x, y + vh * 0.8);
   }
+  // sentuhan Natal: karangan bunga (wreath) + lampu hias di bodi
+  if (vw > 46) {
+    const wx = x + vw * 0.5, wy = y + vh * 0.62, wr = vw * 0.085;
+    ctx.strokeStyle = '#0e7a3d'; ctx.lineWidth = Math.max(2, wr * 0.55);
+    ctx.beginPath(); ctx.arc(wx, wy, wr, 0, 7); ctx.stroke();
+    ctx.fillStyle = '#ff4757';
+    for (let bi = 0; bi < 6; bi++) {
+      const ba = bi / 6 * Math.PI * 2;
+      ctx.beginPath(); ctx.arc(wx + Math.cos(ba) * wr, wy + Math.sin(ba) * wr, Math.max(1, wr * 0.2), 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = '#c81e2b';
+    ctx.beginPath(); ctx.moveTo(wx, wy - wr * 1.25);
+    ctx.lineTo(wx - wr * 0.55, wy - wr * 1.75); ctx.lineTo(wx + wr * 0.55, wy - wr * 1.75); ctx.closePath(); ctx.fill();
+    const cols = ['#ff4757', '#ffd32a', '#2ed573', '#54a0ff'];
+    for (let li = 0; li < 7; li++) {
+      ctx.fillStyle = cols[li % 4];
+      ctx.beginPath(); ctx.arc(x + vw * (0.08 + li * 0.14), y + vh * 0.045 + Math.sin(li * 1.3) * vh * 0.012, Math.max(1, vw * 0.016), 0, 7); ctx.fill();
+    }
+    // salju di atap
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    rr(ctx, x + vw * 0.06, y - vh * 0.015, vw * 0.88, vh * 0.045, vw * 0.03); ctx.fill();
+  }
   // knalpot: yang bensin berasap dikit, kita nggak
   if (v.kind !== 'bus' && vw > 60) {
     ctx.fillStyle = 'rgba(226,232,240,.5)';
@@ -176,11 +223,15 @@ export function drawPickup(ctx, state, pk) {
   if (pr.p < 0.04 || pk.z < -5) return;
   const s = Math.min(state.view.w, 760) * 0.16 * pr.p;
   const bob = Math.sin(state.time * 5 + pk.z) * s * 0.12;
-  ctx.fillStyle = 'rgba(182,255,60,.28)'; ctx.beginPath(); ctx.arc(pr.x, pr.y - s * 0.7 + bob, s * 0.62, 0, 7); ctx.fill();
-  ctx.fillStyle = '#0b1f4a'; rr(ctx, pr.x - s * 0.42, pr.y - s * 1.05 + bob, s * 0.84, s * 0.62, s * 0.14); ctx.fill();
-  ctx.fillStyle = '#b6ff3c'; rr(ctx, pr.x - s * 0.34, pr.y - s * 0.97 + bob, s * 0.68, s * 0.46, s * 0.1); ctx.fill();
-  ctx.fillStyle = '#0b1f4a'; ctx.font = `900 ${s * 0.52}px system-ui, sans-serif`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⚡', pr.x, pr.y - s * 0.72 + bob);
+  const cy = pr.y - s * 0.72 + bob;
+  // glow emas
+  ctx.fillStyle = 'rgba(255,211,42,.35)'; ctx.beginPath(); ctx.arc(pr.x, cy, s * 0.66, 0, 7); ctx.fill();
+  // kotak kado SPKLU
+  drawGift(ctx, pr.x, cy + s * 0.34, s * 0.78, '#c81e2b', '#f5b301');
+  // bintang + petir tetap jelas: ini kado ngecas
+  drawStar(ctx, pr.x, cy - s * 0.52, s * 0.2, '#ffd32a');
+  ctx.fillStyle = '#ffffff'; ctx.font = `900 ${s * 0.44}px system-ui, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⚡', pr.x, cy + s * 0.02);
 }
 
 export function drawPlayer(ctx, state) {
@@ -234,5 +285,105 @@ export function drawPlayer(ctx, state) {
   ctx.fillStyle = veh.helmet; ctx.beginPath(); ctx.arc(0, -bh * 1.24, bw * 0.31, Math.PI, 0); ctx.fill();
   rr(ctx, -bw * 0.31, -bh * 1.25, bw * 0.62, bh * 0.16, bw * 0.08); ctx.fill();
   ctx.fillStyle = veh.color; rr(ctx, -bw * 0.31, -bh * 1.18, bw * 0.62, bh * 0.05, bh * 0.02); ctx.fill();
+  // topi Santa di atas helm
+  ctx.fillStyle = '#c81e2b';
+  ctx.beginPath();
+  ctx.moveTo(-bw * 0.3, -bh * 1.42);
+  ctx.quadraticCurveTo(-bw * 0.05, -bh * 1.78, bw * 0.34, -bh * 1.66);
+  ctx.quadraticCurveTo(bw * 0.52, -bh * 1.6, bw * 0.46, -bh * 1.44);
+  ctx.quadraticCurveTo(bw * 0.1, -bh * 1.36, -bw * 0.3, -bh * 1.42);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  rr(ctx, -bw * 0.34, -bh * 1.47, bw * 0.7, bh * 0.075, bh * 0.035); ctx.fill();
+  ctx.beginPath(); ctx.arc(bw * 0.47, -bh * 1.42, bw * 0.1, 0, 7); ctx.fill();
+  // syal merah berkibar
+  ctx.strokeStyle = '#c81e2b'; ctx.lineWidth = bw * 0.13; ctx.lineCap = 'round';
+  const wave = Math.sin(state.time * 9) * bw * 0.05;
+  ctx.beginPath(); ctx.moveTo(-bw * 0.12, -bh * 1.1);
+  ctx.quadraticCurveTo(-bw * 0.5, -bh * 1.02 + wave, -bw * 0.72, -bh * 0.88 + wave); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; rr(ctx, -bw * 0.24, -bh * 1.14, bw * 0.48, bh * 0.055, bh * 0.025); ctx.fill();
+  // garland lampu di bodi motor
+  const cols = ['#ff4757', '#ffd32a', '#2ed573', '#54a0ff'];
+  for (let li = 0; li < 5; li++) {
+    ctx.fillStyle = cols[li % 4];
+    ctx.beginPath(); ctx.arc(-bw * 0.32 + li * bw * 0.16, -bh * 0.5 + Math.sin(li * 1.4 + state.time * 3) * bh * 0.012, bw * 0.035, 0, 7); ctx.fill();
+  }
   ctx.restore();
+}
+
+// ---------- Edisi Natal: helper gambar ----------
+export function drawStar(ctx, cx, cy, r, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const rad = i % 2 === 0 ? r : r * 0.45;
+    const a = -Math.PI / 2 + i * Math.PI / 5;
+    const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill();
+}
+
+export function drawGift(ctx, cx, baseY, size, boxColor, ribbonColor) {
+  const x = cx - size / 2, y = baseY - size * 0.82;
+  ctx.fillStyle = boxColor; rr(ctx, x, y, size, size * 0.82, size * 0.06); ctx.fill();
+  ctx.fillStyle = ribbonColor;
+  ctx.fillRect(cx - size * 0.09, y, size * 0.18, size * 0.82);
+  rr(ctx, x - size * 0.05, y - size * 0.14, size * 1.1, size * 0.18, size * 0.05); ctx.fill();
+  // pita
+  ctx.strokeStyle = ribbonColor; ctx.lineWidth = Math.max(1.5, size * 0.07);
+  for (const dir of [-1, 1]) {
+    ctx.beginPath(); ctx.ellipse(cx + dir * size * 0.17, y - size * 0.22, size * 0.16, size * 0.09, dir * 0.6, 0, 7); ctx.stroke();
+  }
+}
+
+function drawChristmasTree(ctx, x, baseY, s, idx) {
+  ctx.fillStyle = '#78350f'; ctx.fillRect(x - 5 * s, baseY - 26 * s, 10 * s, 26 * s);
+  const tiers = [[64, 26], [50, 62], [36, 98]];
+  for (const [halfW, lift] of tiers) {
+    ctx.fillStyle = '#0e7a3d';
+    ctx.beginPath();
+    ctx.moveTo(x - halfW * s, baseY - lift * s);
+    ctx.lineTo(x + halfW * s, baseY - lift * s);
+    ctx.lineTo(x, baseY - (lift + 52) * s);
+    ctx.closePath(); ctx.fill();
+    // salju di tepi daun
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.beginPath();
+    ctx.moveTo(x - halfW * s, baseY - lift * s);
+    ctx.lineTo(x + halfW * s, baseY - lift * s);
+    ctx.lineTo(x + halfW * 0.7 * s, baseY - (lift + 9) * s);
+    ctx.lineTo(x - halfW * 0.7 * s, baseY - (lift + 9) * s);
+    ctx.closePath(); ctx.fill();
+  }
+  // ornamen + lampu kelap-kelip
+  const cols = ['#ff4757', '#ffd32a', '#54a0ff', '#ff9ff3'];
+  for (let i = 0; i < 9; i++) {
+    const oy = baseY - (38 + i * 12) * s;
+    const spread = (56 - i * 5) * s;
+    const ox = x + (seeded(idx * 13 + i * 7) - 0.5) * 2 * spread * 0.8;
+    ctx.fillStyle = cols[(i + Math.abs(idx)) % 4];
+    ctx.beginPath(); ctx.arc(ox, oy, Math.max(1.2, 4 * s), 0, 7); ctx.fill();
+  }
+  drawStar(ctx, x, baseY - 158 * s, Math.max(3, 13 * s), '#ffd32a');
+  drawGift(ctx, x - 30 * s, baseY, 24 * s, '#c81e2b', '#ffd32a');
+  drawGift(ctx, x + 30 * s, baseY, 20 * s, '#0b6bff', '#ffffff');
+}
+
+// Salju jatuh: jumlah dibatasi biar HP tetap ringan.
+export function drawSnow(ctx, state) {
+  if (state.reducedMotion) return;
+  const { w, h } = state.view;
+  const count = Math.min(90, Math.max(36, Math.floor(w / 14)));
+  ctx.fillStyle = 'rgba(255,255,255,.92)';
+  for (let i = 0; i < count; i++) {
+    const speed = 26 + seeded(i * 1.3) * 46;
+    const drift = Math.sin(state.time * (0.7 + seeded(i * 2.1)) + i) * 14;
+    const x = ((seeded(i * 5.7) * w + drift + state.time * 8) % (w + 20) + w + 20) % (w + 20) - 10;
+    const y = ((seeded(i * 8.3) * h + state.time * speed) % (h + 12) + h + 12) % (h + 12) - 6;
+    const r = 1.1 + seeded(i * 4.9) * 2.4;
+    ctx.globalAlpha = 0.45 + seeded(i * 6.1) * 0.55;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 }

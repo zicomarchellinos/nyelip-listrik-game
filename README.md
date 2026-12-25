@@ -1,6 +1,6 @@
-# NYELIP LISTRIK! Terobos Macet TB Simatupang ⚡
+# NYELIP LISTRIK! Edisi Natal 🎄 Terobos Macet TB Simatupang ⚡
 
-Game browser original: nyelip macet Jalan TB Simatupang, Jakarta, dari **Lebak Bulus** ke **Pasar Rebo** — khusus **motor listrik** saja. Tanpa knalpot, tanpa bensin.
+Game browser original **Edisi Natal** (25 Desember 2026): nyelip macet Jalan TB Simatupang, Jakarta, dari **Lebak Bulus** ke **Pasar Rebo** — khusus **motor listrik** saja. Tanpa knalpot, tanpa bensin, tapi pakai topi Santa.
 
 Demo live: https://zmsg.my.id/nyelip-listrik/
 
@@ -8,9 +8,11 @@ Demo live: https://zmsg.my.id/nyelip-listrik/
 
 - Pilih 1 dari 6 motor listrik fiktif (Voltara Nusa E1, Kilat Motorik K-7, SenjaVolt Retro E, ArusMax Tourer X, GesitWorks MiniVolt, PetirWorks Apex E-R), masing-masing dengan statistik Ngebut, Tarikan, Lincah, Baterai, dan Tahan senggol.
 - Nyelip tipis di samping mobil/angkot/bus/truk buat **combo + regen baterai**.
-- Sambar pickup **⚡ SPKLU** buat ngecas +30%.
+- Sambar pickup kado **🎁⚡ SPKLU** buat ngecas +30%.
 - Baterai habis atau bodi penyok total = game over. Sampai Pasar Rebo = menang.
 - Skor tertinggi tersimpan di `localStorage`.
+
+Tema Natal: salju jatuh di menu & gameplay, pohon Natal + kado + untaian lampu di pinggir jalan, kendaraan macet pakai karangan bunga dan lampu hias, pengendara pakai topi Santa + syal, banner checkpoint dan layar menang/game over bertema Natal, dan suara lonceng synth WebAudio (arpeggio original). Semua motor tetap motor listrik, statistik tidak berubah.
 
 Checkpoint rute: Lebak Bulus → Fatmawati → Cilandak → Ampera → Ragunan → Tanjung Barat → Lenteng Agung → Pasar Rebo.
 

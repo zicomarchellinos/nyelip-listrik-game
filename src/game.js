@@ -1,5 +1,5 @@
 import { VEHICLES, CHECKPOINTS, ROUTE_METERS, TRAFFIC_TYPES, NEAR_MISS_TEXT } from './data.js';
-import { drawScene, drawTrafficVehicle, drawPickup, drawPlayer } from './render.js';
+import { drawScene, drawTrafficVehicle, drawPickup, drawPlayer, drawSnow } from './render.js';
 import { GameAudio } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,6 +17,7 @@ const state = {
   traffic: [], pickups: [], spawnIn: 30, pickupIn: 500,
   invuln: 0, shake: 0, checkpointIdx: 0, startedAt: 0, elapsed: 0,
   keys: {}, touch: { left: false, right: false, gas: false, brake: false },
+  reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   high: Number(localStorage.getItem(HIGH_KEY) || 0),
 };
 window.__game = state; // buat smoke test
@@ -39,6 +40,11 @@ function bikeSvg(v) {
     <path d="M48 30 Q74 18 98 28 L92 38 L56 38 Z" fill="${v.color}"/>
     <rect x="58" y="42" width="38" height="9" rx="4" fill="${v.accent}"/>
     <text x="77" y="50" font-size="11" text-anchor="middle">⚡</text>
+    <path d="M96 22 Q112 2 128 12 Q136 17 130 24 Q112 16 96 22Z" fill="#c81e2b"/>
+    <rect x="94" y="20" width="38" height="7" rx="3.5" fill="#ffffff"/>
+    <circle cx="131" cy="23" r="5" fill="#ffffff"/>
+    <circle cx="52" cy="44" r="3" fill="#ff4757"/><circle cx="68" cy="48" r="3" fill="#ffd32a"/>
+    <circle cx="84" cy="48" r="3" fill="#2ed573"/><circle cx="100" cy="44" r="3" fill="#54a0ff"/>
   </svg>`;
 }
 const STAT_LABELS = [['top', 'Ngebut'], ['torque', 'Tarikan'], ['agility', 'Lincah'], ['battery', 'Baterai'], ['tough', 'Tahan senggol']];
@@ -77,7 +83,8 @@ function start() {
   state.mode = 'playing';
   $('menu').hidden = true; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
   $('hud').hidden = false; $('touch').hidden = false; $('pauseBtn').hidden = false;
-  showBanner(`🏁 ${CHECKPOINTS[0].name} — gas ke Pasar Rebo!`);
+  showBanner(`🎄 ${CHECKPOINTS[0].name} — gas Natal ke Pasar Rebo! 🎅`);
+  audio.bells();
   updateHud();
 }
 function toMenu() {
@@ -181,19 +188,20 @@ function update(dt) {
   const drain = (0.16 + Math.pow(state.speed / topSpeed, 2) * 0.85) * (11 - v.battery) / 6;
   state.battery = Math.max(0, state.battery - drain * dt);
   if (state.battery <= 0 && state.speed < 4) {
-    return gameOver('🪫 Baterai habis!', `Motor listrikmu berhenti di ${checkpointName()}. Lain kali rajin nyelip tipis buat regen, atau sambar SPKLU ⚡.`);
+    return gameOver('🪫 Baterai habis di malam Natal!', `Motor listrikmu berhenti di ${checkpointName()}, di bawah lampu Natal. Lain kali rajin nyelip tipis buat regen, atau sambar kado SPKLU 🎁⚡.`);
   }
 
   // Checkpoint
   const idx = CHECKPOINTS.filter((c) => state.distance >= c.at).length - 1;
   if (idx > state.checkpointIdx) {
     state.checkpointIdx = idx;
-    showBanner(`📍 ${CHECKPOINTS[idx].name}`);
-    audio.beep(988, 0.12, 'triangle', 0.07);
+    showBanner(`🎄 📍 ${CHECKPOINTS[idx].name} 🎁`);
+    audio.bells([1568, 2093, 2637]);
   }
   if (state.distance >= ROUTE_METERS) {
     state.score += state.battery * 20 + state.health * 300;
-    return gameOver('🏁 SAMPAI PASAR REBO!', `Lebak Bulus → Pasar Rebo tembus pakai ${state.vehicle.name}. Senyap, bersih, tetap nyelip.`);
+    audio.bells([1568, 2093, 2637, 3136, 2637, 2093]);
+    return gameOver('🎄 SAMPAI PASAR REBO! 🎅', `Lebak Bulus → Pasar Rebo tembus pakai ${state.vehicle.name} Edisi Natal. Senyap, bersih, tetap nyelip. Selamat Natal! 🎁`);
   }
 
   // Spawn makin rapat seiring jarak
@@ -235,7 +243,7 @@ function update(dt) {
       state.playerX += (state.playerX < t.x ? -0.32 : 0.32);
       audio.crash();
       if (state.health <= 0) {
-        return gameOver('💥 Bodi penyok total!', `Senggolan terakhir di ${checkpointName()}. Motor listriknya masuk bengkel dulu, ya.`);
+        return gameOver('💥 Bodi penyok total!', `Senggolan terakhir di ${checkpointName()}. Topi Santanya miring, motor listriknya masuk bengkel dulu, ya. 🎄`);
       }
       showPopup('ADUH! 💥');
     }
@@ -248,7 +256,7 @@ function update(dt) {
       p.taken = true;
       state.battery = Math.min(100, state.battery + 30);
       state.score += 150;
-      showPopup('⚡ NGECAS +30%');
+      showPopup('🎁⚡ NGECAS +30%');
       audio.pickup();
     }
   }
@@ -265,7 +273,7 @@ function updateHud() {
   $('battFill').classList.toggle('low', state.battery < 25);
   $('battText').textContent = `${Math.round(state.battery)}%`;
   $('health').textContent = '♥'.repeat(Math.max(0, state.health)) + '♡'.repeat(Math.max(0, 4 - state.health));
-  $('checkpoint').textContent = `📍 ${checkpointName()}`;
+  $('checkpoint').textContent = `🎄 ${checkpointName()}`;
   $('routeFill').style.width = `${Math.min(100, state.distance / ROUTE_METERS * 100)}%`;
   $('routeText').textContent = `${(state.distance / 1000).toFixed(1).replace('.', ',')} / 6,3 km`;
 }
@@ -288,6 +296,7 @@ function frame(now) {
     if (!(state.invuln > 0 && Math.floor(state.time * 10) % 2 === 0)) drawPlayer(ctx, state);
   }
   ctx.restore();
+  drawSnow(ctx, state);
   requestAnimationFrame(frame);
 }
 

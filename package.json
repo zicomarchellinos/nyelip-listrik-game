@@ -1,1 +1,11 @@
-{"description":"NYELIP LISTRIK! Terobos Macet TB Simatupang - game motor listrik di browser","name":"nyelip-listrik","private":true,"scripts":{"dev":"node server.mjs","start":"node server.mjs"},"type":"module","version":"1.0.0"}
+{
+  "description": "NYELIP LISTRIK! Edisi Natal - game motor listrik di browser, nyelip macet TB Simatupang",
+  "name": "nyelip-listrik",
+  "private": true,
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  },
+  "type": "module",
+  "version": "1.1.0"
+}

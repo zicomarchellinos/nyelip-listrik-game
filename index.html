@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NYELIP LISTRIK! Terobos Macet TB Simatupang</title>
-<meta name="description" content="Game browser: nyelip macet TB Simatupang dari Lebak Bulus ke Pasar Rebo, khusus motor listrik. Tanpa knalpot, tanpa bensin.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<title>NYELIP LISTRIK! Edisi Natal 🎄 Terobos Macet TB Simatupang</title>
+<meta name="description" content="Edisi Natal: game browser nyelip macet TB Simatupang dari Lebak Bulus ke Pasar Rebo, khusus motor listrik, dengan salju, pohon Natal, dan lampu hias.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div id="loading" role="status">
-  <div class="load-bolt">⚡</div>
-  <p>Ngecas dulu…</p>
+  <div class="load-bolt">🎄</div>
+  <p>Ngecas dulu, saljunya disiapin…</p>
   <p id="loadError" hidden>Game gagal dimuat. <button type="button" onclick="location.reload()">Muat ulang</button></p>
 </div>
 <script>
@@ -21,13 +21,14 @@
 </script>
 
 <header id="topbar">
-  <div class="brand"><span class="bolt">⚡</span> NYELIP <em>LISTRIK!</em></div>
+  <div class="brand"><span class="bolt">🎄</span> NYELIP <em>LISTRIK!</em> <span class="brand-xmas">Edisi Natal</span></div>
   <div class="top-actions">
     <span id="highScore" title="Skor tertinggi">🏆 0</span>
     <button id="soundBtn" type="button" aria-label="Suara nyala/mati">🔊</button>
     <button id="pauseBtn" type="button" aria-label="Jeda" hidden>⏸</button>
   </div>
 </header>
+<div class="garland" aria-hidden="true"></div>
 
 <main id="stage">
   <canvas id="game" aria-label="Area game NYELIP LISTRIK"></canvas>
@@ -54,19 +55,20 @@
 
   <section id="menu" class="overlay">
     <div class="menu-inner">
-      <p class="kicker">LEBAK BULUS → PASAR REBO · KHUSUS MOTOR LISTRIK</p>
+      <p class="kicker">🎄 EDISI NATAL · LEBAK BULUS → PASAR REBO · KHUSUS MOTOR LISTRIK 🎅</p>
       <h1>NYELIP <span>LISTRIK!</span></h1>
-      <p class="sub">Terobos macet TB Simatupang tanpa knalpot, tanpa bensin. Nyelip tipis-tipis buat regen baterai, sambar <b>⚡ SPKLU</b> buat ngecas, jangan sampai bodi penyok.</p>
-      <h2>Pilih motor listrikmu</h2>
+      <p class="xmas-badge">🎄 Edisi Natal 🎁</p>
+      <p class="sub">Terobos macet TB Simatupang di tengah salju dan lampu Natal, tanpa knalpot, tanpa bensin. Nyelip tipis-tipis buat regen baterai, sambar kado <b>🎁⚡ SPKLU</b> buat ngecas, jangan sampai bodi penyok.</p>
+      <h2>Pilih motor listrik Edisi Natalmu 🎅</h2>
       <div id="vehicleGrid" role="listbox" aria-label="Pilihan motor listrik"></div>
-      <button id="startBtn" type="button">GAS! ⚡</button>
+      <button id="startBtn" type="button">GAS NATAL! 🎄⚡</button>
       <p class="controls-hint">⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · Spasi klakson · P jeda<br>📱 Tombol sentuh atau geser jari di layar</p>
     </div>
   </section>
 
   <section id="pauseOverlay" class="overlay" hidden>
     <div class="panel">
-      <h2>⏸ Istirahat di SPKLU</h2>
+      <h2>🎄 Istirahat di SPKLU</h2>
       <p id="pauseInfo"></p>
       <button id="resumeBtn" type="button">Lanjut jalan</button>
       <button id="quitBtn" type="button" class="ghost">Ganti motor</button>
@@ -78,7 +80,7 @@
       <h2 id="overTitle">Game Over</h2>
       <p id="overText"></p>
       <div id="overStats"></div>
-      <button id="restartBtn" type="button">Coba lagi ⚡</button>
+      <button id="restartBtn" type="button">Coba lagi 🎄⚡</button>
       <button id="changeBtn" type="button" class="ghost">Ganti motor</button>
     </div>
   </section>
@@ -96,7 +98,7 @@
   </div>
 </nav>
 
-<footer id="footbar">Motor listrik saja · merek fiktif · skor tersimpan di browser ini</footer>
+<footer id="footbar">🎄 Edisi Natal · motor listrik saja · merek fiktif · skor tersimpan di browser ini</footer>
 <script type="module" src="src/game.js"></script>
 </body>
 </html>
