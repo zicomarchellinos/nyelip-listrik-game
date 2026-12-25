@@ -1336,8 +1336,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '5.1.0';
-const APP_BUILD = 'chainlygames-5.1.0-20261225';
+const APP_VERSION = '5.2.0';
+const APP_BUILD = 'chainlygames-5.2.0-20261225';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.

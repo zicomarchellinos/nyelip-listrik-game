@@ -1,6 +1,6 @@
 {
-  "version": "5.1.0",
-  "buildId": "chainlygames-5.1.0-20261225",
+  "version": "5.2.0",
+  "buildId": "chainlygames-5.2.0-20261225",
   "releasedAt": "2026-12-25",
-  "notes": "Santa Stumble Party dioptimasi biar ringan di HP: kualitas grafis Otomatis/Ringan/Sedang/Tinggi, resolusi render adaptif, sprite emoji, HUD hemat, AI bot bergiliran. Total 14 game di Chainly Games."
+  "notes": "Santa Stumble Party di-improve: 4 map (Kampung Natal, Pabrik Mainan Santa, Kutub Utara Es, final Pohon Natal Raksasa), karakter lebih lucu + aksesori, lobby/HUD baru, mode spectate, pause, rematch, controller joystick analog floating, dan banyak perbaikan bug. Total 14 game di Chainly Games."
 }

@@ -1,4 +1,4 @@
-// Smoke test Santa Stumble Party v5.1.0
+// Smoke test Santa Stumble Party v5.2.0
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 const base = process.argv[2] || 'http://localhost:5178/';
@@ -20,7 +20,7 @@ ws.onmessage = (e) => {
 const send = (method, params = {}) => new Promise((res) => { const i = ++id; pending.set(i, res); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (expr) => {
   const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
-  if (r.result?.exceptionDetails) errs.push('EVAL: ' + JSON.stringify(r.result.exceptionDetails).slice(0, 300));
+  if (r.result?.exceptionDetails) errs.push('EVAL ['+expr.slice(0,80)+']: ' + JSON.stringify(r.result.exceptionDetails).slice(0, 300));
   return r.result?.result?.value;
 };
 const shot = async (name) => { const s = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(outDir + name, Buffer.from(s.result.data, 'base64')); console.log('shot:', name); };
@@ -32,7 +32,7 @@ await send('Page.navigate', { url: base });
 await sleep(3500);
 check('hub 14 games', await ev('document.querySelectorAll("[data-hub-card]").length') === 14, await ev('document.querySelectorAll("[data-hub-card]").length'));
 check('stumble card', await ev('!!document.querySelector("[data-hub-card=stumble]")'));
-check('version 5.1.0', await ev('window.__game && __game.appVersion') === '5.1.0', await ev('window.__game && __game.appVersion'));
+check('version 5.1.0', await ev('window.__game && __game.appVersion') === '5.2.0', await ev('window.__game && __game.appVersion'));
 // Stumble lobby
 await send('Page.navigate', { url: base + 'stumble/' });
 await sleep(1500);
@@ -45,6 +45,14 @@ await ev('__stumble.setQuality("auto")');
 check('costumes 4', await ev('document.querySelectorAll("#costumes .chip").length') === 4);
 await ev('document.querySelector("[data-costume=elf]").click()');
 check('costume select persists', await ev('localStorage.getItem("stumbleCostume")') === 'elf');
+check('map cards 5 (acak+4)', await ev('document.querySelectorAll("#maps .mapcard").length') === 5);
+await ev('document.querySelector("[data-map=pabrik]").click()');
+check('map pick persists', await ev('localStorage.getItem("stumbleMap")') === 'pabrik');
+check('accessories 6', await ev('document.querySelectorAll("#accessories .chip").length') === 6);
+await ev('document.querySelector("[data-acc=crown]").click()');
+check('accessory persists', await ev('localStorage.getItem("stumbleAccessory")') === 'crown');
+check('char preview visible', await ev('document.getElementById("previewFace").textContent.length>0 && document.getElementById("previewAcc").textContent.includes("👑")'));
+check('howto visible', await ev('document.querySelectorAll(".howto span").length') >= 4);
 await shot('stumble-lobby.png');
 // Start bots match
 await ev('document.getElementById("botsBtn").click()');
@@ -53,6 +61,13 @@ check('16 racers', await ev('__stumble.state.racers.length') === 16);
 check('countdown', await ev('__stumble.state.screen') === 'countdown');
 await sleep(3600);
 check('playing', await ev('__stumble.state.screen') === 'playing', await ev('__stumble.state.screen'));
+check('round1 map pabrik', await ev('__stumble.state.course.map.id') === 'pabrik', await ev('__stumble.state.course.map.id'));
+check('conveyor/gear obstacles exist', await ev('__stumble.state.course.obstacles.some(o=>o.type==="gear") && __stumble.state.course.platforms.some(p=>p.type==="conveyor")'));
+// Pause/resume
+await ev('__stumble.pauseGame()');
+check('pause works', await ev('__stumble.state.screen') === 'paused' && await ev('!document.getElementById("pausePanel").hidden'));
+await ev('document.getElementById("resumeBtn").click()');
+check('resume works', await ev('__stumble.state.screen') === 'playing');
 // Move forward with W
 await ev('dispatchEvent(new KeyboardEvent("keydown",{key:"w"}))');
 await sleep(1800);
@@ -74,8 +89,8 @@ check('dive boosts', await ev('__stumble.player.vz') > vzBefore, vzBefore + '->'
 await ev('dispatchEvent(new KeyboardEvent("keyup",{key:"Shift"}));dispatchEvent(new KeyboardEvent("keyup",{key:"w"}))');
 await shot('stumble-play.png');
 // Obstacle knockback: place player at hammer
-await ev('(()=>{const o=__stumble.state.course.obstacles.find(o=>o.type==="hammer");__stumble.player.z=o.z;__stumble.player.x=Math.sin(__stumble.state.time*o.speed+o.phase)*4.2;__stumble.player.y=0;__stumble.player.tumble=0;})()');
-await sleep(500);
+await ev('(()=>{const o=__stumble.state.course.obstacles.find(o=>o.type==="gear");__stumble.player.z=o.z;__stumble.player.x=o.x;__stumble.player.y=0;__stumble.player.tumble=0;__stumble.player.invuln=0;__stumble.player.vy=0;__stumble.player.vx=0;__stumble.player.vz=0;})()');
+await sleep(250);
 check('obstacle knockback/tumble or moved', await ev('__stumble.player.tumble>0 || Math.abs(__stumble.player.vx)>1'), await ev('__stumble.player.tumble'));
 // Respawn on fall
 await ev('__stumble.player.y=-8;__stumble.player.checkpoint=20;');
@@ -101,6 +116,19 @@ check('result podium', await ev('__stumble.state.screen') === 'result' && await 
 check('winner crown', (await ev('document.getElementById("resultTitle").textContent')).includes('JUARA'));
 check('high score saved', await ev('JSON.parse(localStorage.getItem("santaMiniScores")||"{}").stumble>0'));
 await shot('stumble-podium.png');
+check('final map pohon', await ev('__stumble.state.course.map.id') === 'pohon', await ev('__stumble.state.course.map.id'));
+// Rematch langsung main lagi
+await ev('document.getElementById("rematchBtn").click()');
+await sleep(500);
+check('rematch starts round1', await ev('__stumble.state.round') === 1 && await ev('__stumble.state.racers.length') === 16);
+// Spectate tereliminasi: 8 bot finis duluan, player belum
+await sleep(3600);
+await ev('__stumble.state.racers.filter(r=>!r.isPlayer).slice(0,8).forEach(r=>r.z=__stumble.state.course.L+1)');
+await sleep(800);
+check('eliminated spectate', await ev('__stumble.state.spectate') === true && await ev('getComputedStyle(document.getElementById("spectateBar")).display') === 'flex', await ev('__stumble.state.spectate'));
+await ev('document.getElementById("skipBtn").click()');
+await sleep(600);
+check('skip spectate to result', await ev('__stumble.state.screen') === 'result', await ev('__stumble.state.screen'));
 // Online UI: join with bad code shows status (fallback, no crash)
 await ev('document.getElementById("againBtn").click()');
 await sleep(400);
@@ -117,6 +145,19 @@ await sleep(4000);
 check('mobile playing', await ev('__stumble.state.screen') === 'playing');
 check('mobile joystick visible', await ev('getComputedStyle(document.getElementById("touchControls")).display') === 'flex');
 check('mobile no overflow-x', await ev('document.documentElement.scrollWidth<=390'), await ev('document.documentElement.scrollWidth'));
+// Joystick analog floating: sentuh diagonal kanan-atas di area kiri + lompat bersamaan
+await ev(`(()=>{const z=document.getElementById('joyZone');
+  z.dispatchEvent(new PointerEvent('pointerdown',{pointerId:7,clientX:90,clientY:640,bubbles:true}));
+  z.dispatchEvent(new PointerEvent('pointermove',{pointerId:7,clientX:140,clientY:590,bubbles:true}));
+  document.getElementById('jumpBtn').dispatchEvent(new PointerEvent('pointerdown',{pointerId:8,bubbles:true}));})()`);
+await sleep(250);
+const joy = await ev('JSON.stringify(__stumble.joy)');
+check('joystick analog diagonal', await ev('__stumble.joy.x>0.25 && __stumble.joy.y<-0.25'), joy);
+check('joystick+jump multitouch', await ev('__stumble.player.y>0.05 || __stumble.player.vy>0 || __stumble.player.jumpBuffer>0'), await ev('__stumble.player.y'));
+await ev(`(()=>{const z=document.getElementById('joyZone');
+  z.dispatchEvent(new PointerEvent('pointerup',{pointerId:7,clientX:140,clientY:590,bubbles:true}));})()`);
+await sleep(200);
+check('joystick resets on release', await ev('__stumble.joy.x===0 && __stumble.joy.y===0'));
 await shot('stumble-mobile.png');
 console.log('console errors:', errs.length, errs.slice(0, 5));
 check('zero console errors', errs.length === 0);
