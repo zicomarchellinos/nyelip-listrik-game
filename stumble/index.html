@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Santa Stumble Party — Chainly Games</title>
+<meta name="description" content="Santa Stumble Party: balapan rintangan pesta Natal 16 pembalap, 3 ronde kualifikasi, online kode room atau lawan bot. Bagian dari Chainly Games.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0b1f4a;color:#fff}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:linear-gradient(180deg,rgba(6,20,50,.82),rgba(6,20,50,0));pointer-events:none}
+.topbar>*{pointer-events:auto}
+.pill{background:rgba(10,30,70,.78);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:7px 12px;font-weight:800;font-size:13px;text-decoration:none;cursor:pointer;backdrop-filter:blur(6px)}
+.brand{font-size:16px}.spacer{flex:1}
+#hud{position:fixed;top:calc(52px + env(safe-area-inset-top));left:10px;right:10px;z-index:15;display:none;justify-content:space-between;gap:8px;pointer-events:none}
+.hudbox{background:rgba(6,20,50,.72);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:8px 12px;font-weight:900;text-shadow:0 1px 2px #000}
+#posBig{font-size:26px}
+#progressWrap{position:fixed;top:calc(118px + env(safe-area-inset-top));left:14px;right:14px;height:10px;z-index:15;background:rgba(255,255,255,.25);border-radius:99px;display:none}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444);border-radius:99px}
+.racerDot{position:absolute;top:-3px;width:14px;height:14px;border-radius:50%;border:2px solid #fff;transform:translateX(-50%)}
+#banner{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+#banner div{font-size:clamp(38px,10vw,84px);font-weight:1000;text-shadow:0 4px 0 #b91c1c,0 8px 24px rgba(0,0,0,.6)}
+.panel{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-end;justify-content:center;padding:14px;background:linear-gradient(180deg,rgba(4,12,34,.15),rgba(4,12,34,.72))}
+.card{background:rgba(255,255,255,.96);color:#12264f;border-radius:24px;padding:18px;width:min(560px,100%);max-height:calc(100dvh - 90px);overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.card h1{margin:0 0 4px;font-size:30px}.card h2{margin:14px 0 8px;font-size:16px}
+.sub{color:#48608c;margin:0 0 8px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid #cbd5e1;background:#fff;border-radius:999px;padding:9px 13px;font-weight:900;cursor:pointer;color:#12264f}
+.chip.sel{border-color:#dc2626;background:#fef2f2;color:#b91c1c}
+.bigbtn{display:block;width:100%;border:0;border-radius:16px;padding:15px;margin-top:10px;font-size:17px;font-weight:1000;cursor:pointer;color:#fff;background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 6px 0 #14532d;text-align:center}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #14532d}
+.bigbtn.blue{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 6px 0 #1e3a8a}
+input[type=text]{flex:1;min-width:130px;border:2px solid #cbd5e1;border-radius:12px;padding:11px;font-weight:900;text-transform:uppercase;font-size:16px}
+.note{font-size:13px;color:#48608c;font-weight:650;line-height:1.45}
+#onlineStatus{font-weight:900;color:#b45309}
+.controls{position:fixed;inset:auto 0 0 0;z-index:18;display:none;justify-content:space-between;align-items:flex-end;padding:0 16px calc(18px + env(safe-area-inset-bottom));pointer-events:none}
+.controls>*{pointer-events:auto}
+#joy{width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);position:relative;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.9);transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-size:26px}
+.actbtns{display:flex;gap:12px;align-items:flex-end}
+.act{width:78px;height:78px;border-radius:50%;border:3px solid rgba(255,255,255,.7);color:#fff;font-weight:1000;font-size:13px;touch-action:none}
+#jumpBtn{background:rgba(22,163,74,.88);width:92px;height:92px;font-size:15px}
+#diveBtn{background:rgba(220,38,38,.88)}
+.act:active{transform:scale(.93)}
+.podium{display:flex;gap:8px;justify-content:center;align-items:flex-end;margin:12px 0}
+.pod{background:#e0f2fe;border-radius:14px;padding:10px;text-align:center;font-weight:900;min-width:86px}
+.hidden{display:none!important}
+@media(max-width:560px){.brand,#fpsPill{display:none}.pill{padding:6px 9px;font-size:12px;white-space:nowrap}.act{width:66px;height:66px}#jumpBtn{width:80px;height:80px}#joy{width:112px;height:112px}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Santa Stumble Party"></canvas>
+<div class="topbar">
+  <a class="pill" href="../">← Chainly Games</a>
+  <span class="pill brand">🎅 Santa Stumble Party</span>
+  <span class="spacer"></span>
+  <span class="pill" id="fpsPill">FPS —</span>
+  <span class="pill" id="netPill">🌐</span>
+  <button class="pill" id="fsBtn" type="button" aria-label="Fullscreen">⛶</button>
+</div>
+<div id="hud">
+  <div class="hudbox"><span id="posBig">16/16</span><br><small id="roundLabel">Ronde 1</small></div>
+  <div class="hudbox" style="text-align:right"><span id="qualLabel">Lolos: 0/8</span><br><small id="timerLabel">0:00</small></div>
+</div>
+<div id="progressWrap"><div id="progressBar"></div></div>
+<div id="banner"><div id="bannerText"></div></div>
+<div class="panel" id="lobby">
+  <div class="card">
+    <h1>🎅 Santa Stumble Party</h1>
+    <p class="sub">Balapan rintangan pesta Natal! 16 pembalap, 3 ronde: lolos 8 besar → 4 besar → rebut 👑 mahkota.</p>
+    <h2>👤 Kostum kamu</h2><div class="row" id="costumes"></div>
+    <h2>🎨 Warna</h2><div class="row" id="colors"></div>
+    <p class="note" id="playerName">Pemain: Tamu</p>
+    <button class="bigbtn" id="botsBtn" type="button">▶ MAIN LAWAN BOT (16 PEMBALAP)</button>
+    <h2>🌐 Online kode room</h2>
+    <div class="row">
+      <button class="chip" id="hostBtn" type="button">🏠 Buat Room</button>
+      <input type="text" id="roomInput" maxlength="6" placeholder="KODE" aria-label="Kode room">
+      <button class="chip" id="joinBtn" type="button">🚪 Gabung</button>
+    </div>
+    <p class="note" id="onlineStatus">Online pakai koneksi peer-to-peer (PeerJS). Host buat room, bagikan kode/link, teman gabung, lalu host tekan Mulai Online. Sisa slot diisi bot.</p>
+    <button class="bigbtn blue hidden" id="startOnlineBtn" type="button">▶ MULAI ONLINE</button>
+    <p class="note">Kontrol: WASD/panah bergerak · Spasi lompat · Shift dive/dash · Q/E putar kamera. Di HP: joystick kiri + tombol LOMPAT/DIVE. Hindari palu hadiah, bar permen berputar, pintu palsu, bola salju &amp; es licin!</p>
+    <p class="note" id="bestLabel"></p>
+  </div>
+</div>
+<div class="panel hidden" id="resultPanel">
+  <div class="card" style="text-align:center">
+    <h1 id="resultTitle">🏁 Selesai!</h1>
+    <p class="sub" id="resultSub"></p>
+    <div class="podium" id="podium"></div>
+    <p class="note" id="rewardLabel"></p>
+    <button class="bigbtn" id="againBtn" type="button">🔁 MAIN LAGI</button>
+    <a class="bigbtn blue" href="../" style="text-decoration:none">🎮 KEMBALI KE CHAINLY GAMES</a>
+  </div>
+</div>
+<div class="controls" id="touchControls">
+  <div id="joy" aria-label="Joystick"><div id="joyKnob">🕹️</div></div>
+  <div class="actbtns">
+    <button class="act" id="emoteBtn" type="button" style="background:rgba(245,158,11,.9)">👋<br>EMOTE</button>
+    <button class="act" id="diveBtn" type="button">💨<br>DIVE</button>
+    <button class="act" id="jumpBtn" type="button">⬆️<br>LOMPAT</button>
+  </div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const COSTUMES=[{id:'santa',label:'🎅 Santa'},{id:'elf',label:'🧝 Elf'},{id:'rusa',label:'🦌 Rusa'},{id:'snow',label:'⛄ Snowman'}];
+const COLORS=['#dc2626','#16a34a','#2563eb','#f59e0b','#9333ea','#ec4899','#0891b2','#f8fafc'];
+const BOT_NAMES=['Raka','Sinta','Bimo','Nadia','Dimas','Putri','Eka','Rizky','Ayu','Fajar','Intan','Galih','Maya','Yoga','Tania'];
+let costume=localStorage.getItem('stumbleCostume')||'santa';
+let color=localStorage.getItem('stumbleColor')||COLORS[0];
+let playerName='Tamu';
+try{const s=JSON.parse(localStorage.getItem('chainlyid_session')||'null');if(s&&(s.name||s.email))playerName=s.name||s.email;}catch(e){}
+$('playerName').textContent='Pemain: '+playerName+(playerName==='Tamu'?' (login ChainlySSO di hub biar namamu tampil)':'');
+function best(){try{return JSON.parse(localStorage.getItem('santaMiniScores')||'{}').stumble||0}catch(e){return 0}}
+function showBest(){$('bestLabel').textContent='🏆 Skor terbaik: '+best().toLocaleString('id-ID')+' · Kemenangan: '+(localStorage.getItem('stumbleWins')||0);}
+showBest();
+COSTUMES.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='chip'+(c.id===costume?' sel':'');b.textContent=c.label;b.dataset.costume=c.id;
+ b.onclick=()=>{costume=c.id;localStorage.setItem('stumbleCostume',costume);document.querySelectorAll('#costumes .chip').forEach(x=>x.classList.toggle('sel',x.dataset.costume===costume));};$('costumes').appendChild(b);});
+COLORS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='chip'+(c===color?' sel':'');b.textContent='⬤';b.style.color=c;b.dataset.color=c;b.setAttribute('aria-label','Warna '+c);
+ b.onclick=()=>{color=c;localStorage.setItem('stumbleColor',color);document.querySelectorAll('#colors .chip').forEach(x=>x.classList.toggle('sel',x.dataset.color===color));};$('colors').appendChild(b);});
+
+function buildCourse(round){
+  const L=[150,170,190][round-1];
+  const platforms=[],obstacles=[];
+  platforms.push({z0:-8,z1:16,x0:-7,x1:7,y:0,type:'start'});
+  let z=16,i=0;
+  const kinds=['bar','hammer','ice','bounce','bridge','doors','fan','moving','cannon','tree'];
+  while(z<L-18){
+    const len=rand(16,24),kind=kinds[(i+round-1)%kinds.length];i++;
+    if(kind==='bridge')platforms.push({z0:z,z1:z+len,x0:-1.6,x1:1.6,y:0,type:'bridge'});
+    else if(kind==='moving')platforms.push({z0:z,z1:z+len,x0:-5,x1:5,y:0,type:round>=2&&i%2?'vanish':'moving',phase:rand(0,6)});
+    else if(kind==='ice')platforms.push({z0:z,z1:z+len,x0:-6.5,x1:6.5,y:0,type:'ice'});
+    else platforms.push({z0:z,z1:z+len,x0:-6.5,x1:6.5,y:0,type:kind});
+    if(kind==='bar')obstacles.push({type:'bar',z:z+len/2,phase:rand(0,6),speed:rand(1.4,2)});
+    if(kind==='hammer')obstacles.push({type:'hammer',z:z+len/2,phase:rand(0,6),speed:rand(1.2,1.7)});
+    if(kind==='bounce')for(let k=0;k<3;k++)obstacles.push({type:'bounce',z:z+4+k*(len-8)/2,x:[-3.5,0,3.5][k]});
+    if(kind==='doors')obstacles.push({type:'doors',z:z+len/2,open:Math.floor(rand(0,3))});
+    if(kind==='fan')obstacles.push({type:'fan',z0:z,z1:z+len,dir:i%2?1:-1});
+    if(kind==='cannon')obstacles.push({type:'cannon',z:z+len,last:0,dir:i%2?1:-1});
+    if(kind==='tree')for(let k=0;k<3;k++)obstacles.push({type:'tree',z:z+4+k*(len-8)/2,x:[-3.5,0.5,3.5][k],phase:rand(0,6)});
+    z+=len;
+    if(z<L-24){platforms.push({z0:z,z1:z+4,x0:-6.5,x1:6.5,y:0,type:'normal'});z+=4;}
+  }
+  platforms.push({z0:L-18,z1:L+14,x0:-7,x1:7,y:0,type:'finish'});
+  return {L,platforms,obstacles,round};
+}
+function groundAt(course,x,z,t){
+  let g=-Infinity,type=null;
+  for(const p of course.platforms){
+    let off=0;if(p.type==='moving')off=Math.sin(t*0.9+p.phase)*2.2;
+    if(p.type==='vanish'&&Math.sin(t*1.4+p.phase)>0.55)continue;
+    if(z>=p.z0&&z<=p.z1&&x>=p.x0+off&&x<=p.x1+off&&p.y>g){g=p.y;type=p.type;}
+  }
+  return {y:g,type};
+}
+const state={screen:'lobby',round:1,course:null,racers:[],finishers:[],time:0,countdown:0,cameraYaw:0,online:false,qualified:[],snow:[],balls:[],last:0,fps:0};
+for(let i=0;i<90;i++)state.snow.push({x:Math.random(),y:Math.random(),s:rand(.5,1.6),v:rand(.02,.07)});
+function makeRacer(name,isPlayer,idx,remoteId){
+  return {name,isPlayer:!!isPlayer,remoteId:remoteId||null,x:((idx%4)-1.5)*2.6,y:0,z:-Math.floor(idx/4)*2.2,vx:0,vy:0,vz:0,
+    color:isPlayer?color:COLORS[idx%COLORS.length],costume:isPlayer?costume:COSTUMES[idx%4].id,
+    skill:rand(.86,1.08),lane:rand(-4,4),tumble:0,finished:false,finishRank:0,checkpoint:0,anim:rand(0,6),diveCd:0};
+}
+let player=null;
+function startMatch(online=false,remotePlayers=[]){state.online=online;state.round=1;state.qualified=[];setupRound(remotePlayers);}
+function setupRound(remotePlayers){
+  const keep=state.round===1?null:state.qualified;
+  state.course=buildCourse(state.round);
+  state.finishers=[];state.time=0;state.balls=[];state.screen='countdown';state.countdown=3.2;state.racers=[];
+  if(state.round===1){
+    player=makeRacer(playerName,true,0);state.racers.push(player);
+    (remotePlayers||[]).slice(0,15).forEach((rp,i)=>{const r=makeRacer(rp.name||'Teman',false,i+1,rp.id);r.costume=rp.costume||'elf';r.color=rp.color||COLORS[(i+2)%8];state.racers.push(r);});
+    let bi=0;while(state.racers.length<16){state.racers.push(makeRacer(BOT_NAMES[bi%BOT_NAMES.length],false,state.racers.length));bi++;}
+  }else{
+    keep.forEach((k,i)=>{const r=makeRacer(k.name,k.isPlayer,i,k.remoteId);r.color=k.color;r.costume=k.costume;if(k.isPlayer)player=r;state.racers.push(r);});
+    let bi=0;while(state.racers.length<Math.max(4,keep.length)){state.racers.push(makeRacer(BOT_NAMES[bi++%15],false,state.racers.length));}
+  }
+  $('lobby').classList.add('hidden');$('resultPanel').classList.add('hidden');
+  $('hud').style.display='flex';$('progressWrap').style.display='block';$('touchControls').style.display='flex';
+  banner('RONDE '+state.round);updateHUD();
+}
+function banner(txt,ms=1400){$('bannerText').textContent=txt;$('banner').style.display='flex';clearTimeout(banner._t);banner._t=setTimeout(()=>$('banner').style.display='none',ms);}
+const quota=()=>[8,4,1][state.round-1];
+function rankOf(r){
+  if(r.finished)return r.finishRank;
+  const sorted=[...state.racers].sort((a,b)=>(b.finished-a.finished)||(a.finishRank||99)-(b.finishRank||99)||b.z-a.z);
+  return sorted.indexOf(r)+1;
+}
+function updateHUD(){
+  if(!player)return;
+  $('posBig').textContent=rankOf(player)+'/'+state.racers.length;
+  $('roundLabel').textContent='Ronde '+state.round+' / 3'+(state.online?' · 🌐 Online':'');
+  $('qualLabel').textContent=(state.round<3?'Lolos: ':'👑 Juara: ')+state.finishers.length+'/'+quota();
+  const m=Math.floor(state.time/60),s=Math.floor(state.time%60);
+  $('timerLabel').textContent=m+':'+String(s).padStart(2,'0');
+  $('progressBar').style.width=clamp(player.z/state.course.L*100,0,100)+'%';
+  document.querySelectorAll('.racerDot').forEach(d=>d.remove());
+  state.racers.forEach(r=>{if(r.isPlayer)return;const d=document.createElement('div');d.className='racerDot';d.style.left=clamp(r.z/state.course.L*100,0,100)+'%';d.style.background=r.color;$('progressWrap').appendChild(d);});
+}
+const keys={};let joyX=0,joyY=0;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joyId=null;const joy=$('joy'),knob=$('joyKnob');
+function joyMove(e){const r=joy.getBoundingClientRect();let dx=(e.clientX-(r.left+r.width/2))/(r.width/2),dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
+  const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}joyX=dx;joyY=dy;knob.style.transform=`translate(calc(-50% + ${dx*36}px),calc(-50% + ${dy*36}px))`;}
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
+const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;joyX=joyY=0;knob.style.transform='translate(-50%,-50%)';}};
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+let wantJump=false,wantDive=false;
+$('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();wantJump=true;});
+$('diveBtn').addEventListener('pointerdown',e=>{e.preventDefault();wantDive=true;});
+const EMOTES=['👋','😂','🎉','❤️','👑','🎄'];let emoteIdx=0;
+function doEmote(){if(player){player.emote=EMOTES[emoteIdx++%EMOTES.length];player.emoteUntil=state.time+1.6;}}
+$('emoteBtn').addEventListener('pointerdown',e=>{e.preventDefault();doEmote();});
+let dragX=null;
+$('game').addEventListener('pointerdown',e=>dragX=e.clientX);
+addEventListener('pointermove',e=>{if(dragX!==null&&state.screen==='playing'){state.cameraYaw=clamp(state.cameraYaw+(e.clientX-dragX)*0.003,-0.7,0.7);dragX=e.clientX;}});
+addEventListener('pointerup',()=>dragX=null);
+
+function knock(r,dx,dz){if(r.tumble>0)return;r.tumble=0.9;r.vx+=dx;r.vz+=dz;r.vy=Math.max(r.vy,4);}
+function stepRacer(r,dt,input){
+  const course=state.course,t=state.time;
+  if(r.finished){r.z+=dt*3;r.anim+=dt*8;return;}
+  if(r.remoteId){r.anim+=dt*9;return;}
+  const ground=groundAt(course,r.x,r.z,t);
+  const onGround=r.y<=ground.y+0.02&&r.vy<=0;
+  let mx=0,mz=0;
+  if(r.tumble>0){r.tumble-=dt;}
+  else if(input){mx=input.x;mz=input.z;
+    if(input.jump&&onGround)r.vy=9;
+    if(input.dive&&r.diveCd<=0){r.vz+=8;r.vy=Math.max(r.vy,3.5);r.diveCd=1.1;r.tumble=Math.max(r.tumble,0.35);}
+  }
+  r.diveCd=Math.max(0,(r.diveCd||0)-dt);
+  const speed=r.isPlayer?8.4:8.1*r.skill;
+  const grip=ground.type==='ice'?1.2:7;
+  if(r.tumble>0){r.vx*=Math.max(0,1-1.2*dt);r.vz*=Math.max(0,1-0.7*dt);}
+  else{r.vx+=(mx*speed*0.72-r.vx)*Math.min(1,grip*dt);
+  r.vz+=(mz*speed-r.vz)*Math.min(1,(onGround?grip:1.6)*dt);}
+  for(const o of course.obstacles)if(o.type==='fan'&&r.z>o.z0&&r.z<o.z1&&onGround)r.vx+=o.dir*9*dt;
+  r.vy-=23*dt;
+  r.x+=r.vx*dt;r.z+=r.vz*dt;r.y+=r.vy*dt;
+  const g2=groundAt(course,r.x,r.z,t);
+  if(r.y<g2.y){r.y=g2.y;r.vy=0;}
+  if(r.y<-7){r.x=0;r.z=Math.max(0,r.checkpoint);r.y=0.2;r.vx=r.vy=r.vz=0;r.tumble=0.4;
+    if(r.isPlayer)banner('💨 JATUH! Balik ke checkpoint',900);}
+  if(r.z>r.checkpoint+28)r.checkpoint=r.z;
+  for(const o of course.obstacles){
+    if(o.type==='bar'&&Math.abs(r.z-o.z)<0.7&&r.y<1.3){
+      const sweep=Math.sin(t*o.speed+o.phase);
+      if(Math.abs(r.x-sweep*4.5)<2.6)knock(r,sweep>0?7:-7,-4);
+    }else if(o.type==='hammer'&&Math.abs(r.z-o.z)<1&&r.y<2){
+      const hx=Math.sin(t*o.speed+o.phase)*4.2;
+      if(Math.abs(r.x-hx)<1.3)knock(r,hx>0?6:-6,-5);
+    }else if(o.type==='bounce'&&Math.abs(r.z-o.z)<1&&Math.abs(r.x-o.x)<1&&r.y<0.6){r.vy=13.5;r.vz+=3;}
+    else if(o.type==='doors'&&Math.abs(r.z-o.z)<0.6&&r.y<2.4){
+      const doorX=[-4,0,4][o.open];
+      if(Math.abs(r.x-doorX)>1.5){r.z=o.z-0.8;r.vz=-3;r.tumble=Math.max(r.tumble,0.5);}
+    }else if(o.type==='tree'&&Math.abs(r.z-o.z)<0.9&&Math.abs(r.x-o.x)<0.9&&r.y<2){
+      knock(r,(r.x<o.x?-6:6),-3);
+    }
+  }
+  for(const b of state.balls){
+    if(Math.abs(b.z-r.z)<0.9&&Math.abs(b.x-r.x)<0.9&&Math.abs(b.y-(r.y+0.8))<1.1)knock(r,b.vx*0.7,-4);
+  }
+  r.x=clamp(r.x,-9,9);
+  r.anim+=dt*(2+Math.abs(r.vz));
+  if(r.z>=course.L&&!r.finished){
+    r.finished=true;r.finishRank=state.finishers.length+1;state.finishers.push(r);
+    if(r.isPlayer)banner(r.finishRank<=quota()?'🎉 LOLOS! #'+r.finishRank:'🏁 FINIS #'+r.finishRank,1800);
+  }
+}
+function botInput(r,dt){
+  if(Math.random()<dt*0.25)r.lane=rand(-4.5,4.5);
+  for(const o of state.course.obstacles){
+    if(o.type==='doors'&&o.z-r.z>0&&o.z-r.z<14)r.lane=[-4,0,4][o.open];
+    if(o.type==='hammer'&&Math.abs(o.z-r.z)<6)r.lane=clamp(-Math.sin(state.time*o.speed+o.phase)*4,-4.5,4.5);
+  }
+  const ahead=groundAt(state.course,r.x,r.z+3.2,state.time);
+  const jump=ahead.y===-Infinity&&r.y<=0.05&&Math.random()<0.85;
+  return {x:clamp((r.lane-r.x)*0.45,-1,1),z:1,jump,dive:Math.random()<dt*0.06};
+}
+function endRound(){
+  const q=quota();
+  const sorted=[...state.racers].sort((a,b)=>(b.finished-a.finished)||(a.finishRank||99)-(b.finishRank||99)||b.z-a.z);
+  state.qualified=sorted.slice(0,Math.max(q,state.round<3?q:3));
+  const playerRank=rankOf(player);
+  if(state.round<3&&playerRank<=q){
+    banner('🎉 KAMU LOLOS KE RONDE '+(state.round+1)+'!',2000);
+    state.screen='between';setTimeout(()=>{state.round++;setupRound();},2200);
+  }else finishMatch(sorted,playerRank);
+}
+function finishMatch(sorted,playerRank){
+  state.screen='result';
+  const winner=sorted[0],won=winner===player;
+  const reward=won?500000:playerRank<=4?150000:playerRank<=8?50000:10000;
+  const score=(won?1000:0)+(17-playerRank)*50+state.round*100;
+  try{
+    const scores=JSON.parse(localStorage.getItem('santaMiniScores')||'{}');
+    if(score>(scores.stumble||0)){scores.stumble=score;localStorage.setItem('santaMiniScores',JSON.stringify(scores));}
+    if(won)localStorage.setItem('stumbleWins',String(Number(localStorage.getItem('stumbleWins')||0)+1));
+    localStorage.setItem('chainlyGamesLast',JSON.stringify({id:'stumble',at:Date.now()}));
+  }catch(e){}
+  $('resultTitle').textContent=won?'👑 KAMU JUARA!':playerRank<=4?'🏆 Finalis Hebat!':'🎄 Pertandingan Selesai';
+  $('resultSub').textContent='Posisi kamu #'+playerRank+' dari '+state.racers.length+' · Juara: '+winner.name;
+  $('podium').innerHTML=sorted.slice(0,3).map((r,i)=>`<div class="pod" style="height:${118-i*22}px"><div style="font-size:34px">${['👑','🥈','🥉'][i]}</div>${r.name}<br><small>#${i+1}</small></div>`).join('');
+  $('rewardLabel').textContent='🎁 Hadiah: Rp'+reward.toLocaleString('id-ID')+' · Skor '+score.toLocaleString('id-ID');
+  $('hud').style.display='none';$('progressWrap').style.display='none';$('touchControls').style.display='none';
+  $('resultPanel').classList.remove('hidden');showBest();
+  if(net.host)netBroadcast({type:'result',winner:winner.name});
+}
+const cv=$('game'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,innerWidth<700?1.5:2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
+addEventListener('resize',resize);resize();
+function project(x,y,z,cam){
+  const dz=z-cam.z;if(dz<0.4)return null;
+  const f=H*1.05,scale=f/dz;
+  return {x:W/2+(x-cam.x+Math.sin(state.cameraYaw)*dz*0.35)*scale,y:H*0.55-(y-cam.y)*scale,scale,dz};
+}
+function poly(pts,fill){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+function drawBox(cam,x0,x1,z0,z1,y,top,side){
+  const a=project(x0,y,z0,cam),b=project(x1,y,z0,cam),c=project(x1,y,z1,cam),d=project(x0,y,z1,cam);
+  if(!a||!b||!c||!d)return;
+  const a2=project(x0,y-1.6,z0,cam),b2=project(x1,y-1.6,z0,cam);
+  if(a2&&b2)poly([a,b,b2,a2],side);
+  poly([a,b,c,d],top);
+}
+function drawCharacter(cam,r){
+  const p=project(r.x,r.y,r.z,cam);if(!p)return;
+  const s=p.scale*0.34;if(s<2)return;
+  const bob=Math.abs(Math.sin(r.anim*2))*s*0.12;
+  const tumble=r.tumble>0?Math.sin(r.tumble*12)*0.7:0;
+  ctx.save();ctx.translate(p.x,p.y-bob);ctx.rotate(tumble);
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,bob+s*0.1,s*0.55,s*0.16,0,0,7);ctx.fill();
+  ctx.strokeStyle='#1e293b';ctx.lineWidth=Math.max(2,s*0.16);ctx.lineCap='round';
+  const leg=Math.sin(r.anim*2.4)*s*0.4;
+  ctx.beginPath();ctx.moveTo(-s*0.2,-s*0.5);ctx.lineTo(-s*0.2+leg,0);ctx.moveTo(s*0.2,-s*0.5);ctx.lineTo(s*0.2-leg,0);ctx.stroke();
+  ctx.fillStyle=r.color;ctx.beginPath();ctx.ellipse(0,-s*1.05,s*0.58,s*0.72,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(0,-s*0.82,s*0.34,s*0.42,0,0,7);ctx.fill();
+  ctx.strokeStyle=r.color;ctx.beginPath();ctx.moveTo(-s*0.5,-s*1.25);ctx.lineTo(-s*0.85,-s*0.95-leg*0.6);ctx.moveTo(s*0.5,-s*1.25);ctx.lineTo(s*0.85,-s*0.95+leg*0.6);ctx.stroke();
+  ctx.fillStyle='#ffe4c7';ctx.beginPath();ctx.ellipse(0,-s*1.62,s*0.42,s*0.4,0,0,7);ctx.fill();
+  ctx.fillStyle='#111827';ctx.beginPath();ctx.arc(-s*0.15,-s*1.66,Math.max(1.2,s*0.055),0,7);ctx.arc(s*0.15,-s*1.66,Math.max(1.2,s*0.055),0,7);ctx.fill();
+  ctx.strokeStyle='#111827';ctx.lineWidth=Math.max(1.2,s*0.05);ctx.beginPath();ctx.arc(0,-s*1.52,s*0.16,0.15*Math.PI,0.85*Math.PI);ctx.stroke();
+  const hat={santa:'🎅',elf:'🧝',rusa:'🦌',snow:'⛄'}[r.costume]||'🎅';
+  ctx.font=`${s*0.85}px serif`;ctx.textAlign='center';ctx.fillText(hat,0,-s*1.95);
+  ctx.restore();
+  if(r.isPlayer||p.dz<26){
+    ctx.font=`900 ${clamp(s*0.42,10,16)}px sans-serif`;ctx.textAlign='center';
+    ctx.fillStyle='rgba(0,0,0,.45)';const w=ctx.measureText(r.name).width+12;
+    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(p.x-w/2,p.y-s*2.85,w,19,9);else ctx.rect(p.x-w/2,p.y-s*2.85,w,19);ctx.fill();
+    ctx.fillStyle=r.isPlayer?'#fde68a':'#fff';ctx.fillText((r.isPlayer?'⭐ ':'')+r.name,p.x,p.y-s*2.85+14);
+    if(r.emote&&state.time<(r.emoteUntil||0)){ctx.font=`${clamp(s*0.9,18,44)}px serif`;ctx.fillText(r.emote,p.x+s*0.8,p.y-s*2.6);}
+  }
+}
+function draw(){
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#123a7d');sky.addColorStop(.55,'#7dd3fc');sky.addColorStop(1,'#e0f2fe');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fef9c3';ctx.beginPath();ctx.arc(W*0.84,H*0.14,34,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.85)';
+  for(let i=0;i<6;i++){ctx.beginPath();ctx.ellipse((i*W/5+((state.time*4)%80))%(W+200)-100,H*0.55,180,54,0,Math.PI,0);ctx.fill();}
+  const cam=player?{x:player.x*0.72,y:3.0+player.y*0.55,z:player.z-12}:{x:0,y:3.0,z:-12};
+  if(state.course){
+    const t=state.time;
+    [...state.course.platforms].sort((a,b)=>b.z1-a.z1).forEach(p=>{
+      if(p.z1<cam.z+1||p.z0>cam.z+95)return;
+      let off=0;if(p.type==='moving')off=Math.sin(t*0.9+p.phase)*2.2;
+      const top=p.type==='ice'?'#bae6fd':p.type==='finish'?'#facc15':p.type==='start'?'#22c55e':p.type==='bridge'?'#f59e0b':p.type==='vanish'?'#fbcfe8':(Math.floor(p.z0/20)%2?'#fef3c7':'#ffffff');
+      if(!(p.type==='vanish'&&Math.sin(t*1.4+p.phase)>0.55))drawBox(cam,p.x0+off,p.x1+off,Math.max(p.z0,cam.z+0.6),p.z1,p.y,top,p.type==='ice'?'#38bdf8':p.type==='vanish'?'#ec4899':'#dc2626');
+      if(p.type==='finish'){const a=project(-7,3.4,p.z0+8,cam),b=project(7,3.4,p.z0+8,cam);
+        if(a&&b){ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+        ctx.font='900 22px sans-serif';ctx.textAlign='center';ctx.fillStyle='#7f1d1d';ctx.fillText('🏁 FINIS 🏁',(a.x+b.x)/2,a.y-8);}}
+    });
+    [...state.course.obstacles].sort((a,b)=>((b.z||b.z0)-(a.z||a.z0))).forEach(o=>{
+      const oz=o.z||o.z0;if(oz<cam.z+1||oz>cam.z+95)return;
+      if(o.type==='bar'){
+        const sweep=Math.sin(t*o.speed+o.phase),cx=sweep*4.5;
+        const a=project(cx-3,1.1,o.z,cam),b=project(cx+3,1.1,o.z,cam),c=project(0,0,o.z,cam);
+        if(a&&b&&c){ctx.strokeStyle='#475569';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo((a.x+b.x)/2,(a.y+b.y)/2);ctx.stroke();
+          ctx.lineWidth=Math.max(5,a.scale*0.35);ctx.strokeStyle='#dc2626';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+          ctx.strokeStyle='#fff';ctx.setLineDash([14,14]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);}
+      }else if(o.type==='hammer'){
+        const hx=Math.sin(t*o.speed+o.phase)*4.2,top=project(0,6,o.z,cam),head=project(hx,1.5,o.z,cam);
+        if(top&&head){ctx.strokeStyle='#92400e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(top.x,top.y);ctx.lineTo(head.x,head.y);ctx.stroke();
+          ctx.font=`${clamp(head.scale*1.4,24,90)}px serif`;ctx.textAlign='center';ctx.fillText('🎁',head.x,head.y);}
+      }else if(o.type==='bounce'){
+        const p=project(o.x,0.15,o.z,cam);if(p){ctx.fillStyle='#ec4899';ctx.beginPath();ctx.ellipse(p.x,p.y,p.scale*0.9,p.scale*0.28,0,0,7);ctx.fill();
+          ctx.font=`${clamp(p.scale*0.8,16,54)}px serif`;ctx.textAlign='center';ctx.fillText('⭐',p.x,p.y);}
+      }else if(o.type==='doors'){
+        [-4,0,4].forEach((dx,i)=>{const a=project(dx-1.5,0,o.z,cam),b=project(dx+1.5,3,o.z,cam);if(!a||!b)return;
+          ctx.fillStyle=i===o.open?'rgba(34,197,94,.35)':'#b45309';ctx.fillRect(a.x,b.y,b.x-a.x,a.y-b.y);
+          ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(a.x,b.y,b.x-a.x,a.y-b.y);
+          ctx.font=`${clamp(a.scale,18,60)}px serif`;ctx.textAlign='center';ctx.fillText(i===o.open?'✨':'🚪',(a.x+b.x)/2,(a.y+b.y)/2);});
+      }else if(o.type==='tree'){
+        const p=project(o.x,0,o.z,cam);if(p){ctx.font=`${clamp(p.scale*2.4,30,150)}px serif`;ctx.textAlign='center';ctx.fillText('🎄',p.x,p.y);}
+      }else if(o.type==='fan'){
+        const p=project(o.dir*-7,1.6,(o.z0+o.z1)/2,cam);if(p){ctx.font=`${clamp(p.scale*1.5,24,90)}px serif`;ctx.textAlign='center';ctx.fillText('🌀',p.x,p.y);}
+      }else if(o.type==='cannon'){
+        const p=project(o.dir*-7.5,1,o.z,cam);if(p){ctx.font=`${clamp(p.scale*1.3,22,80)}px serif`;ctx.textAlign='center';ctx.fillText('☃️',p.x,p.y);}
+      }
+    });
+    state.balls.forEach(b=>{const p=project(b.x,b.y,b.z,cam);if(p){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x,p.y,Math.max(4,p.scale*0.42),0,7);ctx.fill();ctx.strokeStyle='#bae6fd';ctx.stroke();}});
+    for(let dz2=14;dz2<90;dz2+=9){const zz=cam.z+dz2;
+      [-10.5,10.5].forEach((xx,side)=>{const p=project(xx,-1.5,zz,cam);if(p){ctx.font=`${clamp(p.scale*2.2,20,110)}px serif`;ctx.textAlign='center';ctx.fillText((Math.floor(zz/9)+side)%3?'🎄':'🎁',p.x,p.y);}});}
+    [...state.racers].sort((a,b)=>b.z-a.z).forEach(r=>drawCharacter(cam,r));
+  }else{
+    const demo=[0,1,2,3].map(i=>({name:['Santa','Elf','Rusa','Snow'][i],x:(i-1.5)*3,y:0,z:8+Math.sin(performance.now()/600+i)*1.2,color:COLORS[i],costume:COSTUMES[i].id,anim:performance.now()/220+i,tumble:0,isPlayer:i===0}));
+    demo.forEach(r=>drawCharacter(cam,r));
+  }
+  ctx.fillStyle='rgba(255,255,255,.92)';
+  state.snow.forEach(s=>{s.y+=s.v*0.016;s.x+=Math.sin(performance.now()/900+s.s*9)*0.0006;if(s.y>1){s.y=0;s.x=Math.random();}
+    ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.s*2.2,0,7);ctx.fill();});
+}
+const net={peer:null,host:false,code:'',conns:[],remoteNames:{},lastSync:0};
+function setOnline(msg){$('onlineStatus').textContent=msg;}
+function loadPeerJS(){
+  return new Promise((res,rej)=>{
+    if(window.Peer)return res();
+    const s=document.createElement('script');s.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    s.onload=()=>res();s.onerror=()=>rej(new Error('CDN PeerJS tidak termuat'));document.head.appendChild(s);
+    setTimeout(()=>rej(new Error('timeout PeerJS')),9000);
+  });
+}
+function netBroadcast(msg){net.conns.forEach(c=>{try{c.send(msg)}catch(e){}});}
+function wireConn(conn){
+  net.conns.push(conn);
+  conn.on('data',d=>{
+    if(!d||typeof d!=='object')return;
+    if(d.type==='hello'){
+      net.remoteNames[conn.peer]={id:conn.peer,name:d.name,costume:d.costume,color:d.color};
+      setOnline('✅ Terhubung: '+Object.values(net.remoteNames).map(x=>x.name).join(', ')+' — tekan Mulai Online!');
+      if(net.host)$('startOnlineBtn').classList.remove('hidden');
+    }else if(d.type==='start'&&!net.host){startMatch(true,d.players||[]);}
+    else if(d.type==='state'){
+      const r=state.racers.find(x=>x.remoteId===d.id);
+      if(r){r.x=d.x;r.y=d.y;r.z=d.z;r.tumble=d.tumble||0;}
+      if(net.host)netBroadcast(d);
+    }else if(d.type==='result'){banner('👑 Juara: '+d.winner,2600);}
+  });
+  conn.on('close',()=>setOnline('⚠️ Seorang pemain terputus. Bot tetap mengisi slot.'));
+}
+async function hostRoom(){
+  try{
+    setOnline('⏳ Membuat room online…');await loadPeerJS();
+    net.code=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+    net.peer=new Peer('chainly-stumble-'+net.code.toLowerCase());net.host=true;
+    net.peer.on('open',()=>{
+      $('roomInput').value=net.code;
+      const link=location.origin+location.pathname+'?room='+net.code;
+      setOnline('🏠 Room '+net.code+' siap! Bagikan kode/link: '+link+' — tunggu teman gabung, lalu Mulai Online (bisa juga mulai sendiri + bot).');
+      $('startOnlineBtn').classList.remove('hidden');
+      try{navigator.clipboard&&navigator.clipboard.writeText(link);}catch(e){}
+    });
+    net.peer.on('connection',wireConn);
+    net.peer.on('error',e=>setOnline('❌ Online gagal ('+(e.type||e.message)+'). Mode bot tetap bisa dimainkan.'));
+  }catch(e){setOnline('❌ Online tidak tersedia: '+e.message+'. Mode bot tetap bisa dimainkan.');}
+}
+async function joinRoom(code){
+  code=(code||$('roomInput').value||'').trim().toUpperCase();
+  if(code.length<4){setOnline('⚠️ Masukkan kode room dulu.');return;}
+  try{
+    setOnline('⏳ Menghubungi room '+code+'…');await loadPeerJS();
+    net.code=code;net.host=false;net.peer=new Peer();
+    net.peer.on('open',()=>{
+      const conn=net.peer.connect('chainly-stumble-'+code.toLowerCase(),{reliable:true});
+      wireConn(conn);
+      conn.on('open',()=>{conn.send({type:'hello',name:playerName,costume,color});setOnline('✅ Gabung room '+code+'! Tunggu host menekan Mulai Online…');});
+    });
+    net.peer.on('error',e=>setOnline('❌ Gagal gabung ('+(e.type||e.message)+'). Cek kode & koneksi, atau main lawan bot.'));
+  }catch(e){setOnline('❌ Online tidak tersedia: '+e.message+'. Mode bot tetap bisa dimainkan.');}
+}
+$('hostBtn').onclick=hostRoom;
+$('joinBtn').onclick=()=>joinRoom();
+$('startOnlineBtn').onclick=()=>{
+  const players=Object.values(net.remoteNames);
+  netBroadcast({type:'start',players:[{id:net.peer?net.peer.id:'host',name:playerName,costume,color},...players]});
+  startMatch(true,players);
+};
+const roomParam=new URLSearchParams(location.search).get('room');
+if(roomParam){$('roomInput').value=roomParam.toUpperCase();setOnline('🔗 Kode room '+roomParam.toUpperCase()+' terdeteksi — tekan 🚪 Gabung.');}
+let frames=0,fpsAt=performance.now();
+function loop(ts){
+  requestAnimationFrame(loop);
+  const dt=Math.min(0.033,state.last?(ts-state.last)/1000:0.016);state.last=ts;
+  frames++;if(ts-fpsAt>500){state.fps=Math.round(frames*1000/(ts-fpsAt));frames=0;fpsAt=ts;
+    $('fpsPill').textContent='FPS '+state.fps;$('netPill').textContent=navigator.onLine?'🌐 Online':'📴 Offline';}
+  if(state.screen==='countdown'){
+    state.countdown-=dt;state.time+=dt;
+    banner(state.countdown>0.4?String(Math.ceil(state.countdown-0.2)):'GO! 🎉',120);
+    if(state.countdown<=0){state.screen='playing';state.time=0;banner('GO! 🎉',700);}
+  }else if(state.screen==='playing'){
+    state.time+=dt;
+    if(keys.q)state.cameraYaw=clamp(state.cameraYaw-dt*1.6,-0.7,0.7);
+    if(keys.e)state.cameraYaw=clamp(state.cameraYaw+dt*1.6,-0.7,0.7);
+    const input={
+      x:clamp(((keys.a||keys.arrowleft)?-1:0)+((keys.d||keys.arrowright)?1:0)+joyX,-1,1),
+      z:clamp(((keys.w||keys.arrowup)?1:0)+((keys.s||keys.arrowdown)?-0.55:0)-joyY,-0.6,1),
+      jump:!!keys[' ']||wantJump,dive:!!keys.shift||wantDive};
+    if(keys.g){keys.g=false;doEmote();}
+    wantJump=wantDive=false;
+    state.racers.forEach(r=>{
+      if(r.isPlayer)stepRacer(r,dt,input);
+      else if(r.remoteId){r.anim+=dt*9;if(r.z>=state.course.L&&!r.finished){r.finished=true;r.finishRank=state.finishers.length+1;state.finishers.push(r);}}
+      else stepRacer(r,dt,botInput(r,dt));
+    });
+    for(let i=0;i<state.racers.length;i++)for(let j=i+1;j<state.racers.length;j++){
+      const a=state.racers[i],b=state.racers[j];
+      if(Math.abs(a.z-b.z)<0.9&&Math.abs(a.x-b.x)<0.9&&Math.abs(a.y-b.y)<1.2){
+        const push=(a.x<b.x?-1:1)*3.2;a.vx+=push;b.vx-=push;
+        if(Math.random()<dt*0.4){const r=Math.random()<0.5?a:b;r.emote=EMOTES[Math.floor(Math.random()*EMOTES.length)];r.emoteUntil=state.time+1.2;}
+      }
+    }
+    for(const o of state.course.obstacles)if(o.type==='cannon'&&state.time-o.last>2.4&&Math.abs(player.z-o.z)<55){
+      o.last=state.time;state.balls.push({x:o.dir*-7,y:1.2,z:o.z-4,vx:-o.dir*9,vz:-2});
+    }
+    state.balls=state.balls.filter(b=>{b.x+=b.vx*dt;b.z+=b.vz*dt;return Math.abs(b.x)<11;});
+    if(state.online&&net.conns.length&&ts-net.lastSync>100){
+      net.lastSync=ts;
+      netBroadcast({type:'state',id:net.peer?net.peer.id:'me',x:player.x,y:player.y,z:player.z,tumble:player.tumble});
+    }
+    updateHUD();
+    const q=quota();
+    if(state.round===3){if(state.finishers.length>=1||state.time>110)endRound();}
+    else if(state.finishers.length>=q||state.time>110)endRound();
+  }
+  draw();
+}
+requestAnimationFrame(loop);
+$('botsBtn').onclick=()=>startMatch(false,[]);
+$('againBtn').onclick=()=>{$('resultPanel').classList.add('hidden');$('lobby').classList.remove('hidden');state.screen='lobby';state.course=null;player=null;};
+$('fsBtn').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();};
+window.__stumble={state,startMatch,setupRound,endRound,buildCourse,hostRoom,joinRoom,
+  get player(){return player},setPlayerZ(z){if(player)player.z=z;},version:'5.0.0'};
+</script>
+</body>
+</html>

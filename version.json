@@ -1,6 +1,6 @@
 {
-  "version": "4.1.0",
-  "buildId": "chainlygames-4.1.0-20261225",
+  "version": "5.0.0",
+  "buildId": "chainlygames-5.0.0-20261225",
   "releasedAt": "2026-12-25",
-  "notes": "Background animasi Santa Claus jalan-jalan membagikan hadiah ke rumah-rumah (diikuti rusa & elf, bisa dimatikan), profil ChainlySSO bisa diklik (panel profil, aplikasi terhubung, skor saya), dan status sinkron ChainlySSO real-time antar-aplikasi di browser yang sama."
+  "notes": "Game baru Santa Stumble Party: balapan rintangan pesta Natal 16 pembalap, 3 ronde kualifikasi, kostum Santa/Elf/Rusa/Snowman, online kode room peer-to-peer atau lawan bot. Total 14 game di Chainly Games."
 }

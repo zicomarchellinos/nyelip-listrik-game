@@ -458,6 +458,8 @@ window.__nyelipAuthUrl = authUrl; // buat smoke test
 const HUB_GAMES = [
   { id: 'racing', ico: '🏁🎄', title: 'ChainlyRacing', cat: 'balap', tag: '🏁 Balap · Unggulan', featured: true,
     desc: 'Balapan motor listrik di tengah salju Natal: turnamen lawan 7 rival AI, 6 rute, turbo slipstream, cuaca, upgrade & kustomisasi, razia polisi. Kategori Motor, Mobil, Sepeda, Kendaraan Santa & Rusa!' },
+  { id: 'stumble', ico: '🎅🏃', title: 'Santa Stumble Party', cat: 'online', tag: '🌐 Online · Party Race', href: 'stumble/',
+    desc: 'Balapan rintangan pesta Natal ala party game: 16 pembalap, 3 ronde kualifikasi (8 → 4 → 👑), palu hadiah, bar permen, pintu palsu, bola salju. Main lawan bot atau online kode room bareng teman!' },
   { id: 'maze', ico: '🎁', title: 'Santa Maze', cat: 'arcade', tag: '🕹️ Arcade', href: 'minigames/#maze',
     desc: 'Santa kumpulkan hadiah & kue di labirin salju, dikejar 4 penjaga. Ambil Bintang Natal buat memburu mereka balik!' },
   { id: 'flap', ico: '🦌', title: 'Santa Terbang', cat: 'arcade', tag: '🕹️ Arcade', href: 'minigames/#terbang',
@@ -488,7 +490,7 @@ const HUB_CATS = [
   { id: 'arcade', label: '🕹️ Arcade' }, { id: 'puzzle', label: '🧩 Puzzle' },
   { id: 'aksi', label: '🚀 Aksi' }, { id: 'strategi', label: '♟️ Strategi' },
   { id: 'pinball', label: '🎱 Pinball' },
-  { id: 'kata', label: '🔤 Kata' }, { id: 'favorit', label: '⭐ Favorit' },
+  { id: 'kata', label: '🔤 Kata' }, { id: 'online', label: '🌐 Online' }, { id: 'favorit', label: '⭐ Favorit' },
 ];
 state.hubCat = 'semua'; state.hubQuery = '';
 function hubFavs() { try { return JSON.parse(localStorage.getItem('chainlyGamesFavs') || '[]'); } catch { return []; } }
@@ -1334,8 +1336,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '4.1.0';
-const APP_BUILD = 'chainlygames-4.1.0-20261225';
+const APP_VERSION = '5.0.0';
+const APP_BUILD = 'chainlygames-5.0.0-20261225';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
