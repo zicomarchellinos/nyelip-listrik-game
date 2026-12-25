@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NYELIP LISTRIK">
-<title>NYELIP LISTRIK! Edisi Natal 🎄 Balapan TB Simatupang + Survival Open Map Indonesia</title>
-<meta name="description" content="Edisi Natal: nyelip macet TB Simatupang Lebak Bulus ke Pasar Rebo, plus Mode Survival Open Map Indonesia — jalan-jalan dan naik motor listrik keliling Sumatra sampai Papua, jaga lapar, baterai, dan nyawa.">
+<title>NYELIP LISTRIK! Edisi Natal 🎄 Balapan TB Simatupang + Survival Open Map Indonesia ala Open-World</title>
+<meta name="description" content="Edisi Natal: nyelip macet TB Simatupang Lebak Bulus ke Pasar Rebo, plus Mode Survival Open Map Indonesia ala open-world — jalan-jalan, masuk kendaraan apa pun, ambil misi, cari Rp, hindari wanted polisi, keliling Sumatra sampai Papua.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -65,13 +65,17 @@
       <div class="hud-box sv-box"><span class="hud-label">❤️ NYAWA</span><div class="sv-bar"><div id="svHealthFill" class="sv-fill health"></div></div></div>
       <div class="hud-box sv-box"><span class="hud-label">🍜 LAPAR</span><div class="sv-bar"><div id="svHungerFill" class="sv-fill hunger"></div></div></div>
       <div class="hud-box sv-box"><span class="hud-label">🏃 STAMINA</span><div class="sv-bar"><div id="svStaminaFill" class="sv-fill stamina"></div></div></div>
-      <div class="hud-box sv-box"><span class="hud-label">⚡ BATERAI MOTOR</span><div class="sv-bar"><div id="svBatteryFill" class="sv-fill battery"></div></div></div>
+      <div class="hud-box sv-box"><span class="hud-label">⚡ BATERAI / BENSIN</span><div class="sv-bar"><div id="svBatteryFill" class="sv-fill battery"></div></div></div>
+      <div class="hud-box sv-box"><span class="hud-label">🛡️ ARMOR</span><div class="sv-bar"><div id="svArmorFill" class="sv-fill armor"></div></div></div>
     </div>
     <div class="sv-right">
-      <canvas id="svMinimap" width="176" height="94" aria-label="Peta kecil Indonesia"></canvas>
-      <div class="hud-box sv-box sv-day"><strong id="svDay">☀️ Hari 1 · 07.00</strong><span class="hud-label">SKOR SURVIVAL</span><strong id="svScore">0</strong></div>
+      <div id="svWanted" aria-label="Bintang wanted"></div>
+      <canvas id="svMinimap" width="168" height="168" aria-label="Radar peta Indonesia"></canvas>
+      <div class="hud-box sv-box sv-day"><strong id="svMoney">Rp150.000</strong><strong id="svDay">☀️ Hari 1 · 07.00</strong><span class="hud-label">SKOR SURVIVAL</span><strong id="svScore">0</strong></div>
+      <div class="hud-box sv-box" id="svBustedWrap" hidden><span class="hud-label">🚔 DITANGKAP…</span><div class="sv-bar"><div id="svBustedFill" class="sv-fill busted"></div></div></div>
     </div>
     <div id="svPlace"></div>
+    <div id="svVehicle"></div>
     <div id="svObjective"></div>
   </section>
 
@@ -94,14 +98,14 @@
         </button>
         <button id="modeSurvivalBtn" type="button" class="mode-card" aria-selected="false">
           <span class="mode-emoji">🗺️🚶</span><strong>Mode Survival — Open Map Indonesia</strong>
-          <span>Jalan-jalan &amp; naik motor listrik keliling Sumatra sampai Papua. Jaga nyawa, lapar, stamina, baterai. Bertahan berhari-hari!</span>
+          <span>Jelajah bebas ala open-world: jalan-jalan, masuk kendaraan apa pun, ambil misi, cari Rp, belanja, dan hindari bintang wanted polisi keliling Sumatra sampai Papua!</span>
         </button>
       </div>
-      <p id="survivalHint" class="controls-hint" hidden>🗺️ <b>Survival:</b> WASD / panah buat jalan, <b>Shift</b> lari, <b>E</b> naik/turun motor listrik, di HP pakai D-pad + tombol MOTOR. Makan di warung 🍜, ngecas di SPKLU ⚡, P3K ✚ buat nyawa, jelajahi 15 kota, hati-hati hewan liar 🐗 pas malam &amp; badai ⛈️.</p>
+      <p id="survivalHint" class="controls-hint" hidden>🗺️ <b>Survival open-world:</b> WASD/panah jalan &amp; berkendara, <b>Shift</b> lari, <b>E</b> masuk/keluar kendaraan apa pun (mobil/angkot/bus/truk/motor), <b>F</b> pukul 👊, <b>G</b> semprot air 💦, <b>H</b> klakson. Nyuri kendaraan/nabrak/mukul = bintang wanted ⭐ naik, polisi mengejar! Ambil misi 📦🧍🏁🛍️ di penanda kuning buat Rp, makan di warung 🍜, servis di bengkel 🔧, beli armor di toko 🛒. Di HP pakai D-pad + tombol aksi.</p>
       <h2>Pilih motor listrik Edisi Natalmu 🎅</h2>
       <div id="vehicleGrid" role="listbox" aria-label="Pilihan motor listrik"></div>
       <button id="startBtn" type="button">GAS NATAL! 🎄⚡</button>
-      <p class="controls-hint">🎮 Controller layar: tahan <b>◀ ▶</b> buat belok, <b>GAS</b>/<b>REM</b> di kanan — bisa ditekan barengan pakai dua jempol. Tombol 🎮 di atas buat tampil/sembunyi controller, ⛶ / tombol F buat layar penuh.<br>⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · Spasi klakson · P jeda · atau geser jari di layar<br>🗺️ Survival: WASD/panah jalan · Shift lari · E naik/turun motor · P jeda</p>
+      <p class="controls-hint">🎮 Controller layar: tahan <b>◀ ▶</b> buat belok, <b>GAS</b>/<b>REM</b> di kanan — bisa ditekan barengan pakai dua jempol. Tombol 🎮 di atas buat tampil/sembunyi controller, ⛶ / tombol F buat layar penuh.<br>⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · Spasi klakson · P jeda · atau geser jari di layar<br>🗺️ Survival: WASD/panah jalan &amp; berkendara · Shift lari · E masuk/keluar kendaraan · F pukul · G semprot air · H klakson · P jeda</p>
     </div>
   </section>
 
@@ -173,15 +177,18 @@
     <div class="pad-cluster">
       <span class="pad-label">AKSI 🎁</span>
       <div class="pad-row pedals">
+        <button id="svPunch" type="button" class="pad-btn horn" aria-label="Pukul"><span class="pad-icon">👊</span><span class="pad-text">PUKUL</span></button>
+        <button id="svSpray" type="button" class="pad-btn horn" aria-label="Semprot air"><span class="pad-icon">💦</span><span class="pad-text">AIR</span></button>
+        <button id="svHorn" type="button" class="pad-btn horn" aria-label="Klakson"><span class="pad-icon">📣</span><span class="pad-text">KLAKSON</span></button>
         <button id="svSprint" type="button" class="pad-btn horn" aria-label="Lari"><span class="pad-icon">🏃</span><span class="pad-text">LARI</span></button>
-        <button id="svMount" type="button" class="pad-btn gas" aria-label="Naik atau turun motor"><span class="pad-icon">🏍️</span><span class="pad-text">MOTOR</span></button>
+        <button id="svMount" type="button" class="pad-btn gas" aria-label="Masuk atau keluar kendaraan"><span class="pad-icon">🚗</span><span class="pad-text">MASUK</span></button>
       </div>
     </div>
   </nav>
 </main>
 
 
-<footer id="footbar">🎄 Edisi Natal · 🏍️ balap TB Simatupang · 🗺️ survival open map Indonesia · login ChainlySSO · 🎮 controller layar</footer>
+<footer id="footbar">🎄 Edisi Natal · 🏍️ balap TB Simatupang · 🗺️ survival open map Indonesia ala open-world ⭐🚔 · login ChainlySSO · 🎮 controller layar</footer>
 <script type="module" src="src/game.js"></script>
 </body>
 </html>

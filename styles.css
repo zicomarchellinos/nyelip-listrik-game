@@ -411,3 +411,33 @@ body{
   .dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:4px}
   .pad-btn.dpad-btn{width:42px;height:42px;font-size:17px}
 }
+
+/* ===== ⭐ Survival open-world: wanted, radar bundar, uang ===== */
+.sv-fill.armor{background:linear-gradient(90deg,#64748b,#cbd5e1)}
+.sv-fill.busted{background:linear-gradient(90deg,#1d4ed8,#ef4444)}
+#svMinimap{border-radius:50%;width:168px;height:168px}
+#svWanted{font-size:30px;letter-spacing:3px;color:#facc15;text-shadow:0 2px 0 #92400e,0 0 14px rgba(250,204,21,.75);min-height:36px;line-height:1;text-align:right}
+#svWanted.hot{color:#f87171;text-shadow:0 2px 0 #7f1d1d,0 0 16px rgba(239,68,68,.9)}
+#svMoney{color:#4ade80;font-size:19px}
+.sv-day{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+#svVehicle{position:absolute;left:50%;transform:translateX(-50%);bottom:158px;max-width:94%;
+  background:rgba(8,22,54,.78);color:#b6ff3c;border:1.5px solid rgba(182,255,60,.55);border-radius:999px;
+  padding:4px 14px;font-weight:900;font-size:12.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#svVehicle:empty{display:none}
+#survivalPad .pedals{flex-wrap:wrap;justify-content:flex-end;max-width:300px}
+#svMount.ready{box-shadow:0 0 0 3px #b6ff3c,0 8px 20px rgba(0,0,0,.4)}
+@media (max-width:560px){
+  #svMinimap{width:112px;height:112px}
+  #svWanted{font-size:21px;min-height:25px}
+  #svMoney{font-size:15px}
+  #svVehicle{bottom:206px;font-size:11px}
+  #survivalPad .pedals{max-width:196px}
+}
+@media (orientation:landscape) and (max-height:500px){
+  #svMinimap{width:104px;height:104px}
+  #svWanted{font-size:19px;min-height:22px}
+  #svVehicle{bottom:160px;font-size:11px}
+  #survivalPad .pedals{max-width:300px}
+}
+
+@media (max-width:560px){.sv-box{min-width:96px;padding:4px 8px}.sv-bar{height:7px}#svMinimap{width:96px;height:96px}}

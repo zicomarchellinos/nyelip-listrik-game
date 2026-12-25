@@ -302,7 +302,7 @@ function pause(on) {
   if (on && state.mode === 'playing') {
     state.mode = 'paused';
     $('pauseInfo').textContent = state.gameMode === 'survival'
-      ? `🗺️ Survival Hari ${survival.state.day} · skor ${survival.state.score.toLocaleString('id-ID')} · ❤️ ${Math.round(survival.state.health)} · 🍜 ${Math.round(survival.state.hunger)} · ⚡ ${Math.round(survival.state.battery)}% · ${survival.state.citiesVisited.size} kota`
+      ? `🗺️ Survival Hari ${survival.state.day} · skor ${survival.state.score.toLocaleString('id-ID')} · 💰 Rp${Math.round(survival.state.money).toLocaleString('id-ID')} · ⭐ wanted ${survival.state.wanted} · 🎯 ${survival.state.missionsDone} misi · ❤️ ${Math.round(survival.state.health)} · 🍜 ${Math.round(survival.state.hunger)} · ${survival.state.citiesVisited.size} kota. Tombol di bawah mengakhiri survival & menyimpan skor.`
       : `${state.vehicle.name} · skor ${Math.floor(state.score).toLocaleString('id-ID')} · baterai ${Math.round(state.battery)}% · ${checkpointName()}`;
     $('pauseOverlay').hidden = false; audio.setSpeed(0, false); clearPad(); updateController();
   } else if (!on && state.mode === 'paused') {
@@ -530,11 +530,16 @@ window.addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   state.keys[e.code] = true;
   if (e.code === 'Space' && state.mode === 'playing' && state.gameMode === 'race') audio.horn();
-  if ((e.code === 'KeyE' || e.code === 'Space') && state.mode === 'playing' && state.gameMode === 'survival' && !e.repeat) survival.toggleMount();
+  if (state.mode === 'playing' && state.gameMode === 'survival' && !e.repeat) {
+    if (e.code === 'KeyE') survival.toggleMount();
+    if (e.code === 'KeyF') survival.punch();
+    if (e.code === 'KeyG') survival.spray();
+    if (e.code === 'KeyH' || e.code === 'Space') survival.horn();
+  }
   if (e.code === 'KeyP' || e.code === 'Escape') {
     if (state.mode === 'playing') pause(true); else if (state.mode === 'paused') pause(false);
   }
-  if (e.code === 'KeyF' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+  if (e.code === 'KeyF' && !(state.mode === 'playing' && state.gameMode === 'survival') && !e.metaKey && !e.ctrlKey && !e.altKey) {
     const t = e.target;
     if (!(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable))) toggleFullscreen();
   }
@@ -601,7 +606,12 @@ window.addEventListener('pointerup', () => { swipeX = null; });
 $('startBtn').addEventListener('click', start);
 $('restartBtn').addEventListener('click', start);
 $('changeBtn').addEventListener('click', toMenu);
-$('quitBtn').addEventListener('click', toMenu);
+$('quitBtn').addEventListener('click', () => {
+  if (state.gameMode === 'survival' && survival.state.active && !survival.state.over) {
+    $('pauseOverlay').hidden = true;
+    survival.finish('🏁 Survival selesai — pulang kampung');
+  } else toMenu();
+});
 $('resumeBtn').addEventListener('click', () => pause(false));
 $('pauseBtn').addEventListener('click', () => { if (state.mode === 'playing') pause(true); else if (state.mode === 'paused') pause(false); });
 $('soundBtn').addEventListener('click', () => {
@@ -662,6 +672,13 @@ for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'])
   $('svMount').addEventListener(t, () => $('svMount').classList.remove('on'));
 $('svMount').addEventListener('contextmenu', (e) => e.preventDefault());
 $('svPauseCtl').addEventListener('click', () => { if (state.mode === 'playing') pause(true); });
+for (const [id, fn] of [['svPunch', () => survival.punch()], ['svSpray', () => survival.spray()], ['svHorn', () => survival.horn()]]) {
+  const el = $(id);
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); audio.ensure(); fn(); el.classList.add('on'); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    el.addEventListener(t, () => el.classList.remove('on'));
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
 
 // ---------- Boot ----------
 resize();

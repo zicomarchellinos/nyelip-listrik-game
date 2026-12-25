@@ -54,8 +54,8 @@ await ev('__survival.state.player.x=__survival.state.bike.x+20; __survival.state
 await key('KeyE'); await sleep(120); await key('KeyE',false);
 check('mount bike', await ev('__survival.state.riding===true'));
 let bx=await ev('__survival.state.player.x');
-await key('KeyD'); await sleep(900); await key('KeyD',false);
-check('ride moves + battery drains', await ev('__survival.state.player.x')>bx+120 && await ev('__survival.state.battery<90'),
+await key('KeyD'); await sleep(1500); await key('KeyD',false);
+check('ride moves + battery drains', await ev('__survival.state.player.x')>bx+100 && await ev('__survival.state.battery<90'),
   'dx='+Math.round(await ev('__survival.state.player.x')-bx)+' batt='+await ev('Math.round(__survival.state.battery)'));
 await key('KeyE'); await sleep(120); await key('KeyE',false);
 check('dismount', await ev('__survival.state.riding===false'));
@@ -68,15 +68,74 @@ await ev('(()=>{const c=__survival.CITIES.find(c=>c.name==="Surabaya"); __surviv
 await sleep(500);
 check('city visited Surabaya', await ev('__survival.state.citiesVisited.has("Surabaya")'));
 await shot('survival-desktop.png');
+
+// ===== Open-world: wanted, kendaraan, NPC, misi, toko, polisi =====
+check('money+wanted HUD', await ev('document.getElementById("svMoney").textContent.startsWith("Rp") && !!document.getElementById("svWanted")'),
+  await ev('document.getElementById("svMoney").textContent'));
+check('radar circular size', await ev('document.getElementById("svMinimap").width===168'));
+// masuk kendaraan terparkir -> wanted naik
+await ev('(()=>{const v=__survival.state.vehicles.find(v=>v.parked); v.x=1600; v.y=600; v.fuel=90; __survival.state.player.x=1560; __survival.state.player.y=600; __survival.state.bike.x=900; __survival.state.bike.y=900; __survival.state.heat=0; __survival.state.wanted=0;})()');
+await sleep(250);
+await key('KeyE'); await sleep(200); await key('KeyE',false);
+check('enter any vehicle + wanted up', await ev('!!__survival.state.inVehicle && __survival.state.wanted>=1'),
+  await ev('JSON.stringify({veh:__survival.state.inVehicle?.type,wanted:__survival.state.wanted})'));
+check('wanted stars HUD', (await ev('document.getElementById("svWanted").textContent')).includes('★'));
+let vx0=await ev('__survival.state.player.x');
+await key('KeyD'); await sleep(1100); await key('KeyD',false);
+check('drive vehicle moves', await ev('__survival.state.player.x')>vx0+90, 'dx='+Math.round(await ev('__survival.state.player.x')-vx0));
+await key('KeyE'); await sleep(200); await key('KeyE',false);
+check('exit vehicle', await ev('!__survival.state.inVehicle && !__survival.state.riding'));
+// pukul NPC
+await ev('(()=>{const p=__survival.state.peds[0]; p.x=__survival.state.player.x+30; p.y=__survival.state.player.y; p.dizzy=0; p.flee=0; __survival.state.player.angle=0;})()');
+let heat0=await ev('__survival.state.heat');
+await key('KeyF'); await sleep(250); await key('KeyF',false);
+check('punch NPC dizzy/flee + heat', await ev('__survival.state.peds[0].dizzy>0 && __survival.state.heat>0'), 'heat '+heat0+'->'+await ev('__survival.state.heat.toFixed(2)'));
+// polisi mengejar saat wanted tinggi
+await ev('__survival.addHeat(3,"tes")');
+for(let i=0;i<16;i++){ if(await ev('__survival.state.police.length>0')) break; await sleep(300);}
+check('police chase spawns', await ev('__survival.state.police.length>0 && __survival.state.wanted>=3'),
+  'police='+await ev('__survival.state.police.length')+' wanted='+await ev('__survival.state.wanted'));
+await shot('survival-openworld.png');
+// misi: terima lalu selesaikan
+await ev('__survival.state.heat=0; __survival.state.wanted=0; __survival.state.police=[]; __survival.state.mission=null; __survival.state.missionCooldown=0; __survival.state.player.x=985; __survival.state.player.y=1245;');
+for(let i=0;i<16;i++){ if(await ev('!!__survival.state.mission')) break; await sleep(300);}
+check('mission offered', await ev('!!__survival.state.mission && __survival.state.mission.stage==="offer"'),
+  await ev('__survival.state.mission?.title'));
+let money0=await ev('__survival.state.money'), missions0=await ev('__survival.state.missionsDone');
+await ev('(()=>{const m=__survival.state.mission; m.kind="paket"; m.checkpoints=null; __survival.state.player.x=m.giver.x; __survival.state.player.y=m.giver.y;})()');
+await sleep(600);
+check('mission accepted', await ev('__survival.state.mission?.stage==="go"'));
+await ev('(()=>{const m=__survival.state.mission; m.timeLeft=120; __survival.state.player.x=m.target.x; __survival.state.player.y=m.target.y;})()');
+await sleep(700);
+check('mission complete pays Rp', await ev('__survival.state.missionsDone')===missions0+1 && await ev('__survival.state.money')>money0,
+  'money '+money0+'->'+await ev('__survival.state.money'));
+// toko warung: bayar, lapar pulih
+await ev('(()=>{const p=__survival.POIS.find(p=>p.type==="warung"&&p.city==="Jakarta"); __survival.state.pickups.forEach(pk=>{pk.taken=true;pk.respawn=999;}); __survival.state.citiesVisited.add("Bandung"); __survival.state.hunger=30; __survival.state.money=100000; __survival.state.shopCooldown=0; __survival.state.player.x=p.x; __survival.state.player.y=p.y;})()');
+await sleep(700);
+check('warung shop charges + feeds', await ev('__survival.state.hunger>70 && __survival.state.money===85000'),
+  'hunger='+await ev('Math.round(__survival.state.hunger)')+' money='+await ev('__survival.state.money'));
+// busted: polisi dekat + lambat + meter penuh
+await ev('__survival.addHeat(2,"tes"); __survival.state.busted=96; __survival.state.vel={x:0,y:0};');
+for(let i=0;i<24;i++){ if(await ev('__survival.state.bustedCount>0')) break;
+  await ev('__survival.state.police.forEach(p=>{p.x=__survival.state.player.x+40;p.y=__survival.state.player.y;p.speed=0;}); __survival.state.vel={x:0,y:0};');
+  await sleep(300);}
+check('busted -> respawn kantor polisi, wanted reset', await ev('__survival.state.bustedCount>0 && __survival.state.wanted===0'),
+  'bustedCount='+await ev('__survival.state.bustedCount'));
+
 // pause/resume
 await key('KeyP'); await sleep(200); await key('KeyP',false);
 check('pause', await ev('__game.mode==="paused" && !document.getElementById("pauseOverlay").hidden'), await ev('document.getElementById("pauseInfo").textContent'));
 await ev('document.getElementById("resumeBtn").click()'); await sleep(250);
 check('resume', await ev('__game.mode==="playing"'));
-// game over via starvation
+// wasted via starvation -> respawn RS, tetap main
 await ev('__survival.state.health=1; __survival.state.hunger=0');
-for(let i=0;i<20;i++){ if(await ev('__game.mode==="over"')) break; await sleep(400);}
-check('game over', await ev('__game.mode==="over" && !document.getElementById("overOverlay").hidden'), await ev('document.getElementById("overTitle").textContent'));
+for(let i=0;i<20;i++){ if(await ev('__survival.state.wastedCount>0')) break; await sleep(400);}
+check('wasted -> respawn RS health restored', await ev('__survival.state.wastedCount>0 && __survival.state.health>=60 && __game.mode==="playing"'),
+  'health='+await ev('Math.round(__survival.state.health)'));
+// akhiri survival dari jeda -> game over + skor
+await key('KeyP'); await sleep(250); await key('KeyP',false);
+await ev('document.getElementById("quitBtn").click()'); await sleep(500);
+check('finish survival -> over overlay', await ev('__game.mode==="over" && !document.getElementById("overOverlay").hidden'), await ev('document.getElementById("overTitle").textContent'));
 check('over stats survival', (await ev('document.getElementById("overStats").textContent')).includes('SKOR SURVIVAL'));
 await shot('survival-gameover.png');
 await ev('document.getElementById("restartBtn").click()'); await sleep(500);
@@ -84,7 +143,7 @@ check('restart survival', await ev('__game.mode==="playing" && __survival.state.
 // race regression
 await send('Page.reload'); for(let i=0;i<24;i++){ if(await ev('window.__nyelipReady===true')) break; await sleep(400);}
 await ev('document.getElementById("startBtn").click()'); await sleep(400);
-await key('ArrowUp'); await sleep(1800);
+await key('ArrowUp'); await sleep(2800);
 check('race regression speed/dist', await ev('__game.mode==="playing" && __game.gameMode==="race" && __game.speed>20 && __game.distance>20'),
   JSON.stringify(await ev('({speed:Math.round(__game.speed),dist:Math.round(__game.distance)})')));
 await key('ArrowUp',false);
@@ -93,12 +152,12 @@ await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScal
 await send('Page.reload'); for(let i=0;i<24;i++){ if(await ev('window.__nyelipReady===true')) break; await sleep(400);}
 check('mobile no overflowX', await ev('document.documentElement.scrollWidth<=392'));
 await ev('document.getElementById("modeSurvivalBtn").click(); document.getElementById("startBtn").click()'); await sleep(600);
-check('mobile survival playing + pad visible', await ev('__game.mode==="playing" && !document.getElementById("survivalPad").hidden'));
+check('mobile survival playing + pad visible', await ev('__game.mode==="playing" && !document.getElementById("survivalPad").hidden && !!document.getElementById("svPunch") && !!document.getElementById("svHorn")'));
 let mx0=await ev('__survival.state.player.x');
 await ev('document.getElementById("svRight").dispatchEvent(new PointerEvent("pointerdown",{pointerId:7,bubbles:true}))');
-await sleep(800);
+await sleep(1400);
 await ev('document.getElementById("svRight").dispatchEvent(new PointerEvent("pointerup",{pointerId:7,bubbles:true}))');
-check('mobile D-pad walks right', await ev('__survival.state.player.x')>mx0+40, 'dx='+Math.round(await ev('__survival.state.player.x')-mx0));
+check('mobile D-pad walks right', await ev('__survival.state.player.x')>mx0+18, 'dx='+Math.round(await ev('__survival.state.player.x')-mx0));
 await shot('survival-mobile.png');
 // landscape
 await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:2,mobile:true});

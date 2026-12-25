@@ -19,7 +19,7 @@ Tema Natal: salju jatuh di menu & gameplay, pohon Natal + kado + untaian lampu d
 
 Checkpoint rute: Lebak Bulus → Fatmawati → Cilandak → Ampera → Ragunan → Tanjung Barat → Lenteng Agung → Pasar Rebo.
 
-## Mode Survival — Open Map Indonesia 🗺️
+## Mode Survival — Open Map Indonesia ala Open-World 🗺️⭐
 
 Pilih **Mode Survival** di menu, pilih motor listrikmu, lalu **MULAI SURVIVAL**. Kamu mulai di Jakarta dan bebas menjelajah peta stilasi Indonesia (Sumatra, Jawa, Kalimantan, Sulawesi, Papua, Bali–Nusa Tenggara, Maluku, dan pulau kecil lain) dengan kamera mengikuti pemain + minimap.
 
@@ -30,11 +30,24 @@ Pilih **Mode Survival** di menu, pilih motor listrikmu, lalu **MULAI SURVIVAL**.
 - Misi jelajah: kunjungi **15 kota** (Medan, Padang, Palembang, Jakarta, Bandung, Semarang, Surabaya, Denpasar, Pontianak, Balikpapan, Banjarmasin, Makassar, Manado, Jayapura, Kupang) — kota baru memberi bonus skor + pemulihan, HUD menunjukkan kota terdekat berikutnya.
 - Skor = hari bertahan + jarak jelajah + pickup + kota; skor tertinggi survival tersimpan di `localStorage`, dan kalau login ChainlySSO skor masuk leaderboard yang sama (label `Survival Hari X · N kota`).
 
+### Ala open-world (baru)
+
+- **Wanted ⭐ 1–5** di kanan atas: naik kalau nyuri kendaraan, nabrak kendaraan/pejalan/properti, atau mukulin warga. **Polisi patroli** (label POLISI, lampu merah-biru, sirene) mengejar, menyeruduk, dan mengisi meter **DITANGKAP** kalau kamu lambat di dekat mereka → **TERTANGKAP**: denda Rp, bebas di kantor polisi terdekat, wanted reset. Bintang turun perlahan kalau kabur jauh/sembunyi dekat bangunan. Nyawa habis → **PINGSAN**: dirawat di RS terdekat, bayar biaya, lanjut main.
+- **Masuk kendaraan apa pun**: mobil, angkot, bus, truk, motor warga — terparkir maupun yang sedang jalan (sopirnya kabur/marah). Fisika per tipe (kecepatan/handling/bensin/kerusakan + asap), klakson, lampu malam. Motor listrik sendiri tetap ada.
+- **NPC pejalan kaki** jalan-jalan di kota, kabur kalau kamu ngebut/klakson, bisa dipukul 👊 (pusing 💫) atau disemprot air 💦 — kartun, tidak grafis, tapi wanted naik.
+- **Uang Rp + ekonomi**: mulai Rp150.000, dapat dari misi & pickup 💸; belanja otomatis saat berdiri di **warung 🍜** (makan Rp15.000), **bengkel + SPKLU 🔧** (servis/cas Rp25.000), **toko 🛒** (armor Rp50.000 / minuman stamina Rp10.000). Tiap kota punya kantor polisi 🚔, RS 🏥, warung, bengkel, toko, bangunan blok, jalan kota, lampu jalan.
+- **Misi** penanda kuning: 📦 antar paket, 🧍 antar penumpang (butuh kendaraan), 🏁 balapan checkpoint, 🛍️ ambil barang — ada timer, hadiah Rp + bonus cepat, banner + jingle saat selesai.
+- **Radar bundar** kanan atas: utara (N), panah pemain, blip misi kuning, polisi biru/merah berkedip, warung/SPKLU/RS/kantor polisi/toko, kota. HUD juga menampilkan uang, jam, armor, dan info kendaraan.
+- Hujan 🌧️ sesekali bikin jalan licin; progres (uang, misi selesai, kota, hari terbaik) tersimpan di `localStorage`. Akhiri survival dari menu jeda buat menyimpan skor ke leaderboard.
+
 | Aksi survival | Keyboard | 🎮 Controller layar |
 | --- | --- | --- |
 | Jalan / berkendara | WASD atau panah | D-pad kiri bawah |
 | Lari | Tahan Shift | Tahan 🏃 LARI |
-| Naik/turun motor | E atau Spasi | 🏍️ MOTOR |
+| Masuk/keluar kendaraan | E | 🚗 MASUK / KELUAR |
+| Pukul 👊 | F | 👊 PUKUL |
+| Semprot air 💦 | G | 💦 AIR |
+| Klakson | H / Spasi | 📣 KLAKSON |
 | Jeda | P / Esc | ⏸ JEDA |
 
 
