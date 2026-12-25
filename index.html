@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<canvas id="santaBg" aria-hidden="true"></canvas>
 <div id="loading" role="status" aria-label="Memuat Chainly Games">
   <div class="load-snow" aria-hidden="true"></div>
   <div class="load-santa" aria-hidden="true">🛷🎅</div>
@@ -81,12 +82,14 @@
   <button type="button" class="brand brand-btn" id="brandBtn" aria-label="Ke halaman utama Chainly Games"><span class="bolt">🎄</span> Chainly<em>Games</em> <span class="brand-xmas">Edisi Natal</span></button>
   <div class="top-actions">
     <span id="highScore" title="Skor tertinggi">🏆 0</span>
-    <span id="perfHud" title="FPS & koneksi internet"><span id="fpsVal">— FPS</span><span id="netVal">🌐 …</span></span>
+    <span id="perfHud" title="FPS, koneksi internet & status sinkron ChainlySSO"><span id="fpsVal">— FPS</span><span id="netVal">🌐 …</span><span id="ssoVal" data-sso-sync data-sso-short>● …</span></span>
     <button id="versionBtn" type="button" aria-label="Cek versi / check version" title="Cek versi">🔄</button>
     <button id="perfBtn" type="button" aria-label="Tampil/sembunyi FPS & koneksi" aria-pressed="true" title="FPS & koneksi">📊</button>
     <button id="padBtn" type="button" aria-label="Tampil/sembunyi controller layar" aria-pressed="true" title="Controller layar">🎮</button>
     <button id="fsBtn" type="button" aria-label="Layar penuh" aria-pressed="false" title="Layar penuh (F)">⛶</button>
     <button id="musicBtn" type="button" aria-label="Musik Natal" aria-expanded="false" title="Musik Natal">🎵</button>
+    <button id="bgBtn" type="button" aria-label="Background animasi Santa nyala/mati" aria-pressed="true" title="Background Santa jalan-jalan kasih hadiah">🎅</button>
+    <button id="profileBtn" type="button" aria-label="Profil ChainlySSO" title="Profil ChainlySSO">👤</button>
     <button id="soundBtn" type="button" aria-label="Suara nyala/mati">🔊</button>
     <button id="pauseBtn" type="button" aria-label="Jeda" hidden>⏸</button>
   </div>
@@ -151,8 +154,10 @@
       <p id="hubEmpty" class="hub-empty" hidden>Game tidak ditemukan. Coba kata kunci atau kategori lain ya 🎄</p>
       <div class="hub-actions">
         <button id="hubLeaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
-        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v4.0.0</button>
+        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v4.1.0</button>
         <button id="hubFsBtn" type="button" class="ghost-btn">⛶ Layar Penuh</button>
+        <button id="hubBgBtn" type="button" class="ghost-btn">🎅 Background Santa: Nyala</button>
+        <button id="hubProfileBtn" type="button" class="ghost-btn">👤 Profil ChainlySSO</button>
       </div>
       <p class="hub-foot">🎵 Musik Natal public domain · 📊 FPS &amp; koneksi di bar atas · skor tersimpan di perangkat ini · Selamat Natal! 🎁❄️</p>
     </div>
@@ -182,7 +187,7 @@
         <p id="raceProfileLine" class="controls-hint"></p>
         <div class="menu-row">
           <button id="garageBtn" type="button" class="ghost-btn">🔧 Garasi: Upgrade &amp; Kustomisasi</button>
-          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v4.0.0</button>
+          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v4.1.0</button>
         </div>
         <h2>⚙️ Kualitas &amp; Controller</h2>
         <div id="qualityRow" class="chip-row center-row" role="listbox" aria-label="Kualitas grafis"></div>

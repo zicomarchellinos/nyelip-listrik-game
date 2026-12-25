@@ -1,4 +1,4 @@
-// Smoke test musik Natal public domain v4.0.0 (racing + mini games).
+// Smoke test musik Natal public domain v4.1.0 (racing + mini games).
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 const base = process.argv[2] || 'http://localhost:5180/';
@@ -40,7 +40,7 @@ await send('Page.reload');
 for (let i = 0; i < 24; i++) { if (await ev('window.__nyelipReady===true')) break; await sleep(400); }
 await sleep(1100);
 check('racing ready + music module', await ev('!!window.__chainlyMusic'));
-check('version 4.0.0', await ev('__game.appVersion') === '4.0.0', await ev('__game.appVersion'));
+check('version 4.1.0', await ev('__game.appVersion') === '4.1.0', await ev('__game.appVersion'));
 check('credit public domain', (await ev('document.getElementById("musicPanel").textContent')).includes('public domain'));
 await realClick('musicBtn');
 for (let i = 0; i < 12 && (await ev('__chainlyMusic.stats.notesScheduled')) <= 10; i++) await sleep(500);

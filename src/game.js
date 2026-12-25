@@ -2,6 +2,8 @@ import { VEHICLES, CHECKPOINTS, ROUTE_METERS, TRAFFIC_TYPES, NEAR_MISS_TEXT, ROU
 import { drawScene, drawTrafficVehicle, drawPickup, drawPlayer, drawSnow, drawRider, drawPolice, drawWeatherFx } from './render.js';
 import { GameAudio } from './audio.js';
 import { ChristmasMusic } from './music.js';
+import { createSantaBackground } from './santa-bg.js';
+import { initProfile } from './profile.js';
 import { getSession, getProfilePhoto, authUrl, goLogin, logout, recordActivity, getLeaderboard, submitScore, myBest, savePending, takePending } from './account.js';
 
 const $ = (id) => document.getElementById(id);
@@ -123,6 +125,7 @@ function applyQuality() {
   else if (state.quality === 'tinggi') state.qLevel = 2;
   else if (state.qLevel === undefined) state.qLevel = 1;
   document.body.classList.toggle('q-ringan', state.qLevel === 0);
+  if (window.__santaBg) window.__santaBg.setQuality(state.qLevel);
 }
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
@@ -361,7 +364,7 @@ function renderAccountBar(bar) {
   if (s) {
     const photo = getProfilePhoto();
     const initial = esc((s.name || s.email).trim().charAt(0).toUpperCase());
-    bar.innerHTML = `<span class="account-chip">${photo ? `<img src="${esc(photo)}" alt="">` : `<span class="account-ava">${initial}</span>`}🎅 ${esc(s.name || s.email)}</span>
+    bar.innerHTML = `<button type="button" class="account-chip" data-acct="profile" title="Buka profil ChainlySSO" style="font:inherit;cursor:pointer">${photo ? `<img src="${esc(photo)}" alt="">` : `<span class="account-ava">${initial}</span>`}🎅 ${esc(s.name || s.email)} <span data-sso-sync data-sso-short>● …</span></button>
       <span class="account-note">Satu akun ChainlySSO untuk semua game</span>
       <button type="button" class="acct-btn logout" data-acct="logout">Keluar</button>`;
   } else {
@@ -370,7 +373,8 @@ function renderAccountBar(bar) {
       <button type="button" class="acct-btn register" data-acct="register">Daftar</button>`;
   }
   bar.querySelectorAll('[data-acct]').forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.acct === 'logout') { logout(); renderAccount(); renderHub(); toast('Sampai jumpa! Kamu sudah keluar dari ChainlySSO.'); }
+    if (b.dataset.acct === 'profile') { window.__chainlyProfile?.open(); }
+    else if (b.dataset.acct === 'logout') { logout(); renderAccount(); renderHub(); toast('Sampai jumpa! Kamu sudah keluar dari ChainlySSO.'); }
     else goLogin(b.dataset.acct);
   }));
 }
@@ -599,8 +603,7 @@ document.querySelectorAll('#tabbar .tab-btn').forEach((b) => b.addEventListener(
     document.querySelector('.hub-list-title')?.scrollIntoView({ behavior: state.reducedMotion ? 'auto' : 'smooth' });
   } else if (tab === 'leaderboard') { openLeaderboard(); }
   else if (tab === 'profile') {
-    if (state.screen !== 'hub') showHub(false);
-    $('hubAccountBar')?.scrollIntoView({ behavior: state.reducedMotion ? 'auto' : 'smooth', block: 'center' });
+    window.__chainlyProfile?.open();
   }
 }));
 window.addEventListener('hashchange', () => {
@@ -1138,6 +1141,7 @@ function frame(now) {
     }
   }
   state.time += dt;
+  if (window.__santaBg) window.__santaBg.setVisible(state.mode !== 'playing');
   if (state.mode === 'playing') update(dt);
   else if (state.mode === 'menu') { state.distance += dt * 14; state.speed = 0; } // latar jalan pelan di menu
   ctx.save();
@@ -1302,7 +1306,9 @@ $('garageResetBtn').addEventListener('click', () => {
   toast('🔧 Upgrade & kustomisasi direset ke bawaan (Rp tidak kembali).');
 });
 window.addEventListener('storage', (e) => {
-  if (e.key === 'chainlyid_session' || e.key === 'chainlyid_profile') renderAccount();
+  if (['chainlyid_session', 'chainlyid_profile', 'chainlyid_activity', 'chainlyid_consents'].includes(e.key)) {
+    renderAccount(); renderHub();
+  }
 });
 
 // ---------- 🎮 Preferensi controller ----------
@@ -1328,8 +1334,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '4.0.0';
-const APP_BUILD = 'chainlygames-4.0.0-20261225';
+const APP_VERSION = '4.1.0';
+const APP_BUILD = 'chainlygames-4.1.0-20261225';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1430,6 +1436,33 @@ updatePerfVisibility(); renderNet(); measurePing();
 checkVersion(false); // cek ringan sekali saat menu dibuka; clear+reload hanya via klik
 pingTimer = setInterval(measurePing, 10000);
 window.__nyelipPerf = { renderNet, measurePing };
+
+// ---------- 🎅 Background Santa + 👤 Profil ChainlySSO ----------
+const santaBg = createSantaBackground($('santaBg'), { quality: state.qLevel, reducedMotion: state.reducedMotion });
+window.__santaBg = santaBg;
+function syncBgButtons() {
+  const on = santaBg.state.enabled;
+  $('bgBtn').classList.toggle('off', !on);
+  $('bgBtn').setAttribute('aria-pressed', String(on));
+  $('bgBtn').title = on ? 'Matikan background Santa jalan-jalan' : 'Nyalakan background Santa jalan-jalan kasih hadiah';
+  $('hubBgBtn').textContent = on ? '🎅 Background Santa: Nyala' : '🎅 Background Santa: Mati';
+}
+function toggleSantaBg() {
+  const on = santaBg.toggle();
+  syncBgButtons();
+  toast(on ? '🎅 Background Santa jalan-jalan kasih hadiah: nyala' : '🎅 Background Santa dimatikan (lebih ringan).');
+  return on;
+}
+$('bgBtn').addEventListener('click', toggleSantaBg);
+$('hubBgBtn').addEventListener('click', toggleSantaBg);
+syncBgButtons();
+const profile = initProfile({
+  onToggleBackground: () => { const on = santaBg.toggle(); syncBgButtons(); return on; },
+  onToast: toast,
+  onChange: () => { renderAccount(); renderHub(); },
+});
+$('profileBtn').addEventListener('click', () => profile.open());
+$('hubProfileBtn').addEventListener('click', () => profile.open());
 
 // ---------- Boot ----------
 applyQuality();

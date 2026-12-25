@@ -1,6 +1,6 @@
 {
-  "version": "4.0.0",
-  "buildId": "chainlygames-4.0.0-20261225",
+  "version": "4.1.0",
+  "buildId": "chainlygames-4.1.0-20261225",
   "releasedAt": "2026-12-25",
-  "notes": "8 game Santa baru di Chainly Games (total 13 game): Santa Puzzle Match, Rusa Snake, Santa Breaker, Tangkap Hadiah, Memory Card Natal, Santa Space Shooter, Santa Runner, dan Catur Santa vs Elf (aturan lengkap + AI). Kategori Puzzle/Aksi/Strategi, deep-link minigames/#match #snake #breaker #tangkap #memory #shooter #runner #catur."
+  "notes": "Background animasi Santa Claus jalan-jalan membagikan hadiah ke rumah-rumah (diikuti rusa & elf, bisa dimatikan), profil ChainlySSO bisa diklik (panel profil, aplikasi terhubung, skor saya), dan status sinkron ChainlySSO real-time antar-aplikasi di browser yang sama."
 }

@@ -673,3 +673,23 @@ body.q-ringan #startBtn{box-shadow:0 6px 0 #7f1220}
   .hub-sub{font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.hub-card,.hub-play{transition:none}}
+
+/* ===== 🎅 Background Santa jalan-jalan kasih hadiah + profil ===== */
+#santaBg{position:fixed;inset:0;z-index:6;pointer-events:none}
+#loading{background:linear-gradient(180deg,rgba(8,22,54,.52),rgba(61,10,18,.62))}
+#hub{background:linear-gradient(180deg,rgba(8,22,54,.26),rgba(61,10,18,.55))}
+#menu{background:linear-gradient(180deg,rgba(8,22,54,.22),rgba(61,10,18,.52))}
+.hub-title,.hub-sub,.hub-list-title,.menu-inner h1,.menu-inner .sub,.menu-inner h2{text-shadow:0 2px 10px rgba(4,16,38,.85),0 1px 3px rgba(4,16,38,.9)}
+#bgBtn.off{opacity:.45;filter:grayscale(1)}
+#profileBtn{overflow:visible;font-weight:1000}
+@media (max-width:700px){#bgBtn{display:none}#highScore{display:none}}
+@media (max-width:560px){#fsBtn{display:none}#netVal{display:none}#perfHud{max-width:172px}}
+.hub-card{background:rgba(255,255,255,.95)}
+
+@media (max-width:560px){
+  #topbar{padding:0 4px;gap:3px}
+  .brand{font-size:11.5px;white-space:nowrap}
+  .top-actions{gap:3px}
+  .top-actions button{width:27px;height:27px;font-size:13px}
+  #perfHud{font-size:9.5px;padding:3px 6px;gap:4px;max-width:138px}
+}

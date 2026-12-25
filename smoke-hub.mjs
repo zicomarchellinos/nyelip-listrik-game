@@ -1,4 +1,4 @@
-// Smoke test Chainly Games super-app hub v4.0.0.
+// Smoke test Chainly Games super-app hub v4.1.0.
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 const base = process.argv[2] || 'http://localhost:5178/';
@@ -37,7 +37,7 @@ check('title Chainly Games', (await ev('document.title')).includes('Chainly Game
 check('brand Chainly Games', (await ev('document.querySelector(".brand").textContent')).includes('Games'));
 check('list 13 games', await ev('document.querySelectorAll("[data-hub-card]").length') === 13);
 check('featured racing card', await ev('!!document.querySelector("[data-hub-card=racing].featured")'));
-check('version 4.0.0', await ev('__game.appVersion') === '4.0.0', await ev('__game.appVersion'));
+check('version 4.1.0', await ev('__game.appVersion') === '4.1.0', await ev('__game.appVersion'));
 check('FPS pill present', /FPS/.test(await ev('document.getElementById("fpsVal").textContent')));
 check('auth url ok', (await ev('window.__nyelipAuthUrl("login")')).includes('authorize=nyelip-listrik'));
 await shot('hub-desktop.png');
