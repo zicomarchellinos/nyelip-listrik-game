@@ -60,7 +60,7 @@ export function sanitizeEntry(raw) {
     name: String(raw.name || 'Pembalap Natal').trim().slice(0, 40) || 'Pembalap Natal',
     email: raw.email ? String(raw.email).slice(0, 120) : null,
     score: Math.round(clamp(raw.score, 0, 999999)),
-    distance: Math.round(clamp(raw.distance, 0, 6300)),
+    distance: Math.round(clamp(raw.distance, 0, 999999)),
     checkpoint: String(raw.checkpoint || 'Lebak Bulus').slice(0, 40),
     motor: String(raw.motor || '').slice(0, 60),
     date: /^\d{4}-\d{2}-\d{2}/.test(raw.date || '') ? String(raw.date).slice(0, 10) : new Date().toISOString().slice(0, 10),

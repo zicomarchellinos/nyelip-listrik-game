@@ -1,6 +1,6 @@
-# NYELIP LISTRIK! Edisi Natal 🎄 Terobos Macet TB Simatupang ⚡
+# NYELIP LISTRIK! Edisi Natal 🎄 Balapan TB Simatupang + Survival Open Map Indonesia 🗺️⚡
 
-Game browser original **Edisi Natal** (25 Desember 2026): nyelip macet Jalan TB Simatupang, Jakarta, dari **Lebak Bulus** ke **Pasar Rebo** — khusus **motor listrik** saja. Tanpa knalpot, tanpa bensin, tapi pakai topi Santa.
+Game browser original **Edisi Natal** (25 Desember 2026) dengan dua mode: **Mode Balap** nyelip macet Jalan TB Simatupang, Jakarta, dari **Lebak Bulus** ke **Pasar Rebo**, dan **Mode Survival — Open Map Indonesia** buat jalan-jalan keliling kepulauan. Khusus **motor listrik** saja. Tanpa knalpot, tanpa bensin, tapi pakai topi Santa.
 
 Demo live: https://zmsg.my.id/nyelip-listrik/
 
@@ -19,7 +19,26 @@ Tema Natal: salju jatuh di menu & gameplay, pohon Natal + kado + untaian lampu d
 
 Checkpoint rute: Lebak Bulus → Fatmawati → Cilandak → Ampera → Ragunan → Tanjung Barat → Lenteng Agung → Pasar Rebo.
 
-## Kontrol
+## Mode Survival — Open Map Indonesia 🗺️
+
+Pilih **Mode Survival** di menu, pilih motor listrikmu, lalu **MULAI SURVIVAL**. Kamu mulai di Jakarta dan bebas menjelajah peta stilasi Indonesia (Sumatra, Jawa, Kalimantan, Sulawesi, Papua, Bali–Nusa Tenggara, Maluku, dan pulau kecil lain) dengan kamera mengikuti pemain + minimap.
+
+- **Jalan kaki** keliling kota/desa, atau **naik motor listrik** buat perjalanan jauh. Motor tidak bisa menyeberang laut: turun dulu, berenang (stamina terkuras), motor tertinggal di pantai — minimap menandai posisinya.
+- Jaga empat bar: **❤️ nyawa, 🍜 lapar, 🏃 stamina, ⚡ baterai motor**. Lapar habis = nyawa terkuras; baterai habis = motor mati.
+- Pickup tersebar dan respawn: **🍜 warung** (+lapar), **⚡ SPKLU** (+baterai), **✚ P3K** (+nyawa).
+- **Siklus siang–malam** (1 hari = 3 menit): malam gelap, hewan liar 🐗 memburu; zona badai ⛈️ bergerak menguras stamina/nyawa; lalu lintas di jalan antar-kota bisa menyenggolmu.
+- Misi jelajah: kunjungi **15 kota** (Medan, Padang, Palembang, Jakarta, Bandung, Semarang, Surabaya, Denpasar, Pontianak, Balikpapan, Banjarmasin, Makassar, Manado, Jayapura, Kupang) — kota baru memberi bonus skor + pemulihan, HUD menunjukkan kota terdekat berikutnya.
+- Skor = hari bertahan + jarak jelajah + pickup + kota; skor tertinggi survival tersimpan di `localStorage`, dan kalau login ChainlySSO skor masuk leaderboard yang sama (label `Survival Hari X · N kota`).
+
+| Aksi survival | Keyboard | 🎮 Controller layar |
+| --- | --- | --- |
+| Jalan / berkendara | WASD atau panah | D-pad kiri bawah |
+| Lari | Tahan Shift | Tahan 🏃 LARI |
+| Naik/turun motor | E atau Spasi | 🏍️ MOTOR |
+| Jeda | P / Esc | ⏸ JEDA |
+
+
+## Kontrol Mode Balap
 
 | Aksi | Keyboard | 🎮 Controller layar |
 | --- | --- | --- |
@@ -38,7 +57,7 @@ npm run dev
 # buka http://localhost:5178
 ```
 
-Tanpa dependensi dan tanpa CDN: HTML + CSS + JavaScript modular (`src/data.js`, `src/render.js`, `src/audio.js`, `src/account.js`, `src/game.js`), rendering canvas, suara synth WebAudio. Folder ini bisa disalin apa adanya ke hosting statis mana pun.
+Tanpa dependensi dan tanpa CDN: HTML + CSS + JavaScript modular (`src/data.js`, `src/render.js`, `src/audio.js`, `src/account.js`, `src/survival.js`, `src/game.js`), rendering canvas, suara synth WebAudio. Folder ini bisa disalin apa adanya ke hosting statis mana pun.
 
 ## Catatan
 

@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NYELIP LISTRIK">
-<title>NYELIP LISTRIK! Edisi Natal 🎄 Terobos Macet TB Simatupang</title>
-<meta name="description" content="Edisi Natal: game browser nyelip macet TB Simatupang dari Lebak Bulus ke Pasar Rebo, khusus motor listrik, dengan salju, pohon Natal, dan lampu hias.">
+<title>NYELIP LISTRIK! Edisi Natal 🎄 Balapan TB Simatupang + Survival Open Map Indonesia</title>
+<meta name="description" content="Edisi Natal: nyelip macet TB Simatupang Lebak Bulus ke Pasar Rebo, plus Mode Survival Open Map Indonesia — jalan-jalan dan naik motor listrik keliling Sumatra sampai Papua, jaga lapar, baterai, dan nyawa.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -60,6 +60,21 @@
     <div id="banner" aria-live="polite"></div>
   </section>
 
+  <section id="survivalHud" hidden>
+    <div class="sv-left">
+      <div class="hud-box sv-box"><span class="hud-label">❤️ NYAWA</span><div class="sv-bar"><div id="svHealthFill" class="sv-fill health"></div></div></div>
+      <div class="hud-box sv-box"><span class="hud-label">🍜 LAPAR</span><div class="sv-bar"><div id="svHungerFill" class="sv-fill hunger"></div></div></div>
+      <div class="hud-box sv-box"><span class="hud-label">🏃 STAMINA</span><div class="sv-bar"><div id="svStaminaFill" class="sv-fill stamina"></div></div></div>
+      <div class="hud-box sv-box"><span class="hud-label">⚡ BATERAI MOTOR</span><div class="sv-bar"><div id="svBatteryFill" class="sv-fill battery"></div></div></div>
+    </div>
+    <div class="sv-right">
+      <canvas id="svMinimap" width="176" height="94" aria-label="Peta kecil Indonesia"></canvas>
+      <div class="hud-box sv-box sv-day"><strong id="svDay">☀️ Hari 1 · 07.00</strong><span class="hud-label">SKOR SURVIVAL</span><strong id="svScore">0</strong></div>
+    </div>
+    <div id="svPlace"></div>
+    <div id="svObjective"></div>
+  </section>
+
   <section id="menu" class="overlay">
     <div class="menu-inner">
       <p class="kicker">🎄 EDISI NATAL · LEBAK BULUS → PASAR REBO · KHUSUS MOTOR LISTRIK 🎅</p>
@@ -71,10 +86,22 @@
         <button id="leaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
         <button id="fsMenuBtn" type="button" class="ghost-btn">⛶ Layar Penuh</button>
       </div>
+      <h2>Pilih mode main 🗺️</h2>
+      <div class="mode-grid" role="listbox" aria-label="Pilihan mode">
+        <button id="modeRaceBtn" type="button" class="mode-card selected" aria-selected="true">
+          <span class="mode-emoji">🏍️🎄</span><strong>Mode Balap</strong>
+          <span>Nyelip macet TB Simatupang, Lebak Bulus → Pasar Rebo.</span>
+        </button>
+        <button id="modeSurvivalBtn" type="button" class="mode-card" aria-selected="false">
+          <span class="mode-emoji">🗺️🚶</span><strong>Mode Survival — Open Map Indonesia</strong>
+          <span>Jalan-jalan &amp; naik motor listrik keliling Sumatra sampai Papua. Jaga nyawa, lapar, stamina, baterai. Bertahan berhari-hari!</span>
+        </button>
+      </div>
+      <p id="survivalHint" class="controls-hint" hidden>🗺️ <b>Survival:</b> WASD / panah buat jalan, <b>Shift</b> lari, <b>E</b> naik/turun motor listrik, di HP pakai D-pad + tombol MOTOR. Makan di warung 🍜, ngecas di SPKLU ⚡, P3K ✚ buat nyawa, jelajahi 15 kota, hati-hati hewan liar 🐗 pas malam &amp; badai ⛈️.</p>
       <h2>Pilih motor listrik Edisi Natalmu 🎅</h2>
       <div id="vehicleGrid" role="listbox" aria-label="Pilihan motor listrik"></div>
       <button id="startBtn" type="button">GAS NATAL! 🎄⚡</button>
-      <p class="controls-hint">🎮 Controller layar: tahan <b>◀ ▶</b> buat belok, <b>GAS</b>/<b>REM</b> di kanan — bisa ditekan barengan pakai dua jempol. Tombol 🎮 di atas buat tampil/sembunyi controller, ⛶ / tombol F buat layar penuh.<br>⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · Spasi klakson · P jeda · atau geser jari di layar</p>
+      <p class="controls-hint">🎮 Controller layar: tahan <b>◀ ▶</b> buat belok, <b>GAS</b>/<b>REM</b> di kanan — bisa ditekan barengan pakai dua jempol. Tombol 🎮 di atas buat tampil/sembunyi controller, ⛶ / tombol F buat layar penuh.<br>⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · Spasi klakson · P jeda · atau geser jari di layar<br>🗺️ Survival: WASD/panah jalan · Shift lari · E naik/turun motor · P jeda</p>
     </div>
   </section>
 
@@ -132,10 +159,29 @@
       </div>
     </div>
   </nav>
+  <nav id="survivalPad" hidden aria-label="Controller survival">
+    <div class="pad-cluster">
+      <span class="pad-label">🗺️ JALAN</span>
+      <div class="dpad">
+        <span></span><button id="svUp" type="button" class="pad-btn dpad-btn" aria-label="Jalan ke atas">▲</button><span></span>
+        <button id="svLeft" type="button" class="pad-btn dpad-btn" aria-label="Jalan ke kiri">◀</button>
+        <button id="svDown" type="button" class="pad-btn dpad-btn" aria-label="Jalan ke bawah">▼</button>
+        <button id="svRight" type="button" class="pad-btn dpad-btn" aria-label="Jalan ke kanan">▶</button>
+      </div>
+    </div>
+    <button id="svPauseCtl" type="button" class="pad-btn pad-pause" aria-label="Jeda"><span class="pad-icon">⏸</span><span class="pad-text">JEDA</span></button>
+    <div class="pad-cluster">
+      <span class="pad-label">AKSI 🎁</span>
+      <div class="pad-row pedals">
+        <button id="svSprint" type="button" class="pad-btn horn" aria-label="Lari"><span class="pad-icon">🏃</span><span class="pad-text">LARI</span></button>
+        <button id="svMount" type="button" class="pad-btn gas" aria-label="Naik atau turun motor"><span class="pad-icon">🏍️</span><span class="pad-text">MOTOR</span></button>
+      </div>
+    </div>
+  </nav>
 </main>
 
 
-<footer id="footbar">🎄 Edisi Natal · motor listrik saja · login ChainlySSO · leaderboard per-perangkat · 🎮 controller layar</footer>
+<footer id="footbar">🎄 Edisi Natal · 🏍️ balap TB Simatupang · 🗺️ survival open map Indonesia · login ChainlySSO · 🎮 controller layar</footer>
 <script type="module" src="src/game.js"></script>
 </body>
 </html>

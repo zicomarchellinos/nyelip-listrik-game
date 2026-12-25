@@ -2,6 +2,7 @@ import { VEHICLES, CHECKPOINTS, ROUTE_METERS, TRAFFIC_TYPES, NEAR_MISS_TEXT } fr
 import { drawScene, drawTrafficVehicle, drawPickup, drawPlayer, drawSnow } from './render.js';
 import { GameAudio } from './audio.js';
 import { getSession, getProfilePhoto, authUrl, goLogin, logout, recordActivity, getLeaderboard, submitScore, myBest, savePending, takePending } from './account.js';
+import { createSurvival } from './survival.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d');
@@ -14,6 +15,7 @@ const padDefaultOn = window.matchMedia('(pointer: coarse)').matches || window.in
 
 const state = {
   mode: 'menu', // menu | playing | paused | over
+  gameMode: 'race', // race | survival
   vehicle: VEHICLES[0],
   view: { w: 800, h: 600 },
   time: 0, distance: 0, speed: 0, playerX: 0.375, lean: 0,
@@ -26,6 +28,16 @@ const state = {
   high: Number(localStorage.getItem(HIGH_KEY) || 0),
 };
 window.__game = state; // buat smoke test
+const survival = createSurvival({
+  audio,
+  showBanner: (...a) => showBanner(...a),
+  showPopup: (...a) => showPopup(...a),
+  toast: (...a) => toast(...a),
+  buzz: (...a) => buzz(...a),
+  onGameOver: (result) => survivalGameOver(result),
+});
+state.survival = survival.state;
+window.__survival = survival; // buat smoke test
 
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
@@ -119,12 +131,14 @@ function renderLeaderboard() {
       : 'Belum ada skormu di leaderboard. Gas satu ronde! 🎄⚡';
 }
 function openLeaderboard() { renderLeaderboard(); $('leaderboardOverlay').hidden = false; }
-function handleRunScore(final) {
+function handleRunScore(final, override = null) {
   if (state.submitted || !state.runId) return;
   state.submitted = true;
   const entry = {
-    id: state.runId, score: final, distance: Math.round(state.distance),
-    checkpoint: checkpointName(), motor: state.vehicle.name,
+    id: state.runId, score: final,
+    distance: override ? override.distance : Math.round(state.distance),
+    checkpoint: override ? override.checkpoint : checkpointName(),
+    motor: override ? override.motor : state.vehicle.name,
     date: new Date().toISOString().slice(0, 10),
   };
   const s = getSession();
@@ -173,10 +187,12 @@ function buzz(pattern) {
 const padPointers = { left: new Set(), right: new Set(), gas: new Set(), brake: new Set() };
 function clearPad() {
   for (const k of Object.keys(padPointers)) { padPointers[k].clear(); state.touch[k] = false; }
-  document.querySelectorAll('#controller .pad-btn.on').forEach((el) => el.classList.remove('on'));
+  if (survival) for (const k of Object.keys(survival.state.touch)) survival.state.touch[k] = false;
+  document.querySelectorAll('#controller .pad-btn.on, #survivalPad .pad-btn.on').forEach((el) => el.classList.remove('on'));
 }
 function updateController() {
-  $('controller').hidden = !(state.mode === 'playing' && state.controllerOn);
+  $('controller').hidden = !(state.mode === 'playing' && state.controllerOn && state.gameMode === 'race');
+  $('survivalPad').hidden = !(state.mode === 'playing' && state.controllerOn && state.gameMode === 'survival');
   const btn = $('padBtn');
   btn.setAttribute('aria-pressed', state.controllerOn ? 'true' : 'false');
   btn.classList.toggle('off', !state.controllerOn);
@@ -240,24 +256,54 @@ function reset() {
 }
 function start() {
   audio.ensure();
+  if (state.gameMode === 'survival') return startSurvival();
   reset();
   state.mode = 'playing';
   $('menu').hidden = true; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
-  $('hud').hidden = false; $('pauseBtn').hidden = false; updateController();
+  $('hud').hidden = false; $('survivalHud').hidden = true; $('pauseBtn').hidden = false; updateController();
   showBanner(`🎄 ${CHECKPOINTS[0].name} — gas Natal ke Pasar Rebo! 🎅`);
   audio.bells();
   updateHud();
 }
+function startSurvival() {
+  state.runId = `run-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  state.submitted = false;
+  survival.reset(state.vehicle);
+  state.mode = 'playing';
+  $('menu').hidden = true; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
+  $('hud').hidden = true; $('survivalHud').hidden = false; $('pauseBtn').hidden = false; updateController();
+  showBanner('🗺️ Survival Indonesia — mulai di Jakarta, bertahanlah!');
+  audio.bells();
+  survival.updateHud();
+}
+function survivalGameOver(result) {
+  state.mode = 'over';
+  $('highScore').textContent = `🏆 ${Math.max(state.high, survival.state.high).toLocaleString('id-ID')}`;
+  $('overTitle').textContent = result.title;
+  $('overText').textContent = result.text;
+  $('overStats').innerHTML = result.stats
+    .map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  $('restartBtn').textContent = 'Survival lagi 🗺️⚡';
+  $('changeBtn').textContent = 'Ganti mode / motor';
+  $('overOverlay').hidden = false; $('pauseBtn').hidden = true; clearPad(); updateController();
+  handleRunScore(result.score, result);
+  renderAccount();
+}
 function toMenu() {
   state.mode = 'menu'; state.speed = 0;
+  if (survival) survival.state.active = false;
   $('menu').hidden = false; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
-  $('hud').hidden = true; $('pauseBtn').hidden = true; clearPad(); updateController();
+  $('hud').hidden = true; $('survivalHud').hidden = true; $('pauseBtn').hidden = true; clearPad(); updateController();
+  $('restartBtn').textContent = 'Coba lagi 🎄⚡';
+  $('changeBtn').textContent = 'Ganti motor';
   audio.setSpeed(0, false); buildMenu(); renderAccount();
 }
 function pause(on) {
   if (on && state.mode === 'playing') {
     state.mode = 'paused';
-    $('pauseInfo').textContent = `${state.vehicle.name} · skor ${Math.floor(state.score).toLocaleString('id-ID')} · baterai ${Math.round(state.battery)}% · ${checkpointName()}`;
+    $('pauseInfo').textContent = state.gameMode === 'survival'
+      ? `🗺️ Survival Hari ${survival.state.day} · skor ${survival.state.score.toLocaleString('id-ID')} · ❤️ ${Math.round(survival.state.health)} · 🍜 ${Math.round(survival.state.hunger)} · ⚡ ${Math.round(survival.state.battery)}% · ${survival.state.citiesVisited.size} kota`
+      : `${state.vehicle.name} · skor ${Math.floor(state.score).toLocaleString('id-ID')} · baterai ${Math.round(state.battery)}% · ${checkpointName()}`;
     $('pauseOverlay').hidden = false; audio.setSpeed(0, false); clearPad(); updateController();
   } else if (!on && state.mode === 'paused') {
     state.mode = 'playing'; $('pauseOverlay').hidden = true; updateController();
@@ -452,8 +498,19 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   state.time += dt;
-  if (state.mode === 'playing') update(dt);
+  const inSurvival = state.gameMode === 'survival' && state.mode !== 'menu' && survival.state.active;
+  if (state.mode === 'playing' && inSurvival) survival.update(dt, { keys: state.keys });
+  else if (state.mode === 'playing') update(dt);
   else if (state.mode === 'menu') { state.distance += dt * 14; state.speed = 0; } // latar jalan pelan di menu
+  if (inSurvival) {
+    ctx.save();
+    if (state.shake > 0) ctx.translate((Math.random() - 0.5) * 14 * state.shake, (Math.random() - 0.5) * 10 * state.shake);
+    survival.draw(ctx, canvas, state.time);
+    ctx.restore();
+    drawSnow(ctx, state);
+    requestAnimationFrame(frame);
+    return;
+  }
   ctx.save();
   if (state.shake > 0) ctx.translate((Math.random() - 0.5) * 14 * state.shake, (Math.random() - 0.5) * 10 * state.shake);
   drawScene(ctx, state);
@@ -472,7 +529,8 @@ function frame(now) {
 window.addEventListener('keydown', (e) => {
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   state.keys[e.code] = true;
-  if (e.code === 'Space' && state.mode === 'playing') audio.horn();
+  if (e.code === 'Space' && state.mode === 'playing' && state.gameMode === 'race') audio.horn();
+  if ((e.code === 'KeyE' || e.code === 'Space') && state.mode === 'playing' && state.gameMode === 'survival' && !e.repeat) survival.toggleMount();
   if (e.code === 'KeyP' || e.code === 'Escape') {
     if (state.mode === 'playing') pause(true); else if (state.mode === 'paused') pause(false);
   }
@@ -532,7 +590,7 @@ $('padBtn').addEventListener('click', () => {
 let swipeX = null;
 canvas.addEventListener('pointerdown', (e) => { swipeX = e.clientX; });
 canvas.addEventListener('pointermove', (e) => {
-  if (swipeX === null || state.mode !== 'playing') return;
+  if (swipeX === null || state.mode !== 'playing' || state.gameMode !== 'race') return;
   const dx = e.clientX - swipeX;
   state.playerX = Math.max(-1.42, Math.min(1.42, state.playerX + dx / 160));
   state.lean = Math.max(-1, Math.min(1, dx / 40));
@@ -560,8 +618,54 @@ window.addEventListener('storage', (e) => {
   if (e.key === 'chainlyid_session' || e.key === 'chainlyid_profile') renderAccount();
 });
 
+// ---------- Pilih mode: Balap / Survival 🗺️ ----------
+function updateModeUi() {
+  const survivalMode = state.gameMode === 'survival';
+  $('modeRaceBtn').classList.toggle('selected', !survivalMode);
+  $('modeSurvivalBtn').classList.toggle('selected', survivalMode);
+  $('modeRaceBtn').setAttribute('aria-selected', survivalMode ? 'false' : 'true');
+  $('modeSurvivalBtn').setAttribute('aria-selected', survivalMode ? 'true' : 'false');
+  $('survivalHint').hidden = !survivalMode;
+  $('startBtn').textContent = survivalMode ? 'MULAI SURVIVAL 🗺️⚡' : 'GAS NATAL! 🎄⚡';
+}
+$('modeRaceBtn').addEventListener('click', () => { state.gameMode = 'race'; audio.ensure(); audio.beep(740, 0.06, 'triangle', 0.05); updateModeUi(); });
+$('modeSurvivalBtn').addEventListener('click', () => { state.gameMode = 'survival'; audio.ensure(); audio.bells([1319, 1760]); updateModeUi(); });
+
+// Controller survival: D-pad + LARI (tahan) + MOTOR (ketuk)
+function bindSurvivalPad(id, key) {
+  const el = $(id);
+  const pointers = new Set();
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); audio.ensure();
+    try { el.setPointerCapture(e.pointerId); } catch { /* abaikan */ }
+    pointers.add(e.pointerId);
+    survival.state.touch[key] = true;
+    el.classList.add('on'); buzz(12);
+  });
+  const release = (e) => {
+    if (!pointers.delete(e.pointerId)) return;
+    if (pointers.size === 0) { survival.state.touch[key] = false; el.classList.remove('on'); }
+  };
+  el.addEventListener('pointerup', release);
+  el.addEventListener('pointercancel', release);
+  el.addEventListener('lostpointercapture', release);
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+bindSurvivalPad('svUp', 'up'); bindSurvivalPad('svDown', 'down');
+bindSurvivalPad('svLeft', 'left'); bindSurvivalPad('svRight', 'right');
+bindSurvivalPad('svSprint', 'sprint');
+$('svMount').addEventListener('pointerdown', (e) => {
+  e.preventDefault(); audio.ensure(); survival.toggleMount();
+  $('svMount').classList.add('on');
+});
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  $('svMount').addEventListener(t, () => $('svMount').classList.remove('on'));
+$('svMount').addEventListener('contextmenu', (e) => e.preventDefault());
+$('svPauseCtl').addEventListener('click', () => { if (state.mode === 'playing') pause(true); });
+
 // ---------- Boot ----------
 resize();
+updateModeUi();
 updateController();
 updateFsUi();
 buildMenu();
