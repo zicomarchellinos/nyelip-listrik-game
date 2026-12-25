@@ -37,10 +37,13 @@ await send('Page.reload');
 for (let i = 0; i < 24; i++) { if (await ev('window.__nyelipReady===true')) break; await sleep(400); }
 await sleep(900);
 check('ready', await ev('window.__nyelipReady===true'));
-check('title ChainlyRacing', (await ev('document.title')).includes('ChainlyRacing'), await ev('document.title'));
+check('title Chainly Games', (await ev('document.title')).includes('Chainly Games'), await ev('document.title'));
 check('menu brand ChainlyRacing', (await ev('document.querySelector(".brand").textContent')).includes('Chainly'));
 await sleep(1000);
-check('loading dismissed to menu', await ev('!document.getElementById("loading") && !document.getElementById("menu").hidden'));
+check('loading dismissed to hub', await ev('!document.getElementById("loading") && !document.getElementById("hub").hidden'));
+check('hub list 5 games', await ev('document.querySelectorAll("[data-hub-card]").length') === 5);
+await ev('document.querySelector("[data-hub-play=racing]").click()'); await sleep(400);
+check('hub -> racing menu', await ev('!document.getElementById("menu").hidden && document.getElementById("hub").hidden'));
 check('no survival UI', await ev('!document.getElementById("modeSurvivalBtn") && !document.getElementById("survivalHud") && !document.getElementById("survivalPad") && !document.body.textContent.includes("Mode Survival")'));
 check('race modes 4', await ev('document.querySelectorAll("#raceModeGrid .mode-card").length') === 4);
 check('routes 6', await ev('document.querySelectorAll("#routeGrid .route-card").length') === 6);
@@ -230,7 +233,7 @@ const verTest = await ev(`(async () => {
 })()`);
 check('version newer clears+reloads', verTest.update && verTest.badge && String(verTest.reloaded).includes('test-new-build'), JSON.stringify(verTest));
 check('version fetch fail message', verTest.err && verTest.failToast.includes('Gagal cek versi'), verTest.failToast);
-check('app version 2.1.0', await ev('__game.appVersion==="2.1.0"'));
+check('app version 3.0.0', await ev('__game.appVersion==="3.0.0"'));
 
 console.log(`\nTOTAL ${pass} PASS / ${fail} FAIL`);
 console.log('ERRORS:', errs.length ? errs.join('\n') : '(tidak ada)');

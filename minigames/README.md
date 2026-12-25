@@ -1,6 +1,6 @@
-# 🎅 Mini Games Santa — ChainlyRacing
+# 🎅 Mini Games Santa — Chainly Games
 
-Empat mini game tema Santa Claus dalam satu link yang sama dengan ChainlyRacing
+Empat mini game tema Santa Claus dalam satu link yang sama dengan Chainly Games
 (`https://zmsg.my.id/nyelip-listrik/minigames/`), tombol kembali ke `../`.
 
 1. **Santa Maze** — labirin salju, kumpulkan hadiah/kue, hindari 4 penjaga ber-AI beda, Bintang Natal untuk memburu balik. Panah/WASD, D-pad, swipe.

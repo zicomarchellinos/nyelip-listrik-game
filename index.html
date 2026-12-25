@@ -7,14 +7,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ChainlyRacing">
-<title>ChainlyRacing 🎄🏁 Turnamen 8 Pembalap, 6 Rute, Turbo, Cuaca, Upgrade Motor Listrik</title>
-<meta name="description" content="Mode balap: turnamen 8 pembalap AI, 6 rute (TB Simatupang, Sudirman-Thamrin, Antasari, Jagorawi, Pantura, Puncak), turbo & slipstream, cuaca hujan/malam/kabut, upgrade & kustomisasi motor, tantangan harian, ghost time trial, razia polisi.">
+<meta name="apple-mobile-web-app-title" content="Chainly Games">
+<title>Chainly Games 🎄🎮 Super App Game Chainly — ChainlyRacing & Mini Games Santa</title>
+<meta name="description" content="Chainly Games, super app game Chainly dalam satu link: ChainlyRacing (turnamen 8 pembalap, 6 rute, turbo slipstream), Santa Maze, Santa Terbang, Santa Pinball, dan Lawan Kata Natal. Satu akun ChainlySSO untuk semua.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="loading" role="status" aria-label="Memuat ChainlyRacing">
+<div id="loading" role="status" aria-label="Memuat Chainly Games">
   <div class="load-snow" aria-hidden="true"></div>
   <div class="load-santa" aria-hidden="true">🛷🎅</div>
   <svg class="load-tree" viewBox="0 0 120 150" aria-hidden="true">
@@ -36,12 +36,12 @@
     <text x="18" y="146" font-size="17">🎁</text>
     <text x="86" y="146" font-size="17">🎁</text>
   </svg>
-  <div class="load-logo">Chainly<span>Racing</span></div>
-  <p class="load-sub">🎄 Edisi Natal · balapan motor listrik 🎅⚡</p>
+  <div class="load-logo">Chainly<span>Games</span></div>
+  <p class="load-sub">🎄 Super app game Chainly · Edisi Natal 🎅🎮</p>
   <div class="load-bar"><div id="loadFill"></div></div>
   <p id="loadStatus">Menyiapkan salju… 20%</p>
   <p id="loadTip">💡 Tips: nempel di belakang kendaraan buat charge turbo slipstream.</p>
-  <button id="loadStartBtn" type="button" hidden>GAS NATAL! 🎄⚡</button>
+  <button id="loadStartBtn" type="button" hidden>MASUK CHAINLY GAMES 🎄🎮</button>
   <p id="loadError" hidden>Game gagal dimuat. <button type="button" onclick="location.reload()">Muat ulang</button></p>
 </div>
 <script>
@@ -55,7 +55,8 @@
     if (st && label) st.textContent = label + ' ' + pct + '%';
   };
   (function () {
-    var tips = [
+  var tips = [
+    '🎮 Tips: semua game Chainly ada di satu halaman ini — pilih kartunya di bawah!',
       '💡 Tips: nempel di belakang kendaraan buat charge turbo slipstream.',
       '🎅 Tips: nyelip tipis = combo + regen baterai + charge turbo.',
       '🚔 Tips: lewat razia di bawah 95 km/j biar bintang wanted tidak naik.',
@@ -77,7 +78,7 @@
 </script>
 
 <header id="topbar">
-  <div class="brand"><span class="bolt">🎄</span> Chainly<em>Racing</em> <span class="brand-xmas">Edisi Natal</span></div>
+  <button type="button" class="brand brand-btn" id="brandBtn" aria-label="Ke halaman utama Chainly Games"><span class="bolt">🎄</span> Chainly<em>Games</em> <span class="brand-xmas">Edisi Natal</span></button>
   <div class="top-actions">
     <span id="highScore" title="Skor tertinggi">🏆 0</span>
     <span id="perfHud" title="FPS & koneksi internet"><span id="fpsVal">— FPS</span><span id="netVal">🌐 …</span></span>
@@ -102,7 +103,7 @@
 </div>
 
 <main id="stage">
-  <canvas id="game" aria-label="Area game ChainlyRacing"></canvas>
+  <canvas id="game" aria-label="Area game Chainly Games"></canvas>
 
   <section id="hud" hidden>
     <div class="hud-left">
@@ -133,7 +134,31 @@
   </section>
 
 
-  <section id="menu" class="overlay">
+
+  <section id="hub" class="overlay" aria-label="Halaman utama Chainly Games">
+    <div class="hub-inner">
+      <p class="kicker">🎄 SUPER APP GAME CHAINLY · SATU LINK, SEMUA GAME 🎅</p>
+      <h1 class="hub-title">Chainly<span>Games</span></h1>
+      <p class="hub-sub">Halo! Mau main apa hari ini? Balapan motor listrik lawan 7 rival AI, atau mini game Santa — semua di sini, satu akun <b>ChainlySSO</b> untuk semuanya. 🎁</p>
+      <div id="hubAccountBar" aria-live="polite"></div>
+      <div id="hubLastPlayed" class="hub-last" hidden></div>
+      <div class="hub-tools">
+        <label class="hub-search">🔎 <input id="hubSearch" type="search" placeholder="Cari game…" aria-label="Cari game" autocomplete="off"></label>
+        <div id="hubCats" class="chip-row" role="listbox" aria-label="Kategori game"></div>
+      </div>
+      <h2 class="hub-list-title">🎮 List Game</h2>
+      <div id="hubGames" class="hub-games"></div>
+      <p id="hubEmpty" class="hub-empty" hidden>Game tidak ditemukan. Coba kata kunci atau kategori lain ya 🎄</p>
+      <div class="hub-actions">
+        <button id="hubLeaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
+        <button id="hubVersionBtn" type="button" class="ghost-btn">🔄 Cek Versi · v3.0.0</button>
+        <button id="hubFsBtn" type="button" class="ghost-btn">⛶ Layar Penuh</button>
+      </div>
+      <p class="hub-foot">🎵 Musik Natal public domain · 📊 FPS &amp; koneksi di bar atas · skor tersimpan di perangkat ini · Selamat Natal! 🎁❄️</p>
+    </div>
+  </section>
+
+  <section id="menu" class="overlay" hidden>
     <div class="menu-inner">
       <p class="kicker">🎄 EDISI NATAL · 6 RUTE · TURNAMEN 8 PEMBALAP · KHUSUS MOTOR LISTRIK 🎅</p>
       <h1>Chainly<span>Racing</span></h1>
@@ -141,6 +166,7 @@
       <p class="sub">Balapan motor listrik di tengah salju dan lampu Natal: turnamen lawan 7 rival AI, 6 rute dari TB Simatupang sampai Puncak, turbo slipstream, cuaca hujan/malam/kabut, upgrade & kustomisasi di garasi. Nyelip tipis buat regen baterai, sambar kado <b>🎁⚡ SPKLU</b> buat ngecas!</p>
       <div id="accountBar" aria-live="polite"></div>
       <div class="menu-row">
+        <button id="backHubBtn" type="button" class="ghost-btn back-hub-btn">← Chainly Games</button>
         <button id="leaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
         <button id="fsMenuBtn" type="button" class="ghost-btn">⛶ Layar Penuh</button>
         <a id="miniGamesBtn" class="ghost-btn mini-games-btn" href="minigames/">🎅 Mini Games Santa</a>
@@ -156,7 +182,7 @@
         <p id="raceProfileLine" class="controls-hint"></p>
         <div class="menu-row">
           <button id="garageBtn" type="button" class="ghost-btn">🔧 Garasi: Upgrade &amp; Kustomisasi</button>
-          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v2.1.0</button>
+          <button id="versionMenuBtn" type="button" class="ghost-btn">🔄 Cek Versi · v3.0.0</button>
         </div>
         <h2>⚙️ Kualitas &amp; Controller</h2>
         <div id="qualityRow" class="chip-row center-row" role="listbox" aria-label="Kualitas grafis"></div>
@@ -182,6 +208,7 @@
       <p id="pauseInfo"></p>
       <button id="resumeBtn" type="button">Lanjut jalan</button>
       <button id="quitBtn" type="button" class="ghost">Ganti motor</button>
+      <button id="pauseHubBtn" type="button" class="ghost">← Chainly Games</button>
     </div>
   </section>
 
@@ -194,6 +221,7 @@
       <button id="restartBtn" type="button">Coba lagi 🎄⚡</button>
       <button id="overLeaderboardBtn" type="button" class="ghost">🏆 Leaderboard</button>
       <button id="changeBtn" type="button" class="ghost">Ganti motor</button>
+      <button id="overHubBtn" type="button" class="ghost">← Chainly Games</button>
     </div>
   </section>
 
@@ -249,7 +277,13 @@
 </main>
 
 
-<footer id="footbar">🏁 turnamen 8 pembalap · 🛣️ 6 rute · ⚡ turbo slipstream · 🎵 musik Natal public domain · login ChainlySSO</footer>
+<nav id="tabbar" aria-label="Navigasi Chainly Games">
+  <button type="button" data-tab="home" class="tab-btn active"><span>🏠</span>Beranda</button>
+  <button type="button" data-tab="games" class="tab-btn"><span>🎮</span>Game</button>
+  <button type="button" data-tab="leaderboard" class="tab-btn"><span>🏆</span>Leaderboard</button>
+  <button type="button" data-tab="profile" class="tab-btn"><span>👤</span>Profil</button>
+</nav>
+<footer id="footbar">🎮 Chainly Games · 🏁 ChainlyRacing + 🎅 4 Mini Games Santa · 🎵 musik Natal public domain · login ChainlySSO</footer>
 <script type="module" src="src/game.js"></script>
 </body>
 </html>

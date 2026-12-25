@@ -1,6 +1,6 @@
 {
-  "version": "2.1.0",
-  "buildId": "chainlyracing-2.1.0-20261225",
+  "version": "3.0.0",
+  "buildId": "chainlygames-3.0.0-20261225",
   "releasedAt": "2026-12-25",
-  "notes": "ChainlyRacing: turnamen 8 pembalap, 6 rute, turbo slipstream, cuaca, upgrade/kustomisasi, kategori Motor/Mobil/Sepeda/Santa/Rusa, tantangan harian, ghost, razia, FPS+koneksi, kualitas adaptif, loading Natal. Mode Survival dihapus. Musik Natal public domain: We Wish You a Merry Christmas & Jingle Bells (synth original) di ChainlyRacing + Mini Games Santa."
+  "notes": "Chainly Games super app: halaman utama baru dengan list game (ChainlyRacing + Santa Maze, Santa Terbang, Santa Pinball, Lawan Kata Natal), pencarian & kategori, favorit, terakhir dimainkan, tab bar mobile. Deep-link #racing dan minigames/#maze/#terbang/#pinball/#kata. Musik Natal public domain, FPS+koneksi, Cek Versi tetap ada."
 }

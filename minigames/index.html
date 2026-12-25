@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071a33">
-<title>🎅 Mini Games Santa — ChainlyRacing</title>
-<meta name="description" content="Empat mini game tema Santa Claus dalam satu link ChainlyRacing: Santa Maze, Santa Terbang, Santa Pinball, dan Lawan Kata Natal.">
+<title>🎅 Mini Games Santa — Chainly Games</title>
+<meta name="description" content="Empat mini game tema Santa Claus dalam satu link Chainly Games: Santa Maze, Santa Terbang, Santa Pinball, dan Lawan Kata Natal.">
 <style>
 :root{--navy:#071a33;--navy2:#0b2a52;--red:#d92b3a;--green:#12805c;--gold:#ffc94d;--ice:#eaf6ff;--muted:#b9d4ea;--card:rgba(255,255,255,.96)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -97,7 +97,7 @@ canvas.game{display:block;width:100%;height:auto;touch-action:none}
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="wrap">
   <header>
-    <a class="btn" href="../" id="backRacing">← ChainlyRacing</a>
+    <a class="btn" href="../" id="backRacing">← Chainly Games</a>
     <span class="spacer"></span>
     <span class="pill">📊 <b id="fps">–</b> FPS</span>
     <span class="pill" id="netPill">🌐 <b id="net">Online</b></span>
@@ -118,11 +118,11 @@ canvas.game{display:block;width:100%;height:auto;touch-action:none}
     <div class="hero">
       <span class="santa" aria-hidden="true">🎅</span>
       <h1>Mini Games <span class="r">Santa</span> <span class="g">Claus</span> 🎄</h1>
-      <p>Empat mini game Natal dalam satu link yang sama dengan ChainlyRacing. Kumpulkan hadiah di labirin, terbang melewati cerobong, main pinball ornamen, dan adu lawan kata. Skor terbaikmu tersimpan di perangkat ini.</p>
+      <p>Empat mini game Natal dalam satu link yang sama dengan Chainly Games & ChainlyRacing. Kumpulkan hadiah di labirin, terbang melewati cerobong, main pinball ornamen, dan adu lawan kata. Skor terbaikmu tersimpan di perangkat ini.</p>
       <div class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
     <section class="cards" id="cards"></section>
-    <p class="foot">Bagian dari <a href="../">ChainlyRacing 🎄</a> · Semua game original, canvas &amp; JavaScript tanpa dependensi.<br>🎵 Musik: We Wish You a Merry Christmas &amp; Jingle Bells — melodi public domain, aransemen synth original.<br>Selamat Natal! 🎁❄️</p>
+    <p class="foot">Bagian dari <a href="../">Chainly Games 🎮</a> · Semua game original, canvas &amp; JavaScript tanpa dependensi.<br>🎵 Musik: We Wish You a Merry Christmas &amp; Jingle Bells — melodi public domain, aransemen synth original.<br>Selamat Natal! 🎁❄️</p>
   </main>
   <main id="gameView">
     <div class="gbar">
@@ -209,8 +209,12 @@ function setCanvas(w,h,maxW){cv.width=w;cv.height=h;$("stage").style.maxWidth=(m
 function hud(items){$("hud").innerHTML=items.map(([k,v])=>`<div class="stat">${k} <span>${v}</span></div>`).join("")}
 function showOverlay(icon,title,text,btn){$("ovIcon").textContent=icon;$("ovTitle").textContent=title;$("ovText").innerHTML=text;$("ovBtn").textContent=btn||"▶ Mulai";$("overlay").hidden=false}
 function hideOverlay(){$("overlay").hidden=true}
+const HASH_TO_GAME={maze:"maze",terbang:"flap",flap:"flap",pinball:"pinball",kata:"word",word:"word"};
+const GAME_TO_HASH={maze:"maze",flap:"terbang",pinball:"pinball",word:"kata"};
 function openGame(id){
  current=id;paused=false;state="ready";
+ try{localStorage.setItem("chainlyGamesLast",JSON.stringify({id:id,at:Date.now()}))}catch(e){}
+ if(location.hash!=="#"+GAME_TO_HASH[id])history.replaceState(null,"",location.pathname+location.search+"#"+GAME_TO_HASH[id]);
  $("hubView").style.display="none";$("gameView").style.display="block";
  const g=GAMES.find(x=>x.id===id);$("gameTitle").textContent=g.ico+" "+g.title;$("hint").textContent=g.hint;
  $("pad").className="pad"+((id==="maze"||id==="flap")?" on":"");
@@ -222,7 +226,7 @@ function openGame(id){
  engines[id].setup();
  scrollTo({top:0,behavior:reduced?"auto":"smooth"});
 }
-function closeGame(){state="hub";current=null;$("gameView").style.display="none";$("hubView").style.display="block";renderCards()}
+function closeGame(){state="hub";current=null;$("gameView").style.display="none";$("hubView").style.display="block";renderCards();history.replaceState(null,"",location.pathname+location.search)}
 $("backHub").onclick=closeGame;
 $("restartBtn").onclick=()=>{if(current)openGame(current)};
 $("pauseBtn").onclick=togglePause;
@@ -747,6 +751,8 @@ engines.word=(()=>{
 
 renderCards();
 /* test hooks (also handy for debugging) */
+(function(){const h=(location.hash||"").replace("#","").toLowerCase();const id=HASH_TO_GAME[h];if(id&&engines[id])openGame(id)})();
+addEventListener("hashchange",()=>{const h=(location.hash||"").replace("#","").toLowerCase();const id=HASH_TO_GAME[h];if(id&&id!==current&&engines[id])openGame(id);else if(!h&&current)closeGame()});
 window.__santaMini={openGame,closeGame,engines,get current(){return current},get state(){return state},best};
 </script>
 

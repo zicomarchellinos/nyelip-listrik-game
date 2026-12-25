@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
-// NYELIP LISTRIK full-stack dev server: file statis + API akun & leaderboard.
+// Chainly Games full-stack dev server: file statis + API akun & leaderboard.
 // Di zmsg.my.id game jalan statis dengan login ChainlySSO + leaderboard
 // per-perangkat; API ini membuat leaderboard global nyata saat di-hosting.
 // Akun demo: demo@nyelip.id / nyelip-demo
@@ -117,6 +117,7 @@ createServer(async (req, res) => {
     let path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     if (path.startsWith('/api/')) return api(req, res, path);
     if (path === '/') path = '/index.html';
+    if (path.endsWith('/')) path += 'index.html'; // mis. /minigames/ -> /minigames/index.html
     const file = normalize(join(root, path));
     if (!file.startsWith(root) || file.endsWith('.sqlite')) throw new Error('forbidden');
     const body = await readFile(file);
@@ -126,4 +127,4 @@ createServer(async (req, res) => {
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
     res.end('404 - nyasar, putar balik di Lebak Bulus');
   }
-}).listen(port, () => console.log(`NYELIP LISTRIK jalan di http://localhost:${port}`));
+}).listen(port, () => console.log(`Chainly Games jalan di http://localhost:${port}`));

@@ -17,6 +17,7 @@ const padDefaultOn = window.matchMedia('(pointer: coarse)').matches || window.in
 
 const state = {
   mode: 'menu', // menu | playing | paused | over
+  screen: 'hub', // hub (Chainly Games) | racing
   vehicle: { ...VEHICLES[0], cat: 'motor', width: 1 },
   view: { w: 800, h: 600 },
   time: 0, distance: 0, speed: 0, playerX: 0.375, lean: 0,
@@ -354,23 +355,28 @@ function toast(text) {
   const el = $('toast'); el.textContent = text; el.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
 }
-function renderAccount() {
+function renderAccountBar(bar) {
+  if (!bar) return;
   const s = getSession();
-  const bar = $('accountBar');
   if (s) {
     const photo = getProfilePhoto();
     const initial = esc((s.name || s.email).trim().charAt(0).toUpperCase());
     bar.innerHTML = `<span class="account-chip">${photo ? `<img src="${esc(photo)}" alt="">` : `<span class="account-ava">${initial}</span>`}🎅 ${esc(s.name || s.email)}</span>
-      <span class="account-note">Skor masuk leaderboard atas nama ini</span>
-      <button type="button" class="acct-btn logout" id="logoutBtn">Keluar</button>`;
-    $('logoutBtn').addEventListener('click', () => { logout(); renderAccount(); toast('Sampai jumpa! Kamu sudah keluar dari ChainlySSO.'); });
+      <span class="account-note">Satu akun ChainlySSO untuk semua game</span>
+      <button type="button" class="acct-btn logout" data-acct="logout">Keluar</button>`;
   } else {
     bar.innerHTML = `<span class="account-note">Main sebagai tamu bisa, tapi login biar skormu masuk leaderboard:</span>
-      <button type="button" class="acct-btn" id="loginBtn">Masuk dengan ChainlySSO</button>
-      <button type="button" class="acct-btn register" id="registerBtn">Daftar</button>`;
-    $('loginBtn').addEventListener('click', () => goLogin('login'));
-    $('registerBtn').addEventListener('click', () => goLogin('register'));
+      <button type="button" class="acct-btn" data-acct="login">Masuk dengan ChainlySSO</button>
+      <button type="button" class="acct-btn register" data-acct="register">Daftar</button>`;
   }
+  bar.querySelectorAll('[data-acct]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.acct === 'logout') { logout(); renderAccount(); renderHub(); toast('Sampai jumpa! Kamu sudah keluar dari ChainlySSO.'); }
+    else goLogin(b.dataset.acct);
+  }));
+}
+function renderAccount() {
+  renderAccountBar($('accountBar'));
+  renderAccountBar($('hubAccountBar'));
 }
 function renderLeaderboard() {
   const s = getSession();
@@ -427,7 +433,12 @@ function handleAuthReturn() {
   } else if (status === 'denied') {
     toast('Akses ChainlySSO ditolak. Kamu tetap bisa main sebagai tamu.');
   }
-  if (status) history.replaceState(null, '', location.pathname + location.hash);
+  if (status) {
+    const backTo = localStorage.getItem('chainlyGamesReturn');
+    localStorage.removeItem('chainlyGamesReturn');
+    history.replaceState(null, '', location.pathname + (backTo === 'racing' ? '#racing' : ''));
+    if (backTo === 'racing') showRacing(false);
+  }
   if (s) {
     const pending = takePending();
     if (pending) {
@@ -437,6 +448,147 @@ function handleAuthReturn() {
   }
 }
 window.__nyelipAuthUrl = authUrl; // buat smoke test
+
+
+// ---------- 🎮 Chainly Games super-app hub ----------
+const HUB_GAMES = [
+  { id: 'racing', ico: '🏁🎄', title: 'ChainlyRacing', cat: 'balap', tag: '🏁 Balap · Unggulan', featured: true,
+    desc: 'Balapan motor listrik di tengah salju Natal: turnamen lawan 7 rival AI, 6 rute, turbo slipstream, cuaca, upgrade & kustomisasi, razia polisi. Kategori Motor, Mobil, Sepeda, Kendaraan Santa & Rusa!' },
+  { id: 'maze', ico: '🎁', title: 'Santa Maze', cat: 'arcade', tag: '🕹️ Arcade', href: 'minigames/#maze',
+    desc: 'Santa kumpulkan hadiah & kue di labirin salju, dikejar 4 penjaga. Ambil Bintang Natal buat memburu mereka balik!' },
+  { id: 'flap', ico: '🦌', title: 'Santa Terbang', cat: 'arcade', tag: '🕹️ Arcade', href: 'minigames/#terbang',
+    desc: 'Ketuk biar kereta rusa Santa terbang lewat celah pohon Natal & cerobong. Sejauh apa kamu bisa?' },
+  { id: 'pinball', ico: '🔮', title: 'Santa Pinball', cat: 'pinball', tag: '🎱 Pinball', href: 'minigames/#pinball',
+    desc: 'Pinball ornamen Natal: bumper, target hadiah, multibola, dan pengali skor sampai ×5.' },
+  { id: 'word', ico: '📚', title: 'Lawan Kata Natal', cat: 'kata', tag: '🔤 Kata', href: 'minigames/#kata',
+    desc: 'Adu cepat 80 pasang lawan kata Bahasa Indonesia. Streak combo, timer, dan 3 nyawa.' },
+];
+const HUB_CATS = [
+  { id: 'semua', label: '🎮 Semua' }, { id: 'balap', label: '🏁 Balap' },
+  { id: 'arcade', label: '🕹️ Arcade' }, { id: 'pinball', label: '🎱 Pinball' },
+  { id: 'kata', label: '🔤 Kata' }, { id: 'favorit', label: '⭐ Favorit' },
+];
+state.hubCat = 'semua'; state.hubQuery = '';
+function hubFavs() { try { return JSON.parse(localStorage.getItem('chainlyGamesFavs') || '[]'); } catch { return []; } }
+function hubBest(id) {
+  try {
+    if (id === 'racing') return Number(localStorage.getItem(HIGH_KEY) || 0);
+    const scores = JSON.parse(localStorage.getItem('santaMiniScores') || '{}');
+    return Number(scores[id] || 0);
+  } catch { return 0; }
+}
+function markPlayed(id) {
+  try { localStorage.setItem('chainlyGamesLast', JSON.stringify({ id, at: Date.now() })); } catch { /* abaikan */ }
+}
+function openHubGame(id) {
+  const g = HUB_GAMES.find((x) => x.id === id);
+  if (!g) return;
+  markPlayed(id);
+  audio.ensure();
+  if (id === 'racing') { showRacing(true); return; }
+  location.href = g.href;
+}
+function renderHub() {
+  const catsEl = $('hubCats');
+  if (!catsEl) return;
+  catsEl.innerHTML = HUB_CATS.map((c) =>
+    `<button type="button" class="pick-chip${state.hubCat === c.id ? ' selected' : ''}" data-hub-cat="${c.id}" role="option" aria-selected="${state.hubCat === c.id}">${c.label}</button>`).join('');
+  catsEl.querySelectorAll('[data-hub-cat]').forEach((b) => b.addEventListener('click', () => {
+    state.hubCat = b.dataset.hubCat; renderHub();
+  }));
+  const favs = hubFavs();
+  const q = state.hubQuery.trim().toLowerCase();
+  const list = HUB_GAMES.filter((g) =>
+    (state.hubCat === 'semua' || (state.hubCat === 'favorit' ? favs.includes(g.id) : g.cat === state.hubCat)) &&
+    (!q || (g.title + ' ' + g.desc + ' ' + g.tag).toLowerCase().includes(q)));
+  $('hubGames').innerHTML = list.map((g) => {
+    const best = hubBest(g.id);
+    const fav = favs.includes(g.id);
+    return `<article class="hub-card${g.featured ? ' featured' : ''}" data-hub-card="${g.id}">
+      <button type="button" class="hub-fav${fav ? ' on' : ''}" data-hub-fav="${g.id}" aria-label="${fav ? 'Hapus dari' : 'Tambah ke'} favorit ${esc(g.title)}" aria-pressed="${fav}">${fav ? '⭐' : '☆'}</button>
+      <div class="hub-ico" aria-hidden="true">${g.ico}</div>
+      <span class="hub-tag">${g.tag}</span>
+      <h3>${esc(g.title)}</h3>
+      <p>${esc(g.desc)}</p>
+      <div class="hub-best">🏆 Skor terbaik: ${best.toLocaleString('id-ID')}</div>
+      <button type="button" class="hub-play" data-hub-play="${g.id}">▶ Main ${esc(g.title)}</button>
+    </article>`;
+  }).join('');
+  $('hubEmpty').hidden = list.length > 0;
+  $('hubGames').querySelectorAll('[data-hub-play]').forEach((b) =>
+    b.addEventListener('click', () => openHubGame(b.dataset.hubPlay)));
+  $('hubGames').querySelectorAll('[data-hub-fav]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const cur = hubFavs();
+      const id = b.dataset.hubFav;
+      const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+      try { localStorage.setItem('chainlyGamesFavs', JSON.stringify(next)); } catch { /* abaikan */ }
+      renderHub();
+    }));
+  // Terakhir dimainkan
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem('chainlyGamesLast') || 'null'); } catch { /* abaikan */ }
+  const lastGame = last && HUB_GAMES.find((g) => g.id === last.id);
+  const lastEl = $('hubLastPlayed');
+  if (lastGame) {
+    lastEl.hidden = false;
+    lastEl.innerHTML = `<button type="button" id="hubLastBtn">▶️ Lanjut main terakhir: ${lastGame.ico} ${esc(lastGame.title)}</button>`;
+    $('hubLastBtn').addEventListener('click', () => openHubGame(lastGame.id));
+  } else lastEl.hidden = true;
+}
+function updateTabbar() {
+  const bar = $('tabbar');
+  if (!bar) return;
+  bar.hidden = state.screen !== 'hub' || state.mode === 'playing';
+}
+function setActiveTab(tab) {
+  document.querySelectorAll('#tabbar .tab-btn').forEach((b) =>
+    b.classList.toggle('active', b.dataset.tab === tab));
+}
+function showHub(scrollTop = true) {
+  state.screen = 'hub'; state.mode = 'menu'; state.speed = 0; music.setDuck(1);
+  $('hub').hidden = false; $('menu').hidden = true;
+  $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
+  $('hud').hidden = true; $('pauseBtn').hidden = true; clearPad(); updateController();
+  audio.setSpeed(0, false);
+  renderAccount(); renderHub(); updateTabbar(); setActiveTab('home');
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (scrollTop) $('hub').scrollTop = 0;
+}
+function showRacing(pushHash = true) {
+  state.screen = 'racing'; state.mode = 'menu';
+  $('hub').hidden = true; $('menu').hidden = false;
+  $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
+  $('hud').hidden = true; $('pauseBtn').hidden = true; updateController(); updateTabbar();
+  buildMenu(); buildRaceSetup(); renderAccount();
+  if (pushHash && location.hash !== '#racing') history.replaceState(null, '', location.pathname + location.search + '#racing');
+  $('menu').scrollTop = 0;
+}
+window.__chainlyGames = { showHub, showRacing, openHubGame, renderHub, games: HUB_GAMES };
+$('hubSearch').addEventListener('input', (e) => { state.hubQuery = e.target.value; renderHub(); });
+$('backHubBtn').addEventListener('click', () => showHub());
+$('pauseHubBtn').addEventListener('click', () => showHub());
+$('overHubBtn').addEventListener('click', () => showHub());
+$('brandBtn').addEventListener('click', () => { if (state.mode !== 'playing') showHub(); });
+$('hubLeaderboardBtn').addEventListener('click', openLeaderboard);
+$('hubFsBtn').addEventListener('click', toggleFullscreen);
+document.querySelectorAll('#tabbar .tab-btn').forEach((b) => b.addEventListener('click', () => {
+  const tab = b.dataset.tab;
+  setActiveTab(tab);
+  if (tab === 'home') { showHub(); }
+  else if (tab === 'games') {
+    if (state.screen !== 'hub') showHub(false);
+    document.querySelector('.hub-list-title')?.scrollIntoView({ behavior: state.reducedMotion ? 'auto' : 'smooth' });
+  } else if (tab === 'leaderboard') { openLeaderboard(); }
+  else if (tab === 'profile') {
+    if (state.screen !== 'hub') showHub(false);
+    $('hubAccountBar')?.scrollIntoView({ behavior: state.reducedMotion ? 'auto' : 'smooth', block: 'center' });
+  }
+}));
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#racing' && state.screen !== 'racing' && state.mode === 'menu') showRacing(false);
+  else if (!location.hash && state.screen === 'racing' && state.mode === 'menu') showHub(false);
+});
 
 // ---------- Controller layar 🎮 ----------
 function buzz(pattern) {
@@ -533,8 +685,8 @@ function start() {
   audio.ensure();
   reset();
   state.mode = 'playing'; music.setDuck(0.55);
-  $('menu').hidden = true; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
-  $('hud').hidden = false; $('pauseBtn').hidden = false; updateController();
+  $('menu').hidden = true; $('hub').hidden = true; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
+  $('hud').hidden = false; updateTabbar(); $('pauseBtn').hidden = false; updateController();
   const wInfo = WEATHERS.find((w) => w.id === state.weather);
   const mInfo = RACE_MODES.find((m) => m.id === state.raceMode);
   showBanner(`${mInfo.emoji} ${mInfo.name} · ${state.route.emoji} ${state.route.name} · ${wInfo.emoji} ${wInfo.name} — gas! ⚡`);
@@ -543,7 +695,9 @@ function start() {
 }
 function toMenu() {
   state.mode = 'menu'; state.speed = 0; music.setDuck(1);
-  $('menu').hidden = false; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
+  state.screen = 'racing';
+  $('hub').hidden = true;
+  $('menu').hidden = false; updateTabbar(); $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
   $('hud').hidden = true; $('pauseBtn').hidden = true; clearPad(); updateController();
   $('restartBtn').textContent = 'Coba lagi 🎄⚡';
   $('changeBtn').textContent = 'Ganti motor / rute';
@@ -1006,7 +1160,7 @@ window.addEventListener('keydown', (e) => {
     const t = e.target;
     if (!(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable))) toggleFullscreen();
   }
-  if (e.code === 'Enter' && state.mode === 'menu' && $('leaderboardOverlay').hidden && $('garageOverlay').hidden) start();
+  if (e.code === 'Enter' && state.screen === 'racing' && state.mode === 'menu' && $('leaderboardOverlay').hidden && $('garageOverlay').hidden) start();
   if (e.code === 'Enter' && state.mode === 'over') start();
 });
 window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
@@ -1156,8 +1310,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '2.1.0';
-const APP_BUILD = 'chainlyracing-2.1.0-20261225';
+const APP_VERSION = '3.0.0';
+const APP_BUILD = 'chainlygames-3.0.0-20261225';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1185,16 +1339,18 @@ async function checkVersion(manual = false) {
     if (newer) {
       $('versionBtn').classList.add('has-update');
       $('versionMenuBtn').textContent = `🔄 Update v${data.version} tersedia! Tap buat update`;
+      $('hubVersionBtn').textContent = `🔄 Update v${data.version} tersedia! Tap buat update`;
       if (manual) {
         toast(`🔄 Versi baru v${data.version} ditemukan. Membersihkan cache aset & memuat ulang… progres & login tetap aman.`);
         await clearAssetCacheAndReload(data.buildId);
       } else {
-        toast(`🔄 Ada update ChainlyRacing v${data.version}. Tap tombol Cek Versi buat update (progres & login tetap aman).`);
+        toast(`🔄 Ada update Chainly Games v${data.version}. Tap tombol Cek Versi buat update (progres & login tetap aman).`);
       }
       return { update: true, data };
     }
     $('versionBtn').classList.remove('has-update');
     $('versionMenuBtn').textContent = `🔄 Cek Versi · v${APP_VERSION}`;
+    $('hubVersionBtn').textContent = `🔄 Cek Versi · v${APP_VERSION}`;
     if (manual) toast(`✅ Sudah versi terbaru (v${APP_VERSION}). Tidak perlu clear cache.`);
     return { update: false, data };
   } catch (err) {
@@ -1204,6 +1360,7 @@ async function checkVersion(manual = false) {
 }
 $('versionBtn').addEventListener('click', () => checkVersion(true));
 $('versionMenuBtn').addEventListener('click', () => checkVersion(true));
+$('hubVersionBtn').addEventListener('click', () => checkVersion(true));
 window.__checkVersion = checkVersion;
 
 // ---------- 📊 FPS + koneksi internet ----------
@@ -1265,12 +1422,15 @@ updateFsUi();
 buildMenu();
 buildRaceSetup();
 renderAccount();
+renderHub();
+if (location.hash === '#racing') showRacing(false); else showHub(false);
 handleAuthReturn();
 renderAccount();
+renderHub();
 if (getSession()) recordActivity('visit');
 requestAnimationFrame(frame);
 window.__nyelipReady = true;
-if (window.__loadProgress) window.__loadProgress(100, 'Siap balapan!');
+if (window.__loadProgress) window.__loadProgress(100, 'Siap main!');
 const loadEl = $('loading');
 const dismissLoading = () => {
   clearInterval(window.__loadTipTimer);

@@ -1,4 +1,8 @@
-# ChainlyRacing 🎄🏁⚡ Balapan Motor Listrik
+# Chainly Games 🎄🎮 Super App Game Chainly
+
+Halaman utama **Chainly Games** (v3.0.0): hero + list game di bawahnya — 🏁 **ChainlyRacing** (unggulan) dan 4 Mini Games Santa (🎁 Santa Maze, 🦌 Santa Terbang, 🔮 Santa Pinball, 📚 Lawan Kata Natal). Ada pencarian, filter kategori (Balap/Arcade/Pinball/Kata/Favorit), ⭐ favorit, "terakhir dimainkan", skor terbaik per game, tab bar mobile (Beranda/Game/Leaderboard/Profil), login ChainlySSO, musik Natal public domain, FPS+koneksi, dan tombol Cek Versi — semua dalam satu link. Deep-link: `#racing`, `minigames/#maze`, `minigames/#terbang`, `minigames/#pinball`, `minigames/#kata`.
+
+## ChainlyRacing 🎄🏁⚡
 
 Game browser original, khusus **motor listrik** saja — tanpa knalpot, tanpa bensin. Nyelip macet, charge turbo dari slipstream, lawan 7 rival AI, hindari razia polisi.
 

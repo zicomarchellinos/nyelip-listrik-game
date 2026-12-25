@@ -7,7 +7,7 @@
 
 const LB_KEY = 'nyelipLeaderboardV1';
 const PENDING_KEY = 'nyelipPendingScore';
-const APP_NAME = 'ChainlyRacing';
+const APP_NAME = 'Chainly Games';
 const APP_PATH = '/nyelip-listrik/';
 
 const SEEDS = [
@@ -40,7 +40,10 @@ export function authUrl(mode) {
   return `${origin}/chainlyid/?authorize=nyelip-listrik&redirect=%2Fnyelip-listrik%2F&scope=openid%20profile%20email`
     + (mode === 'register' ? '&mode=register' : '');
 }
-export function goLogin(mode) { location.href = authUrl(mode); }
+export function goLogin(mode) {
+  try { localStorage.setItem('chainlyGamesReturn', 'racing'); } catch { /* abaikan */ }
+  location.href = authUrl(mode);
+}
 export function logout() {
   localStorage.removeItem('chainlyid_session');
   recordActivity('logout');

@@ -1,4 +1,4 @@
-// Smoke test musik Natal public domain v2.1.0 (racing + mini games).
+// Smoke test musik Natal public domain v3.0.0 (racing + mini games).
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 const base = process.argv[2] || 'http://localhost:5180/';
@@ -23,6 +23,11 @@ const ev = async (expr) => {
   if (r.result?.exceptionDetails) errs.push('EVAL: ' + JSON.stringify(r.result.exceptionDetails).slice(0, 300));
   return r.result?.result?.value;
 };
+const realClick = async (id) => {
+  const r = await ev(`(()=>{const e=document.getElementById("${id}");const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}})()`);
+  await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: r.x, y: r.y, button: 'left', clickCount: 1 });
+  await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: r.x, y: r.y, button: 'left', clickCount: 1 });
+};
 const check = (label, ok, extra = '') => { console.log(ok ? 'PASS' : 'FAIL', label, extra); ok ? pass++ : fail++; };
 const shot = async (name) => { const s = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(outDir + name, Buffer.from(s.result.data, 'base64')); console.log('shot:', name); };
 
@@ -35,10 +40,10 @@ await send('Page.reload');
 for (let i = 0; i < 24; i++) { if (await ev('window.__nyelipReady===true')) break; await sleep(400); }
 await sleep(1100);
 check('racing ready + music module', await ev('!!window.__chainlyMusic'));
-check('version 2.1.0', await ev('__game.appVersion') === '2.1.0', await ev('__game.appVersion'));
+check('version 3.0.0', await ev('__game.appVersion') === '3.0.0', await ev('__game.appVersion'));
 check('credit public domain', (await ev('document.getElementById("musicPanel").textContent')).includes('public domain'));
-await ev('document.getElementById("musicBtn").click()');
-await sleep(1600);
+await realClick('musicBtn');
+for (let i = 0; i < 12 && (await ev('__chainlyMusic.stats.notesScheduled')) <= 10; i++) await sleep(500);
 check('panel open', await ev('!document.getElementById("musicPanel").hidden'));
 check('music playing after interaction', await ev('__chainlyMusic.playing===true'));
 check('notes scheduled >10', await ev('__chainlyMusic.stats.notesScheduled') > 10, String(await ev('__chainlyMusic.stats.notesScheduled')));
@@ -56,8 +61,8 @@ await ev('document.getElementById("musicPlayBtn").click()');
 await sleep(500);
 check('resume works', await ev('__chainlyMusic.playing===true'));
 // Ducking saat balapan + master mute
-await ev('document.getElementById("musicBtn").click()');
-await ev('document.getElementById("startBtn").click()');
+await realClick('musicBtn');
+await ev('document.querySelector("[data-hub-play=racing]").click()'); await sleep(300); await ev('document.getElementById("startBtn").click()');
 await sleep(800);
 check('race playing', await ev('__game.mode') === 'playing');
 check('ducking race 0.55', await ev('__chainlyMusic.duck') === 0.55, String(await ev('__chainlyMusic.duck')));
@@ -73,8 +78,8 @@ await sleep(1600);
 check('minigames music module', await ev('!!window.__chainlyMusic'));
 check('minigames credit', (await ev('document.body.textContent')).includes('public domain'));
 check('minigames prefs shared (Jingle Bells)', (await ev('document.getElementById("musicSongTitle").textContent')).includes('Jingle Bells'));
-await ev('document.getElementById("musicBtn").click()');
-await sleep(1200);
+await realClick('musicBtn');
+for (let i = 0; i < 12 && (await ev('__chainlyMusic.stats.notesScheduled')) <= 5; i++) await sleep(500);
 check('minigames music playing', await ev('__chainlyMusic.playing===true'));
 check('minigames notes scheduled', await ev('__chainlyMusic.stats.notesScheduled') > 5, String(await ev('__chainlyMusic.stats.notesScheduled')));
 await shot('music-minigames-mobile.png');
