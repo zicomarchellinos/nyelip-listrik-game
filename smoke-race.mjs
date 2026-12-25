@@ -41,7 +41,7 @@ check('title Chainly Games', (await ev('document.title')).includes('Chainly Game
 check('menu brand ChainlyRacing', (await ev('document.querySelector(".brand").textContent')).includes('Chainly'));
 await sleep(1000);
 check('loading dismissed to hub', await ev('!document.getElementById("loading") && !document.getElementById("hub").hidden'));
-check('hub list 5 games', await ev('document.querySelectorAll("[data-hub-card]").length') === 5);
+check('hub list 13 games', await ev('document.querySelectorAll("[data-hub-card]").length') === 13);
 await ev('document.querySelector("[data-hub-play=racing]").click()'); await sleep(400);
 check('hub -> racing menu', await ev('!document.getElementById("menu").hidden && document.getElementById("hub").hidden'));
 check('no survival UI', await ev('!document.getElementById("modeSurvivalBtn") && !document.getElementById("survivalHud") && !document.getElementById("survivalPad") && !document.body.textContent.includes("Mode Survival")'));
@@ -233,7 +233,7 @@ const verTest = await ev(`(async () => {
 })()`);
 check('version newer clears+reloads', verTest.update && verTest.badge && String(verTest.reloaded).includes('test-new-build'), JSON.stringify(verTest));
 check('version fetch fail message', verTest.err && verTest.failToast.includes('Gagal cek versi'), verTest.failToast);
-check('app version 3.0.0', await ev('__game.appVersion==="3.0.0"'));
+check('app version 4.0.0', await ev('__game.appVersion==="4.0.0"'));
 
 console.log(`\nTOTAL ${pass} PASS / ${fail} FAIL`);
 console.log('ERRORS:', errs.length ? errs.join('\n') : '(tidak ada)');

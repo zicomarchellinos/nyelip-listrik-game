@@ -25,7 +25,7 @@ async function shot(name){ const r=await send('Page.captureScreenshot',{format:'
 await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
 await send('Page.navigate',{url:base});
 await sleep(1200);
-check('hub 4 cards', await ev('document.querySelectorAll(".card").length')===4);
+check('hub 12 cards', await ev('document.querySelectorAll(".card").length')===12);
 check('back to racing link', await ev('document.getElementById("backRacing").getAttribute("href")')==='../');
 check('fps+net pills', await ev('!!document.getElementById("fps") && document.getElementById("net").textContent.length>0'), await ev('document.getElementById("fps").textContent+"fps "+document.getElementById("net").textContent'));
 await shot('shot-hub.png');
@@ -85,7 +85,7 @@ check('word wrong loses life', w2.lives===2, JSON.stringify(w2));
 await shot('shot-word.png');
 // back to hub + high score persisted
 await ev('__santaMini.closeGame()'); await sleep(300);
-check('back hub cards', await ev('document.querySelectorAll(".card").length')===4);
+check('back hub cards', await ev('document.querySelectorAll(".card").length')===12);
 check('high score saved', await ev('__santaMini.best("word")')>0, 'best word='+await ev('__santaMini.best("word")'));
 // mobile viewport
 await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});

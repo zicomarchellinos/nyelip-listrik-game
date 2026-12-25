@@ -462,10 +462,28 @@ const HUB_GAMES = [
     desc: 'Pinball ornamen Natal: bumper, target hadiah, multibola, dan pengali skor sampai ×5.' },
   { id: 'word', ico: '📚', title: 'Lawan Kata Natal', cat: 'kata', tag: '🔤 Kata', href: 'minigames/#kata',
     desc: 'Adu cepat 80 pasang lawan kata Bahasa Indonesia. Streak combo, timer, dan 3 nyawa.' },
+  { id: 'match', ico: '🧩', title: 'Santa Puzzle Match', cat: 'puzzle', tag: '🧩 Puzzle', href: 'minigames/#match',
+    desc: 'Match-3 ornamen Natal: tukar, ledakkan garis 3+, combo berantai, capai target sebelum langkah habis!' },
+  { id: 'snake', ico: '🦌', title: 'Rusa Snake', cat: 'arcade', tag: '🕹️ Arcade', href: 'minigames/#snake',
+    desc: 'Rusa menarik kereta hadiah yang makin panjang. Makan kue, tangkap bintang emas, jangan menabrak!' },
+  { id: 'breaker', ico: '🧱', title: 'Santa Breaker', cat: 'arcade', tag: '🕹️ Arcade', href: 'minigames/#breaker',
+    desc: 'Brick breaker bola salju: pecahkan balok hadiah, tangkap power-up papan lebar, multibola & laser bintang.' },
+  { id: 'tangkap', ico: '🎯', title: 'Tangkap Hadiah', cat: 'arcade', tag: '🕹️ Arcade', href: 'minigames/#tangkap',
+    desc: 'Tangkap hadiah, kue & bintang yang jatuh dengan karung Santa. Hindari batu bara dan bom!' },
+  { id: 'memory', ico: '🃏', title: 'Memory Card Natal', cat: 'puzzle', tag: '🧩 Puzzle', href: 'minigames/#memory',
+    desc: 'Buka pasangan kartu gambar Natal yang sama. Papannya makin besar tiap level!' },
+  { id: 'shooter', ico: '🚀', title: 'Santa Space Shooter', cat: 'aksi', tag: '🚀 Aksi', href: 'minigames/#shooter',
+    desc: 'Tembak meteor & awan badai di luar angkasa, kalahkan Boss Awan Badai tiap 5 gelombang!' },
+  { id: 'runner', ico: '🏃', title: 'Santa Runner', cat: 'aksi', tag: '🚀 Aksi', href: 'minigames/#runner',
+    desc: 'Endless runner di atap bersalju: lompat, lompat ganda, meluncur, kumpulkan koin sejauh mungkin!' },
+  { id: 'catur', ico: '♟️', title: 'Catur Santa vs Elf', cat: 'strategi', tag: '♟️ Strategi', href: 'minigames/#catur',
+    desc: 'Catur aturan lengkap melawan AI Elf: rokade, en passant, promosi, skakmat. Tiga tingkat kesulitan!' },
 ];
 const HUB_CATS = [
   { id: 'semua', label: '🎮 Semua' }, { id: 'balap', label: '🏁 Balap' },
-  { id: 'arcade', label: '🕹️ Arcade' }, { id: 'pinball', label: '🎱 Pinball' },
+  { id: 'arcade', label: '🕹️ Arcade' }, { id: 'puzzle', label: '🧩 Puzzle' },
+  { id: 'aksi', label: '🚀 Aksi' }, { id: 'strategi', label: '♟️ Strategi' },
+  { id: 'pinball', label: '🎱 Pinball' },
   { id: 'kata', label: '🔤 Kata' }, { id: 'favorit', label: '⭐ Favorit' },
 ];
 state.hubCat = 'semua'; state.hubQuery = '';
@@ -1310,8 +1328,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '3.0.0';
-const APP_BUILD = 'chainlygames-3.0.0-20261225';
+const APP_VERSION = '4.0.0';
+const APP_BUILD = 'chainlygames-4.0.0-20261225';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.

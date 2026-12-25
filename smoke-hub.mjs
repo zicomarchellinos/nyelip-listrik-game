@@ -1,4 +1,4 @@
-// Smoke test Chainly Games super-app hub v3.0.0.
+// Smoke test Chainly Games super-app hub v4.0.0.
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 const base = process.argv[2] || 'http://localhost:5178/';
@@ -35,9 +35,9 @@ await send('Page.reload'); await waitReady();
 check('hub visible after loading', await ev('!document.getElementById("hub").hidden && document.getElementById("menu").hidden'));
 check('title Chainly Games', (await ev('document.title')).includes('Chainly Games'), await ev('document.title'));
 check('brand Chainly Games', (await ev('document.querySelector(".brand").textContent')).includes('Games'));
-check('list 5 games', await ev('document.querySelectorAll("[data-hub-card]").length') === 5);
+check('list 13 games', await ev('document.querySelectorAll("[data-hub-card]").length') === 13);
 check('featured racing card', await ev('!!document.querySelector("[data-hub-card=racing].featured")'));
-check('version 3.0.0', await ev('__game.appVersion') === '3.0.0', await ev('__game.appVersion'));
+check('version 4.0.0', await ev('__game.appVersion') === '4.0.0', await ev('__game.appVersion'));
 check('FPS pill present', /FPS/.test(await ev('document.getElementById("fpsVal").textContent')));
 check('auth url ok', (await ev('window.__nyelipAuthUrl("login")')).includes('authorize=nyelip-listrik'));
 await shot('hub-desktop.png');

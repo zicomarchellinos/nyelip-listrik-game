@@ -1,6 +1,6 @@
 {
-  "version": "3.0.0",
-  "buildId": "chainlygames-3.0.0-20261225",
+  "version": "4.0.0",
+  "buildId": "chainlygames-4.0.0-20261225",
   "releasedAt": "2026-12-25",
-  "notes": "Chainly Games super app: halaman utama baru dengan list game (ChainlyRacing + Santa Maze, Santa Terbang, Santa Pinball, Lawan Kata Natal), pencarian & kategori, favorit, terakhir dimainkan, tab bar mobile. Deep-link #racing dan minigames/#maze/#terbang/#pinball/#kata. Musik Natal public domain, FPS+koneksi, Cek Versi tetap ada."
+  "notes": "8 game Santa baru di Chainly Games (total 13 game): Santa Puzzle Match, Rusa Snake, Santa Breaker, Tangkap Hadiah, Memory Card Natal, Santa Space Shooter, Santa Runner, dan Catur Santa vs Elf (aturan lengkap + AI). Kategori Puzzle/Aksi/Strategi, deep-link minigames/#match #snake #breaker #tangkap #memory #shooter #runner #catur."
 }

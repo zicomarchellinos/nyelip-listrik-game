@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#071a33">
-<title>🎅 Mini Games Santa — Chainly Games</title>
-<meta name="description" content="Empat mini game tema Santa Claus dalam satu link Chainly Games: Santa Maze, Santa Terbang, Santa Pinball, dan Lawan Kata Natal.">
+<title>🎅 12 Mini Games Santa — Chainly Games</title>
+<meta name="description" content="Dua belas mini game tema Santa Claus dalam satu link Chainly Games: Santa Maze, Santa Terbang, Santa Pinball, Lawan Kata Natal, Santa Puzzle Match, Rusa Snake, Santa Breaker, Tangkap Hadiah, Memory Card Natal, Santa Space Shooter, Santa Runner, dan Catur Santa vs Elf.">
 <style>
 :root{--navy:#071a33;--navy2:#0b2a52;--red:#d92b3a;--green:#12805c;--gold:#ffc94d;--ice:#eaf6ff;--muted:#b9d4ea;--card:rgba(255,255,255,.96)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -118,7 +118,7 @@ canvas.game{display:block;width:100%;height:auto;touch-action:none}
     <div class="hero">
       <span class="santa" aria-hidden="true">🎅</span>
       <h1>Mini Games <span class="r">Santa</span> <span class="g">Claus</span> 🎄</h1>
-      <p>Empat mini game Natal dalam satu link yang sama dengan Chainly Games & ChainlyRacing. Kumpulkan hadiah di labirin, terbang melewati cerobong, main pinball ornamen, dan adu lawan kata. Skor terbaikmu tersimpan di perangkat ini.</p>
+      <p>Dua belas mini game Natal dalam satu link yang sama dengan Chainly Games & ChainlyRacing: labirin, terbang, pinball, lawan kata, puzzle match-3, snake rusa, brick breaker, tangkap hadiah, memory card, space shooter, runner, dan catur lawan Elf. Skor terbaikmu tersimpan di perangkat ini.</p>
       <div class="garland" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </div>
     <section class="cards" id="cards"></section>
@@ -217,11 +217,15 @@ function openGame(id){
  if(location.hash!=="#"+GAME_TO_HASH[id])history.replaceState(null,"",location.pathname+location.search+"#"+GAME_TO_HASH[id]);
  $("hubView").style.display="none";$("gameView").style.display="block";
  const g=GAMES.find(x=>x.id===id);$("gameTitle").textContent=g.ico+" "+g.title;$("hint").textContent=g.hint;
- $("pad").className="pad"+((id==="maze"||id==="flap")?" on":"");
- $("padAction").style.display=id==="flap"?"":"none";document.querySelector(".dpad").style.display=id==="maze"?"grid":"none";$("pad").style.justifyContent=id==="flap"?"center":"space-between";
+ $("pad").className="pad"+((id==="maze"||id==="flap"||id==="snake"||id==="runner")?" on":"");
+ $("padAction").style.display=(id==="flap"||id==="runner")?"":"none";
+ $("padAction").textContent=id==="runner"?"🏃 Lompat":"🎁 Terbang";
+ document.querySelector(".dpad").style.display=(id==="maze"||id==="snake")?"grid":"none";
+ $("pad").style.justifyContent=(id==="flap"||id==="runner")?"center":"space-between";
  $("flippers").className="flippers"+(id==="pinball"?" on":"");
  $("wordStage").style.display=id==="word"?"block":"none";
- cv.style.display=id==="word"?"none":"block";
+ document.querySelectorAll(".g2stage").forEach(el=>el.classList.remove("on"));
+ cv.style.display=(id==="word"||id==="memory"||id==="catur")?"none":"block";
  $("pauseBtn").textContent="⏸ Jeda";
  engines[id].setup();
  scrollTo({top:0,behavior:reduced?"auto":"smooth"});
@@ -756,6 +760,7 @@ addEventListener("hashchange",()=>{const h=(location.hash||"").replace("#","").t
 window.__santaMini={openGame,closeGame,engines,get current(){return current},get state(){return state},best};
 </script>
 
+<script src="games2.js"></script>
 <script type="module">
 import { ChristmasMusic } from '../src/music.js';
 const music = new ChristmasMusic();

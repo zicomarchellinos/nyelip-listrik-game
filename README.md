@@ -1,6 +1,6 @@
 # Chainly Games 🎄🎮 Super App Game Chainly
 
-Halaman utama **Chainly Games** (v3.0.0): hero + list game di bawahnya — 🏁 **ChainlyRacing** (unggulan) dan 4 Mini Games Santa (🎁 Santa Maze, 🦌 Santa Terbang, 🔮 Santa Pinball, 📚 Lawan Kata Natal). Ada pencarian, filter kategori (Balap/Arcade/Pinball/Kata/Favorit), ⭐ favorit, "terakhir dimainkan", skor terbaik per game, tab bar mobile (Beranda/Game/Leaderboard/Profil), login ChainlySSO, musik Natal public domain, FPS+koneksi, dan tombol Cek Versi — semua dalam satu link. Deep-link: `#racing`, `minigames/#maze`, `minigames/#terbang`, `minigames/#pinball`, `minigames/#kata`.
+Halaman utama **Chainly Games** (v4.0.0): hero + list **13 game** di bawahnya — 🏁 **ChainlyRacing** (unggulan) dan 12 Mini Games Santa (🎁 Santa Maze, 🦌 Santa Terbang, 🔮 Santa Pinball, 📚 Lawan Kata Natal, 🧩 Santa Puzzle Match, 🦌 Rusa Snake, 🧱 Santa Breaker, 🎯 Tangkap Hadiah, 🃏 Memory Card Natal, 🚀 Santa Space Shooter, 🏃 Santa Runner, ♟️ Catur Santa vs Elf). Ada pencarian, filter kategori (Balap/Arcade/Puzzle/Aksi/Strategi/Pinball/Kata/Favorit), ⭐ favorit, "terakhir dimainkan", skor terbaik per game, tab bar mobile (Beranda/Game/Leaderboard/Profil), login ChainlySSO, musik Natal public domain, FPS+koneksi, dan tombol Cek Versi — semua dalam satu link. Deep-link: `#racing`, `minigames/#maze`, `#terbang`, `#pinball`, `#kata`, `#match`, `#snake`, `#breaker`, `#tangkap`, `#memory`, `#shooter`, `#runner`, `#catur`.
 
 ## ChainlyRacing 🎄🏁⚡
 
