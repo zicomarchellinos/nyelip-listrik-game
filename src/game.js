@@ -8,6 +8,9 @@ const canvas = $('game'), ctx = canvas.getContext('2d');
 const audio = new GameAudio();
 const LANES = [-1.125, -0.375, 0.375, 1.125];
 const HIGH_KEY = 'nyelipListrikHighScore';
+const PAD_KEY = 'nyelipListrikController';
+const padPref = localStorage.getItem(PAD_KEY);
+const padDefaultOn = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 820;
 
 const state = {
   mode: 'menu', // menu | playing | paused | over
@@ -18,6 +21,7 @@ const state = {
   traffic: [], pickups: [], spawnIn: 30, pickupIn: 500,
   invuln: 0, shake: 0, checkpointIdx: 0, startedAt: 0, elapsed: 0, runId: null, submitted: false,
   keys: {}, touch: { left: false, right: false, gas: false, brake: false },
+  controllerOn: padPref === null ? padDefaultOn : padPref === 'on',
   reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   high: Number(localStorage.getItem(HIGH_KEY) || 0),
 };
@@ -155,6 +159,25 @@ function handleAuthReturn() {
 }
 window.__nyelipAuthUrl = authUrl; // buat smoke test
 
+// ---------- Controller layar 🎮 ----------
+function buzz(pattern) {
+  if (!audio.enabled) return;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try { if (navigator.vibrate) navigator.vibrate(pattern); } catch { /* abaikan */ }
+}
+const padPointers = { left: new Set(), right: new Set(), gas: new Set(), brake: new Set() };
+function clearPad() {
+  for (const k of Object.keys(padPointers)) { padPointers[k].clear(); state.touch[k] = false; }
+  document.querySelectorAll('#controller .pad-btn.on').forEach((el) => el.classList.remove('on'));
+}
+function updateController() {
+  $('controller').hidden = !(state.mode === 'playing' && state.controllerOn);
+  const btn = $('padBtn');
+  btn.setAttribute('aria-pressed', state.controllerOn ? 'true' : 'false');
+  btn.classList.toggle('off', !state.controllerOn);
+  btn.title = state.controllerOn ? 'Sembunyikan controller layar' : 'Tampilkan controller layar';
+}
+
 // ---------- Alur game ----------
 function reset() {
   Object.assign(state, {
@@ -173,7 +196,7 @@ function start() {
   reset();
   state.mode = 'playing';
   $('menu').hidden = true; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
-  $('hud').hidden = false; $('touch').hidden = false; $('pauseBtn').hidden = false;
+  $('hud').hidden = false; $('pauseBtn').hidden = false; updateController();
   showBanner(`🎄 ${CHECKPOINTS[0].name} — gas Natal ke Pasar Rebo! 🎅`);
   audio.bells();
   updateHud();
@@ -181,16 +204,16 @@ function start() {
 function toMenu() {
   state.mode = 'menu'; state.speed = 0;
   $('menu').hidden = false; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
-  $('hud').hidden = true; $('touch').hidden = true; $('pauseBtn').hidden = true;
+  $('hud').hidden = true; $('pauseBtn').hidden = true; clearPad(); updateController();
   audio.setSpeed(0, false); buildMenu(); renderAccount();
 }
 function pause(on) {
   if (on && state.mode === 'playing') {
     state.mode = 'paused';
     $('pauseInfo').textContent = `${state.vehicle.name} · skor ${Math.floor(state.score).toLocaleString('id-ID')} · baterai ${Math.round(state.battery)}% · ${checkpointName()}`;
-    $('pauseOverlay').hidden = false; audio.setSpeed(0, false);
+    $('pauseOverlay').hidden = false; audio.setSpeed(0, false); clearPad(); updateController();
   } else if (!on && state.mode === 'paused') {
-    state.mode = 'playing'; $('pauseOverlay').hidden = true;
+    state.mode = 'playing'; $('pauseOverlay').hidden = true; updateController();
   }
 }
 function gameOver(title, text) {
@@ -210,7 +233,7 @@ function gameOver(title, text) {
     [`${mins}:${String(secs).padStart(2, '0')}`, 'WAKTU'],
     [`${Math.round(state.battery)}%`, 'SISA BATERAI'],
   ].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
-  $('overOverlay').hidden = false; $('touch').hidden = true; $('pauseBtn').hidden = true;
+  $('overOverlay').hidden = false; $('pauseBtn').hidden = true; clearPad(); updateController();
   audio.setSpeed(0, false);
   handleRunScore(final);
   renderAccount();
@@ -334,7 +357,7 @@ function update(dt) {
       state.health -= 1; state.combo = 0; state.invuln = 1.6; state.shake = 1;
       state.speed = Math.min(state.speed, t.speed * 0.55);
       state.playerX += (state.playerX < t.x ? -0.32 : 0.32);
-      audio.crash();
+      audio.crash(); buzz([70, 40, 70]);
       if (state.health <= 0) {
         return gameOver('💥 Bodi penyok total!', `Senggolan terakhir di ${checkpointName()}. Topi Santanya miring, motor listriknya masuk bengkel dulu, ya. 🎄`);
       }
@@ -406,19 +429,48 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
 
-function bindTouch(id, key) {
+// Multi-touch sejati: tiap tombol melacak pointerId-nya sendiri, jadi
+// belok + gas bisa ditahan barengan pakai dua jempol.
+function bindPad(id, key) {
   const el = $(id);
-  const on = (e) => { e.preventDefault(); state.touch[key] = true; el.classList.add('on'); };
-  const off = (e) => { e.preventDefault(); state.touch[key] = false; el.classList.remove('on'); };
-  el.addEventListener('pointerdown', on);
-  el.addEventListener('pointerup', off);
-  el.addEventListener('pointercancel', off);
-  el.addEventListener('pointerleave', off);
+  const pointers = padPointers[key];
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    audio.ensure();
+    try { el.setPointerCapture(e.pointerId); } catch { /* abaikan */ }
+    pointers.add(e.pointerId);
+    state.touch[key] = true;
+    el.classList.add('on');
+    buzz(12);
+  });
+  const release = (e) => {
+    if (!pointers.delete(e.pointerId)) return;
+    if (pointers.size === 0) { state.touch[key] = false; el.classList.remove('on'); }
+  };
+  el.addEventListener('pointerup', release);
+  el.addEventListener('pointercancel', release);
+  el.addEventListener('lostpointercapture', release);
   el.addEventListener('contextmenu', (e) => e.preventDefault());
 }
-bindTouch('btnLeft', 'left'); bindTouch('btnRight', 'right');
-bindTouch('btnGas', 'gas'); bindTouch('btnBrake', 'brake');
-$('btnHorn').addEventListener('click', () => { audio.ensure(); audio.horn(); });
+bindPad('btnLeft', 'left'); bindPad('btnRight', 'right');
+bindPad('btnGas', 'gas'); bindPad('btnBrake', 'brake');
+$('btnHorn').addEventListener('pointerdown', (e) => {
+  e.preventDefault(); audio.ensure(); audio.horn(); buzz(25);
+  $('btnHorn').classList.add('on');
+});
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  $('btnHorn').addEventListener(t, () => $('btnHorn').classList.remove('on'));
+$('btnHorn').addEventListener('contextmenu', (e) => e.preventDefault());
+$('btnPauseCtl').addEventListener('click', () => { if (state.mode === 'playing') pause(true); });
+$('padBtn').addEventListener('click', () => {
+  state.controllerOn = !state.controllerOn;
+  localStorage.setItem(PAD_KEY, state.controllerOn ? 'on' : 'off');
+  if (!state.controllerOn) clearPad();
+  updateController();
+  toast(state.controllerOn
+    ? '🎮 Controller layar ditampilkan — tahan ◀ ▶ dan GAS barengan!'
+    : '🎮 Controller layar disembunyikan. Keyboard & geser jari tetap jalan.');
+});
 
 // Geser jari di layar buat belok
 let swipeX = null;
@@ -452,6 +504,7 @@ window.addEventListener('storage', (e) => {
 
 // ---------- Boot ----------
 resize();
+updateController();
 buildMenu();
 renderAccount();
 handleAuthReturn();

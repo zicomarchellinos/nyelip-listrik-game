@@ -117,21 +117,6 @@ body{
 #overStats b{display:block;font-size:20px}
 #overStats span{font-size:11px;font-weight:900;letter-spacing:1px;color:#64748b}
 
-#touch{
-  flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;
-  padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--navy);z-index:20;
-}
-#touch[hidden]{display:none}
-.touch-side{display:flex;gap:10px}
-#touch button{
-  font:inherit;font-weight:1000;color:#fff;background:rgba(255,255,255,.13);
-  border:1.5px solid rgba(182,255,60,.65);border-radius:16px;min-width:64px;height:58px;
-  font-size:20px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
-}
-#touch button.on{background:var(--lime);color:var(--navy)}
-#btnGas{background:#65a30d;border-color:var(--lime);padding:0 18px}
-#btnBrake{background:#991b1b;border-color:#fca5a5;padding:0 14px;font-size:16px}
-#btnHorn{min-width:54px}
 #footbar{
   flex:0 0 var(--foot-h);height:var(--foot-h);display:flex;align-items:center;justify-content:center;
   background:#081636;color:#a5b4fc;font-size:12px;padding:0 10px;text-align:center;
@@ -144,10 +129,6 @@ body{
   #banner{top:31%;font-size:14px;padding:7px 12px}
   #vehicleGrid{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
   #footbar{display:none}
-}
-@media (min-width:900px) and (pointer:fine){
-  /* Di desktop tombol sentuh tetap bisa dipakai mouse, tapi lebih ramping */
-  #touch button{height:48px}
 }
 
 /* ===== Edisi Natal 🎄 ===== */
@@ -178,15 +159,6 @@ body{
 .hud-box{border-color:rgba(245,179,1,.65)}
 #speedo{border-color:var(--xmas-gold)}
 .panel{border-top:10px solid var(--xmas-green);outline:3px solid var(--xmas-gold);outline-offset:-13px}
-#touch button{border-color:rgba(245,179,1,.7)}
-#btnGas{background:var(--xmas-green);border-color:#2ed573}
-#footbar{background:#2a0a10;color:#fecdd3}
-@media (max-width:560px){.brand-xmas{display:none}}
-@media (prefers-reduced-motion:reduce){
-  .load-bolt{animation:none}
-  #popup.show{animation:none;opacity:1}
-  .card{transition:none}
-}
 
 /* ===== Akun ChainlySSO + Leaderboard ===== */
 #accountBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:14px auto 4px;max-width:640px}
@@ -227,3 +199,91 @@ body{
 .lb-panel{margin-top:4vh}
 #lbCloseBtn{background:var(--xmas-red);color:#fff;border:0;border-radius:999px;padding:13px;font:inherit;font-weight:1000;cursor:pointer;box-shadow:0 5px 0 #7f1220}
 @media (max-width:560px){.lb-table th:last-child,.lb-table td:last-child{display:none}}
+
+/* ===== 🎮 Controller layar (gamepad overlay) ===== */
+#padBtn.off{opacity:.45;filter:grayscale(1)}
+#controller{
+  position:absolute;left:0;right:0;bottom:0;z-index:12;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:8px;
+  padding:10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  pointer-events:none;touch-action:none;
+}
+#controller[hidden]{display:none}
+.pad-cluster{
+  pointer-events:none;border-radius:26px;padding:8px 10px 10px;
+  background:rgba(8,22,54,.42);border:1.5px solid rgba(245,179,1,.55);
+  box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  position:relative;
+}
+.pad-cluster::before{content:"";position:absolute;top:-4px;left:14px;right:14px;height:8px;border-radius:99px;
+  background-image:
+    radial-gradient(circle 3px at 6px 4px,#ff4757 98%,transparent),
+    radial-gradient(circle 3px at 30px 4px,#ffd32a 98%,transparent),
+    radial-gradient(circle 3px at 54px 4px,#2ed573 98%,transparent),
+    radial-gradient(circle 3px at 78px 4px,#54a0ff 98%,transparent);
+  background-size:96px 8px;background-repeat:repeat-x}
+.pad-label{display:block;text-align:center;font-size:10px;font-weight:1000;letter-spacing:2px;
+  color:#ffd32a;text-shadow:0 1px 3px rgba(0,0,0,.8);margin:2px 0 7px}
+.pad-row{display:flex;gap:10px;align-items:flex-end}
+.pad-btn{
+  pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;font:inherit;color:#fff;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border-radius:50%;border:2px solid rgba(255,255,255,.55);
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.38),rgba(11,31,74,.72) 62%);
+  box-shadow:0 6px 0 rgba(0,0,0,.45),0 10px 20px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.45);
+  transition:transform .06s,box-shadow .06s,background .06s;
+}
+.pad-btn .pad-icon{font-size:24px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.pad-btn .pad-text{font-size:10px;font-weight:1000;letter-spacing:1.2px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.pad-btn.steer{width:70px;height:70px;border-color:rgba(245,179,1,.85)}
+.pad-btn.steer .pad-icon{font-size:28px;color:#ffd32a}
+.pad-btn.gas{width:86px;height:86px;border-color:#2ed573;
+  background:radial-gradient(circle at 32% 28%,#7bf1a8,#0e7a3d 62%,#084d26)}
+.pad-btn.gas .pad-icon{font-size:30px}
+.pad-btn.gas .pad-text{font-size:14px}
+.pad-btn.brake{width:64px;height:64px;border-color:#fca5a5;
+  background:radial-gradient(circle at 32% 28%,#ff8fa3,#c81e2b 62%,#7f1220)}
+.pad-btn.horn{width:54px;height:54px;border-color:rgba(245,179,1,.8);
+  background:radial-gradient(circle at 32% 28%,#ffe29a,#b45309 65%,#7c2d12)}
+.pad-btn.horn .pad-icon{font-size:20px}
+.pad-btn.horn .pad-text{font-size:8px;letter-spacing:.6px}
+.pad-pause{width:52px;height:52px;flex:0 0 auto;margin-bottom:6px;border-color:rgba(255,255,255,.5)}
+.pad-pause .pad-icon{font-size:17px}
+.pad-pause .pad-text{font-size:8px}
+.pad-btn.on{
+  transform:scale(.92) translateY(3px);
+  box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 0 3px rgba(255,211,42,.85),0 0 26px rgba(255,211,42,.95),inset 0 2px 8px rgba(0,0,0,.45);
+  filter:brightness(1.35) saturate(1.2);
+}
+@media (max-width:560px){
+  #controller{padding:8px calc(6px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(6px + env(safe-area-inset-left));gap:4px}
+  .pad-cluster{padding:6px 6px 8px;border-radius:22px}
+  .pad-row{gap:5px}
+  .pad-btn.steer{width:54px;height:54px}
+  .pad-btn.steer .pad-icon{font-size:22px}
+  .pad-btn.gas{width:68px;height:68px}
+  .pad-btn.brake{width:50px;height:50px}
+  .pad-btn.horn{width:42px;height:42px}
+  .pad-btn.horn .pad-text{display:none}
+  .pad-pause{width:40px;height:40px}
+  .pad-label{font-size:9px;margin-bottom:5px}
+}
+@media (max-height:500px){
+  /* landscape HP: controller lebih ramping biar jalan tetap kelihatan */
+  .pad-btn.steer{width:56px;height:56px}
+  .pad-btn.gas{width:68px;height:68px}
+  .pad-btn.brake{width:52px;height:52px}
+  .pad-btn.horn{width:44px;height:44px}
+  .pad-pause{width:42px;height:42px}
+  .pad-label{display:none}
+  .pad-cluster{padding:6px 8px}
+}
+@media (min-width:900px){
+  .pad-btn.steer{width:82px;height:82px}
+  .pad-btn.gas{width:98px;height:98px}
+  .pad-btn.brake{width:72px;height:72px}
+  .pad-btn.horn{width:60px;height:60px}
+}
+@media (prefers-reduced-motion:reduce){.pad-btn{transition:none}}

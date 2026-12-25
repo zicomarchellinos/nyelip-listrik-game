@@ -24,6 +24,7 @@
   <div class="brand"><span class="bolt">🎄</span> NYELIP <em>LISTRIK!</em> <span class="brand-xmas">Edisi Natal</span></div>
   <div class="top-actions">
     <span id="highScore" title="Skor tertinggi">🏆 0</span>
+    <button id="padBtn" type="button" aria-label="Tampil/sembunyi controller layar" aria-pressed="true" title="Controller layar">🎮</button>
     <button id="soundBtn" type="button" aria-label="Suara nyala/mati">🔊</button>
     <button id="pauseBtn" type="button" aria-label="Jeda" hidden>⏸</button>
   </div>
@@ -66,7 +67,7 @@
       <h2>Pilih motor listrik Edisi Natalmu 🎅</h2>
       <div id="vehicleGrid" role="listbox" aria-label="Pilihan motor listrik"></div>
       <button id="startBtn" type="button">GAS NATAL! 🎄⚡</button>
-      <p class="controls-hint">⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · Spasi klakson · P jeda<br>📱 Tombol sentuh atau geser jari di layar</p>
+      <p class="controls-hint">🎮 Controller layar: tahan <b>◀ ▶</b> buat belok, <b>GAS</b>/<b>REM</b> di kanan — bisa ditekan barengan pakai dua jempol. Tombol 🎮 di atas buat tampil/sembunyi controller.<br>⌨️ ← → / A D belok · ↑ / W gas · ↓ / S rem · Spasi klakson · P jeda · atau geser jari di layar</p>
     </div>
   </section>
 
@@ -106,21 +107,28 @@
     </div>
   </section>
   <div id="toast" aria-live="polite" hidden></div>
+<nav id="controller" hidden aria-label="Controller layar">
+    <div class="pad-cluster pad-left">
+      <span class="pad-label">🎄 KEMUDI</span>
+      <div class="pad-row">
+        <button id="btnLeft" type="button" class="pad-btn steer" aria-label="Belok kiri"><span class="pad-icon">◀</span><span class="pad-text">KIRI</span></button>
+        <button id="btnRight" type="button" class="pad-btn steer" aria-label="Belok kanan"><span class="pad-icon">▶</span><span class="pad-text">KANAN</span></button>
+      </div>
+    </div>
+    <button id="btnPauseCtl" type="button" class="pad-btn pad-pause" aria-label="Jeda"><span class="pad-icon">⏸</span><span class="pad-text">JEDA</span></button>
+    <div class="pad-cluster pad-right">
+      <span class="pad-label">PEDAL 🎁</span>
+      <div class="pad-row pedals">
+        <button id="btnHorn" type="button" class="pad-btn horn" aria-label="Klakson"><span class="pad-icon">📣</span><span class="pad-text">KLAKSON</span></button>
+        <button id="btnBrake" type="button" class="pad-btn brake" aria-label="Rem"><span class="pad-icon">🛑</span><span class="pad-text">REM</span></button>
+        <button id="btnGas" type="button" class="pad-btn gas" aria-label="Gas"><span class="pad-icon">⚡</span><span class="pad-text">GAS</span></button>
+      </div>
+    </div>
+  </nav>
 </main>
 
-<nav id="touch" hidden aria-label="Kontrol sentuh">
-  <div class="touch-side">
-    <button id="btnLeft" type="button" aria-label="Belok kiri">◀</button>
-    <button id="btnRight" type="button" aria-label="Belok kanan">▶</button>
-  </div>
-  <button id="btnHorn" type="button" aria-label="Klakson">📣</button>
-  <div class="touch-side">
-    <button id="btnBrake" type="button" aria-label="Rem">REM</button>
-    <button id="btnGas" type="button" aria-label="Gas">GAS</button>
-  </div>
-</nav>
 
-<footer id="footbar">🎄 Edisi Natal · motor listrik saja · login ChainlySSO · leaderboard per-perangkat</footer>
+<footer id="footbar">🎄 Edisi Natal · motor listrik saja · login ChainlySSO · leaderboard per-perangkat · 🎮 controller layar</footer>
 <script type="module" src="src/game.js"></script>
 </body>
 </html>

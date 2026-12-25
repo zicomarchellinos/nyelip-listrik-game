@@ -21,13 +21,15 @@ Checkpoint rute: Lebak Bulus → Fatmawati → Cilandak → Ampera → Ragunan �
 
 ## Kontrol
 
-| Aksi | Keyboard | Sentuh |
+| Aksi | Keyboard | 🎮 Controller layar |
 | --- | --- | --- |
-| Belok | ← → atau A / D | Tombol ◀ ▶ atau geser jari |
-| Gas | ↑ atau W | Tombol GAS |
-| Rem | ↓ atau S | Tombol REM |
-| Klakson | Spasi | Tombol 📣 |
-| Jeda | P / Esc | Tombol ⏸ |
+| Belok | ← → atau A / D | Tahan ◀ KIRI / ▶ KANAN (kiri bawah) atau geser jari |
+| Gas | ↑ atau W | Tahan ⚡ GAS hijau besar (kanan bawah) |
+| Rem | ↓ atau S | Tahan 🛑 REM merah |
+| Klakson | Spasi | 📣 KLAKSON |
+| Jeda | P / Esc | ⏸ JEDA di tengah bawah |
+
+Controller layar gaya gamepad muncul sebagai overlay saat main: kemudi di kiri, pedal di kanan, **multi-touch sejati** (belok + gas bisa ditahan barengan pakai dua jempol), getar halus saat ditekan/nabrak, dan tidak menutupi HUD. Default nyala di perangkat sentuh; tombol 🎮 di bar atas buat tampil/sembunyi (pilihan tersimpan di `localStorage`).
 
 ## Jalankan lokal
 
