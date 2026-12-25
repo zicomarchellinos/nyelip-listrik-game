@@ -1,6 +1,6 @@
 {
-  "version": "5.0.0",
-  "buildId": "chainlygames-5.0.0-20261225",
+  "version": "5.1.0",
+  "buildId": "chainlygames-5.1.0-20261225",
   "releasedAt": "2026-12-25",
-  "notes": "Game baru Santa Stumble Party: balapan rintangan pesta Natal 16 pembalap, 3 ronde kualifikasi, kostum Santa/Elf/Rusa/Snowman, online kode room peer-to-peer atau lawan bot. Total 14 game di Chainly Games."
+  "notes": "Santa Stumble Party dioptimasi biar ringan di HP: kualitas grafis Otomatis/Ringan/Sedang/Tinggi, resolusi render adaptif, sprite emoji, HUD hemat, AI bot bergiliran. Total 14 game di Chainly Games."
 }

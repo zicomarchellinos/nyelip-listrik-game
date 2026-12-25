@@ -1,4 +1,4 @@
-// Smoke test Santa Stumble Party v5.0.0
+// Smoke test Santa Stumble Party v5.1.0
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 const base = process.argv[2] || 'http://localhost:5178/';
@@ -32,11 +32,16 @@ await send('Page.navigate', { url: base });
 await sleep(3500);
 check('hub 14 games', await ev('document.querySelectorAll("[data-hub-card]").length') === 14, await ev('document.querySelectorAll("[data-hub-card]").length'));
 check('stumble card', await ev('!!document.querySelector("[data-hub-card=stumble]")'));
-check('version 5.0.0', await ev('window.__game && __game.appVersion') === '5.0.0', await ev('window.__game && __game.appVersion'));
+check('version 5.1.0', await ev('window.__game && __game.appVersion') === '5.1.0', await ev('window.__game && __game.appVersion'));
 // Stumble lobby
 await send('Page.navigate', { url: base + 'stumble/' });
 await sleep(1500);
 check('lobby visible', await ev('!document.getElementById("lobby").hidden'));
+check('quality select exists', await ev('!!document.getElementById("qualitySel")'));
+await ev('(()=>{const q=document.getElementById("qualitySel");q.value="ringan";q.dispatchEvent(new Event("change"));})()');
+check('quality ringan persists', await ev('localStorage.getItem("stumbleQuality")') === 'ringan');
+check('quality ringan DPR 1', await ev('__stumble.quality().dpr') === 1, await ev('JSON.stringify(__stumble.quality())'));
+await ev('__stumble.setQuality("auto")');
 check('costumes 4', await ev('document.querySelectorAll("#costumes .chip").length') === 4);
 await ev('document.querySelector("[data-costume=elf]").click()');
 check('costume select persists', await ev('localStorage.getItem("stumbleCostume")') === 'elf');
