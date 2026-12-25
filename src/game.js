@@ -1,6 +1,7 @@
 import { VEHICLES, CHECKPOINTS, ROUTE_METERS, TRAFFIC_TYPES, NEAR_MISS_TEXT } from './data.js';
 import { drawScene, drawTrafficVehicle, drawPickup, drawPlayer, drawSnow } from './render.js';
 import { GameAudio } from './audio.js';
+import { getSession, getProfilePhoto, authUrl, goLogin, logout, recordActivity, getLeaderboard, submitScore, myBest, savePending, takePending } from './account.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d');
@@ -15,7 +16,7 @@ const state = {
   time: 0, distance: 0, speed: 0, playerX: 0.375, lean: 0,
   battery: 100, health: 3, score: 0, combo: 0, bestCombo: 0, nearMisses: 0,
   traffic: [], pickups: [], spawnIn: 30, pickupIn: 500,
-  invuln: 0, shake: 0, checkpointIdx: 0, startedAt: 0, elapsed: 0,
+  invuln: 0, shake: 0, checkpointIdx: 0, startedAt: 0, elapsed: 0, runId: null, submitted: false,
   keys: {}, touch: { left: false, right: false, gas: false, brake: false },
   reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   high: Number(localStorage.getItem(HIGH_KEY) || 0),
@@ -65,6 +66,95 @@ function buildMenu() {
   });
 }
 
+// ---------- Akun ChainlySSO + Leaderboard ----------
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let toastTimer = 0;
+function toast(text) {
+  const el = $('toast'); el.textContent = text; el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 4200);
+}
+function renderAccount() {
+  const s = getSession();
+  const bar = $('accountBar');
+  if (s) {
+    const photo = getProfilePhoto();
+    const initial = esc((s.name || s.email).trim().charAt(0).toUpperCase());
+    bar.innerHTML = `<span class="account-chip">${photo ? `<img src="${esc(photo)}" alt="">` : `<span class="account-ava">${initial}</span>`}🎅 ${esc(s.name || s.email)}</span>
+      <span class="account-note">Skor masuk leaderboard atas nama ini</span>
+      <button type="button" class="acct-btn logout" id="logoutBtn">Keluar</button>`;
+    $('logoutBtn').addEventListener('click', () => { logout(); renderAccount(); toast('Sampai jumpa! Kamu sudah keluar dari ChainlySSO.'); });
+  } else {
+    bar.innerHTML = `<span class="account-note">Main sebagai tamu bisa, tapi login biar skormu masuk leaderboard:</span>
+      <button type="button" class="acct-btn" id="loginBtn">Masuk dengan ChainlySSO</button>
+      <button type="button" class="acct-btn register" id="registerBtn">Daftar</button>`;
+    $('loginBtn').addEventListener('click', () => goLogin('login'));
+    $('registerBtn').addEventListener('click', () => goLogin('register'));
+  }
+}
+function renderLeaderboard() {
+  const s = getSession();
+  const rows = getLeaderboard().slice(0, 20);
+  const medals = ['🥇', '🥈', '🥉'];
+  $('lbBody').innerHTML = rows.map((r, i) => {
+    const me = s && r.email === s.email;
+    return `<tr class="${me ? 'me' : ''}"><td>${medals[i] || i + 1}</td><td>${esc(r.name)}${me ? ' (kamu)' : ''}<br><small>${esc(r.checkpoint)}</small></td>
+      <td class="lb-score">${r.score.toLocaleString('id-ID')}</td>
+      <td>${(r.distance / 1000).toFixed(1).replace('.', ',')} km</td>
+      <td>${esc(r.motor)}</td><td>${esc(r.date)}</td></tr>`;
+  }).join('') || '<tr><td colspan="6">Belum ada skor. Jadilah yang pertama! 🎄</td></tr>';
+  const best = s ? myBest(s.email) : null;
+  $('lbMyBest').textContent = !s
+    ? 'Kamu main sebagai tamu — masuk dengan ChainlySSO biar skormu tercatat di sini.'
+    : best
+      ? `Skor terbaikmu: ${best.score.toLocaleString('id-ID')} · ${(best.distance / 1000).toFixed(1).replace('.', ',')} km · ${best.motor}`
+      : 'Belum ada skormu di leaderboard. Gas satu ronde! 🎄⚡';
+}
+function openLeaderboard() { renderLeaderboard(); $('leaderboardOverlay').hidden = false; }
+function handleRunScore(final) {
+  if (state.submitted || !state.runId) return;
+  state.submitted = true;
+  const entry = {
+    id: state.runId, score: final, distance: Math.round(state.distance),
+    checkpoint: checkpointName(), motor: state.vehicle.name,
+    date: new Date().toISOString().slice(0, 10),
+  };
+  const s = getSession();
+  const box = $('overAccount');
+  if (s) {
+    const { rank, duplicate } = submitScore({ ...entry, name: s.name || s.email, email: s.email });
+    box.textContent = duplicate
+      ? 'Skor ronde ini sudah tercatat di leaderboard. 🏆'
+      : `🏆 Skor masuk leaderboard peringkat #${rank} atas nama ${s.name || s.email}!`;
+  } else {
+    savePending(entry);
+    box.innerHTML = `Skor ${final.toLocaleString('id-ID')} belum masuk leaderboard. Masuk dengan ChainlySSO dan skor ini otomatis tersimpan.<br>
+      <button type="button" class="acct-btn" id="overLoginBtn">Masuk untuk simpan skor</button>
+      <button type="button" class="acct-btn register" id="overRegisterBtn">Daftar</button>`;
+    $('overLoginBtn').addEventListener('click', () => goLogin('login'));
+    $('overRegisterBtn').addEventListener('click', () => goLogin('register'));
+  }
+}
+function handleAuthReturn() {
+  const q = new URLSearchParams(location.search);
+  const status = q.get('chainlyid');
+  const s = getSession();
+  if (status === 'approved' && s) {
+    recordActivity('connect');
+    toast(`🎅 Selamat datang, ${s.name || s.email}! Terhubung via ChainlySSO.`);
+  } else if (status === 'denied') {
+    toast('Akses ChainlySSO ditolak. Kamu tetap bisa main sebagai tamu.');
+  }
+  if (status) history.replaceState(null, '', location.pathname + location.hash);
+  if (s) {
+    const pending = takePending();
+    if (pending) {
+      const { rank } = submitScore({ ...pending, name: s.name || s.email, email: s.email });
+      toast(`🏆 Skor pending tersimpan! Peringkat #${rank} atas nama ${s.name || s.email}.`);
+    }
+  }
+}
+window.__nyelipAuthUrl = authUrl; // buat smoke test
+
 // ---------- Alur game ----------
 function reset() {
   Object.assign(state, {
@@ -73,6 +163,7 @@ function reset() {
     score: 0, combo: 0, bestCombo: 0, nearMisses: 0,
     traffic: [], pickups: [], spawnIn: 55, pickupIn: 650,
     invuln: 0, shake: 0, checkpointIdx: 0, elapsed: 0, startedAt: performance.now(),
+    runId: `run-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, submitted: false,
   });
   // Macet pembuka: sudah ada kendaraan di depan biar langsung seru
   for (let i = 0; i < 7; i++) spawnTraffic(60 + i * 34);
@@ -91,7 +182,7 @@ function toMenu() {
   state.mode = 'menu'; state.speed = 0;
   $('menu').hidden = false; $('overOverlay').hidden = true; $('pauseOverlay').hidden = true;
   $('hud').hidden = true; $('touch').hidden = true; $('pauseBtn').hidden = true;
-  audio.setSpeed(0, false); buildMenu();
+  audio.setSpeed(0, false); buildMenu(); renderAccount();
 }
 function pause(on) {
   if (on && state.mode === 'playing') {
@@ -121,6 +212,8 @@ function gameOver(title, text) {
   ].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
   $('overOverlay').hidden = false; $('touch').hidden = true; $('pauseBtn').hidden = true;
   audio.setSpeed(0, false);
+  handleRunScore(final);
+  renderAccount();
 }
 function checkpointName() {
   let name = CHECKPOINTS[0].name;
@@ -308,7 +401,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyP' || e.code === 'Escape') {
     if (state.mode === 'playing') pause(true); else if (state.mode === 'paused') pause(false);
   }
-  if (e.code === 'Enter' && state.mode === 'menu') start();
+  if (e.code === 'Enter' && state.mode === 'menu' && $('leaderboardOverlay').hidden) start();
   if (e.code === 'Enter' && state.mode === 'over') start();
 });
 window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
@@ -350,10 +443,20 @@ $('soundBtn').addEventListener('click', () => {
   $('soundBtn').textContent = audio.toggle() ? '🔊' : '🔇';
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && state.mode === 'playing') pause(true); });
+$('leaderboardBtn').addEventListener('click', openLeaderboard);
+$('overLeaderboardBtn').addEventListener('click', openLeaderboard);
+$('lbCloseBtn').addEventListener('click', () => { $('leaderboardOverlay').hidden = true; });
+window.addEventListener('storage', (e) => {
+  if (e.key === 'chainlyid_session' || e.key === 'chainlyid_profile') renderAccount();
+});
 
 // ---------- Boot ----------
 resize();
 buildMenu();
+renderAccount();
+handleAuthReturn();
+renderAccount();
+if (getSession()) recordActivity('visit');
 requestAnimationFrame(frame);
 window.__nyelipReady = true;
 $('loading').remove();

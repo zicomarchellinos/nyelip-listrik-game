@@ -59,6 +59,10 @@
       <h1>NYELIP <span>LISTRIK!</span></h1>
       <p class="xmas-badge">🎄 Edisi Natal 🎁</p>
       <p class="sub">Terobos macet TB Simatupang di tengah salju dan lampu Natal, tanpa knalpot, tanpa bensin. Nyelip tipis-tipis buat regen baterai, sambar kado <b>🎁⚡ SPKLU</b> buat ngecas, jangan sampai bodi penyok.</p>
+      <div id="accountBar" aria-live="polite"></div>
+      <div class="menu-row">
+        <button id="leaderboardBtn" type="button" class="ghost-btn">🏆 Leaderboard</button>
+      </div>
       <h2>Pilih motor listrik Edisi Natalmu 🎅</h2>
       <div id="vehicleGrid" role="listbox" aria-label="Pilihan motor listrik"></div>
       <button id="startBtn" type="button">GAS NATAL! 🎄⚡</button>
@@ -80,10 +84,28 @@
       <h2 id="overTitle">Game Over</h2>
       <p id="overText"></p>
       <div id="overStats"></div>
+      <p id="overAccount"></p>
       <button id="restartBtn" type="button">Coba lagi 🎄⚡</button>
+      <button id="overLeaderboardBtn" type="button" class="ghost">🏆 Leaderboard</button>
       <button id="changeBtn" type="button" class="ghost">Ganti motor</button>
     </div>
   </section>
+
+  <section id="leaderboardOverlay" class="overlay" hidden>
+    <div class="panel lb-panel">
+      <h2>🏆 Leaderboard Natal 🎄</h2>
+      <p id="lbMyBest"></p>
+      <div class="lb-wrap">
+        <table class="lb-table">
+          <thead><tr><th>#</th><th>Pembalap</th><th>Skor</th><th>Jarak</th><th>Motor</th><th>Tanggal</th></tr></thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+      </div>
+      <p class="lb-note">Leaderboard saat ini tersimpan per-perangkat di browser ini (nama 🎅❄️🔔🎁⚡ adalah pembalap contoh). Skor global antar-pemain menyusul setelah backend di-hosting. Login pakai satu akun ChainlySSO untuk semua aplikasi Chainly.</p>
+      <button id="lbCloseBtn" type="button">Tutup</button>
+    </div>
+  </section>
+  <div id="toast" aria-live="polite" hidden></div>
 </main>
 
 <nav id="touch" hidden aria-label="Kontrol sentuh">
@@ -98,7 +120,7 @@
   </div>
 </nav>
 
-<footer id="footbar">🎄 Edisi Natal · motor listrik saja · merek fiktif · skor tersimpan di browser ini</footer>
+<footer id="footbar">🎄 Edisi Natal · motor listrik saja · login ChainlySSO · leaderboard per-perangkat</footer>
 <script type="module" src="src/game.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 {
-  "description": "NYELIP LISTRIK! Edisi Natal - game motor listrik di browser, nyelip macet TB Simatupang",
+  "description": "NYELIP LISTRIK! Edisi Natal - game motor listrik di browser, nyelip macet TB Simatupang, login ChainlySSO + leaderboard",
   "name": "nyelip-listrik",
   "private": true,
   "scripts": {
@@ -7,5 +7,5 @@
     "start": "node server.mjs"
   },
   "type": "module",
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

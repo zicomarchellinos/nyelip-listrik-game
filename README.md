@@ -11,6 +11,9 @@ Demo live: https://zmsg.my.id/nyelip-listrik/
 - Sambar pickup kado **🎁⚡ SPKLU** buat ngecas +30%.
 - Baterai habis atau bodi penyok total = game over. Sampai Pasar Rebo = menang.
 - Skor tertinggi tersimpan di `localStorage`.
+- **Login/register ChainlySSO**: tombol "Masuk dengan ChainlySSO" / "Daftar" di menu mengarah ke portal ChainlySSO (satu akun untuk semua aplikasi Chainly), lalu kembali dengan layar persetujuan akses. Main sebagai tamu tetap bisa.
+- **Leaderboard Natal** 🏆: peringkat, nama, skor, jarak/checkpoint, motor, dan tanggal. Kalau login, skor otomatis masuk atas namamu saat game over/menang; kalau tamu, skor disimpan sebagai pending dan otomatis terkirim setelah login. Skor terbaikmu ditampilkan dan barismu disorot.
+- Catatan jujur: leaderboard di demo live saat ini **per-perangkat** (localStorage, ada pembalap contoh fiktif) karena Firestore proyek Firebase yang ada menolak akses publik. Untuk leaderboard global, jalankan backend repo ini (`npm run dev`) di hosting: ada API `POST /api/auth/register`, `POST /api/auth/login`, `GET/POST /api/leaderboard` (SQLite, akun demo `demo@nyelip.id` / `nyelip-demo`).
 
 Tema Natal: salju jatuh di menu & gameplay, pohon Natal + kado + untaian lampu di pinggir jalan, kendaraan macet pakai karangan bunga dan lampu hias, pengendara pakai topi Santa + syal, banner checkpoint dan layar menang/game over bertema Natal, dan suara lonceng synth WebAudio (arpeggio original). Semua motor tetap motor listrik, statistik tidak berubah.
 
@@ -33,7 +36,7 @@ npm run dev
 # buka http://localhost:5178
 ```
 
-Tanpa dependensi dan tanpa CDN: HTML + CSS + JavaScript modular (`src/data.js`, `src/render.js`, `src/audio.js`, `src/game.js`), rendering canvas, suara synth WebAudio. Folder ini bisa disalin apa adanya ke hosting statis mana pun.
+Tanpa dependensi dan tanpa CDN: HTML + CSS + JavaScript modular (`src/data.js`, `src/render.js`, `src/audio.js`, `src/account.js`, `src/game.js`), rendering canvas, suara synth WebAudio. Folder ini bisa disalin apa adanya ke hosting statis mana pun.
 
 ## Catatan
 
