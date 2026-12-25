@@ -10,23 +10,34 @@ export function rr(ctx, x, y, w, h, r) {
 
 function seeded(n) { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }
 
+// Proyeksi sadar-aspek: di landscape (layar lebar, pendek) jalan tidak boleh
+// melebar mengikuti lebar penuh sementara mobil tetap kecil — itu bug lama
+// "di landscape mobil gak keliatan". Lebar efektif jalan dibatasi dari tinggi,
+// dan kedalaman (p) meluruh lebih pelan biar mobil di depan terbaca besar.
+export function horizonFor(view) {
+  return view.h * (view.w / view.h > 1.4 ? 0.3 : 0.36);
+}
 export function project(state, laneX, z) {
   const { w, h } = state.view;
-  const horizon = h * 0.36;
-  const p = 1 / (1 + Math.max(z, -4) * 0.055);
+  const aspect = w / h;
+  const effW = Math.min(w, h * 2.2);
+  const horizon = horizonFor(state.view);
+  const k = 0.055 / Math.max(1, Math.sqrt(aspect / 1.2));
+  const p = 1 / (1 + Math.max(z, -4) * k);
   const y = horizon + (h * 1.02 - horizon) * p;
-  const curve = Math.sin((state.distance + z) / 420) * w * 0.055 * (1 - p);
-  const roadHalf = w * (0.055 + 0.44 * p);
+  const curve = Math.sin((state.distance + z) / 420) * effW * 0.055 * (1 - p);
+  const roadHalf = effW * (0.055 + 0.44 * p);
   const cx = w / 2 + curve;
-  return { x: cx + laneX * roadHalf, y, p, roadHalf, cx, horizon };
+  return { x: cx + laneX * roadHalf, y, p, roadHalf, cx, horizon, effW };
 }
 
 export function drawScene(ctx, state) {
   const { w, h } = state.view;
+  const horizon = horizonFor(state.view);
   // Langit sore Jakarta
-  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.42);
+  const sky = ctx.createLinearGradient(0, 0, 0, horizon * 1.15);
   sky.addColorStop(0, '#1e3a6e'); sky.addColorStop(0.55, '#5b7fb8'); sky.addColorStop(0.85, '#e8907c'); sky.addColorStop(1, '#ffd9a0');
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.42);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, w, horizon * 1.15);
   // bintang Natal + bulan
   ctx.fillStyle = 'rgba(255,255,255,.9)';
   for (let i = 0; i < 42; i++) {
@@ -43,16 +54,16 @@ export function drawScene(ctx, state) {
   for (let i = -1; i < w / 70 + 2; i++) {
     const bx = i * 70 - off, bh = 46 + seeded(i + Math.floor(state.distance / 140)) * 95;
     ctx.fillStyle = i % 2 ? '#5b6b8c' : '#7186ab';
-    ctx.fillRect(bx, h * 0.36 - bh, 54, bh);
+    ctx.fillRect(bx, horizon - bh, 54, bh);
     ctx.fillStyle = 'rgba(255,214,120,.85)';
     for (let wy = 8; wy < bh - 8; wy += 14) for (let wx = 7; wx < 46; wx += 13)
-      if (seeded(i * 31 + wy + wx) > 0.45) ctx.fillRect(bx + wx, h * 0.36 - bh + wy, 6, 7);
+      if (seeded(i * 31 + wy + wx) > 0.45) ctx.fillRect(bx + wx, horizon - bh + wy, 6, 7);
   }
   // Tanah / trotoar
-  const snowGround = ctx.createLinearGradient(0, h * 0.36, 0, h);
+  const snowGround = ctx.createLinearGradient(0, horizon, 0, h);
   snowGround.addColorStop(0, '#e8f1fd'); snowGround.addColorStop(1, '#bcd6f5');
-  ctx.fillStyle = snowGround; ctx.fillRect(0, h * 0.36, w, h * 0.64);
-  ctx.fillStyle = '#eff6ff'; ctx.fillRect(0, h * 0.36, w, h * 0.05);
+  ctx.fillStyle = snowGround; ctx.fillRect(0, horizon, w, h - horizon);
+  ctx.fillStyle = '#eff6ff'; ctx.fillRect(0, horizon, w, h * 0.05);
 
   // Jalan: strip per segmen biar garis & trotoar bergerak
   const seg = 12, rows = 26;
@@ -71,14 +82,14 @@ export function drawScene(ctx, state) {
       ctx.fillStyle = 'rgba(255,255,255,.9)';
       for (const lx of [-0.75, 0, 0.75]) {
         const p1 = project(state, lx, z1 + 2), p2 = project(state, lx, z1 + seg - 2);
-        const lw = Math.max(1, 5 * p1.p);
+        const lw = Math.max(1, p1.roadHalf * 0.016);
         quad(ctx, p1.x - lw / 2, p1.y, p1.x + lw / 2, p1.y, p2.x + lw / 2, p2.y, p2.x - lw / 2, p2.y);
       }
     }
     // garis tepi kuning
     ctx.fillStyle = '#facc15';
     for (const lx of [-1.48, 1.48]) {
-      const p1 = project(state, lx, z1), p2 = project(state, lx, z2), lw = Math.max(1, 4 * p1.p);
+      const p1 = project(state, lx, z1), p2 = project(state, lx, z2), lw = Math.max(1, p1.roadHalf * 0.013);
       quad(ctx, p1.x - lw / 2, p1.y, p1.x + lw / 2, p1.y, p2.x + lw / 2, p2.y, p2.x - lw / 2, p2.y);
     }
   }
@@ -153,8 +164,7 @@ function drawRoadside(ctx, state) {
 export function drawTrafficVehicle(ctx, state, v) {
   const pr = project(state, v.x, v.z);
   if (pr.p < 0.03 || v.z < -8) return;
-  const unit = Math.min(state.view.w, 760);
-  const vw = v.w * unit * 0.46 * pr.p;
+  const vw = v.w * pr.roadHalf * 0.92;
   const tall = { car: 0.52, angkot: 0.72, box: 0.95, bus: 1.02, truck: 1.0 }[v.kind];
   const vh = vw * tall;
   const x = pr.x - vw / 2, y = pr.y - vh;
@@ -221,7 +231,7 @@ export function drawTrafficVehicle(ctx, state, v) {
 export function drawPickup(ctx, state, pk) {
   const pr = project(state, pk.x, pk.z);
   if (pr.p < 0.04 || pk.z < -5) return;
-  const s = Math.min(state.view.w, 760) * 0.16 * pr.p;
+  const s = pr.roadHalf * 0.3;
   const bob = Math.sin(state.time * 5 + pk.z) * s * 0.12;
   const cy = pr.y - s * 0.72 + bob;
   // glow emas
@@ -237,9 +247,11 @@ export function drawPickup(ctx, state, pk) {
 export function drawPlayer(ctx, state) {
   const { w, h } = state.view;
   const pr = project(state, state.playerX, 0);
-  const unit = Math.min(w, 760);
-  const bw = unit * 0.155, bh = bw * 1.55;
-  const x = pr.x, y = h * 0.985;
+  const bw = Math.min(pr.roadHalf * 0.3, h * 0.17);
+  const bh = Math.min(bw * 1.55, h * 0.27);
+  const x = pr.x;
+  // Portrait: angkat pemain biar tidak tenggelam di belakang controller layar.
+  const y = h * 0.985 - (w < h ? h * 0.085 : 0);
   const lean = state.lean;
   ctx.save();
   ctx.translate(x, y); ctx.rotate(lean * 0.16);

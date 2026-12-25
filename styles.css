@@ -303,3 +303,45 @@ body{
   #highScore{display:none} /* skor tetap ada di HUD & leaderboard; topbar HP buat tombol */
   .brand{font-size:14px;white-space:nowrap;letter-spacing:0}
 }
+
+/* ===== Landscape HP: panggung & jalan harus dapat ruang =====
+   Bug 2026-12-25: di landscape topbar+garland+footer makan ~96px dari
+   390px, HUD bertumpuk sampai tengah layar, controller menutup bawah —
+   sisa strip jalan sempit, mobil tidak kelihatan. Rampingkan semuanya. */
+@media (orientation:landscape) and (max-height:500px){
+  :root{--bar-h:38px}
+  .garland{display:none}
+  #footbar{display:none}
+  #topbar{padding:0 10px}
+  .brand{font-size:15px}
+  .top-actions button{width:30px;height:30px;font-size:14px;border-radius:9px}
+  #highScore{display:none}
+  .hud-left{top:6px;left:6px;flex-direction:row;gap:6px}
+  .hud-right{top:6px;right:6px;flex-direction:row;gap:6px;align-items:flex-start}
+  .hud-box{min-width:92px;padding:4px 9px;border-radius:11px}
+  .hud-box strong{font-size:15px}
+  .hud-label{font-size:9px}
+  #speedo{width:58px;height:58px;border-width:2px}
+  #speedo strong{font-size:22px}
+  #speedo span{font-size:9px}
+  .route-box{min-width:118px}
+  #checkpoint{font-size:12px}
+  #routeText{font-size:11px}
+  #banner{top:24%;font-size:13px;padding:6px 14px}
+  #popup{top:42%}
+  #controller{padding:6px calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+  .pad-cluster{padding:4px 6px;border-radius:20px}
+  .pad-btn.steer{width:48px;height:48px}
+  .pad-btn.steer .pad-icon{font-size:20px}
+  .pad-btn.gas{width:58px;height:58px}
+  .pad-btn.gas .pad-icon{font-size:24px}
+  .pad-btn.gas .pad-text{font-size:11px}
+  .pad-btn.brake{width:46px;height:46px}
+  .pad-btn.horn{width:38px;height:38px}
+  .pad-btn.horn .pad-text{display:none}
+  .pad-pause{width:36px;height:36px;margin-bottom:2px}
+  .pad-btn .pad-text{font-size:8px}
+  .menu-inner{padding:10px 14px 18px}
+  .menu-inner h1{font-size:40px}
+  .panel{margin-top:3vh}
+}

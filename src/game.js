@@ -30,11 +30,16 @@ window.__game = state; // buat smoke test
 function resize() {
   const r = canvas.parentElement.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.max(320, Math.round(r.width * dpr));
-  canvas.height = Math.max(320, Math.round(r.height * dpr));
+  // Ukuran persis mengikuti panggung: minimum buatan bikin aspek canvas
+  // meleset dari CSS dan gambar ketarik/penyet di layar pendek.
+  canvas.width = Math.max(1, Math.round(r.width * dpr));
+  canvas.height = Math.max(1, Math.round(r.height * dpr));
   state.view = { w: canvas.width, h: canvas.height };
+  state.dpr = dpr;
 }
 window.addEventListener('resize', resize);
+if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas.parentElement);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
 
 // ---------- Menu: kartu motor listrik ----------
 function bikeSvg(v) {
@@ -439,6 +444,11 @@ function updateHud() {
 // ---------- Render loop ----------
 let last = performance.now();
 function frame(now) {
+  // Jaga-jaga rotasi/fullscreen di HP: kalau ukuran tampil canvas sudah
+  // berubah tapi event resize kelewat, samakan lagi sebelum menggambar.
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (Math.abs(canvas.clientWidth * dpr - state.view.w) > 2 ||
+      Math.abs(canvas.clientHeight * dpr - state.view.h) > 2) resize();
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   state.time += dt;
