@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071a33">
+<title>🖍️ ChainlyColor — Game Mewarnai | Chainly Games</title>
+<meta name="description" content="ChainlyColor: game mewarnai tap-to-fill Santa, rusa, pohon Natal, motor listrik, rumah. Reward demo.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖍️</text></svg>">
+
+<style>:root{--navy:#071a33;--navy2:#0b2a52;--red:#d92b3a;--green:#12805c;--gold:#ffc94d;--muted:#b9d4ea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;color:#fff;background:radial-gradient(1100px 620px at 50% -10%,#1c5d99 0%,var(--navy2) 45%,var(--navy) 100%);overflow-x:hidden}
+.wrap{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.btn{appearance:none;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;padding:10px 16px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.btn:hover{background:rgba(255,255,255,.24)}.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,#f04452,var(--red));border-color:#ffb3ba}
+.btn.green{background:linear-gradient(180deg,#1aa876,var(--green));border-color:#8fe3c3}
+.spacer{flex:1}
+.pill{font-size:12.5px;font-weight:700;background:rgba(4,20,40,.55);border:1px solid rgba(255,255,255,.3);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.pill b{color:var(--gold)}
+.hero{text-align:center;padding:12px 6px 2px}
+.hero h1{margin:4px 0;font-size:clamp(30px,6.5vw,48px);text-shadow:0 4px 24px rgba(0,0,0,.4)}
+.hero p{margin:0 auto;max-width:620px;color:var(--muted);font-size:15px;line-height:1.55}
+.panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:24px;padding:18px 16px;margin-top:16px}
+.panel h2{margin:0 0 10px;font-size:20px}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:24px;line-height:1.7}
+.foot a{color:#9fd8ff}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 10px}
+.toolbar .btn.on{background:var(--gold);color:#5a3c00;border-color:#ffe9b0}
+.palette{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.5);cursor:pointer;padding:0}
+.swatch.on{border-color:#fff;box-shadow:0 0 0 3px var(--gold);transform:scale(1.12)}
+input[type=color]{width:46px;height:46px;border:0;background:none;cursor:pointer;padding:0}
+.stage{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35)}
+.zoom-wrap{overflow:auto;max-height:78vh}
+#sceneSvg{display:block;width:100%;height:auto;transition:transform .25s;transform-origin:center}
+#sceneSvg .region{cursor:pointer;stroke:#263238;stroke-width:5;stroke-linejoin:round}
+#sceneSvg .region:hover{filter:brightness(.94)}
+.progress{height:16px;background:rgba(255,255,255,.18);border-radius:999px;overflow:hidden;margin:12px 0 4px}
+.progress div{height:100%;width:0;background:linear-gradient(90deg,#2ed573,#ffc94d,#ff5566);transition:width .35s}
+.status{text-align:center;font-weight:800;min-height:24px;margin:8px 0 0}
+</style></head><body><div class="wrap">
+<header><a class="btn" href="../">← Chainly Games</a><span class="spacer"></span>
+<span class="pill">📊 <b id="fps">–</b> FPS</span><span class="pill">🌐 <b id="net">Online</b></span>
+<span class="pill">💰 <b id="walletBal">Rp0</b></span>
+<button class="btn" id="fsBtn" aria-label="Layar penuh">⛶</button></header>
+<div class="hero"><h1>🖍️ ChainlyColor</h1>
+<p>Game mewarnai tap-to-fill: pilih warna, ketuk area gambarnya. Selesaikan 100% buat dapat saldo demo + poin Play-to-Earn!</p></div>
+<div class="toolbar" id="sceneBtns" role="listbox" aria-label="Pilihan gambar"></div>
+<div class="toolbar"><div class="palette" id="palette"></div>
+<input type="color" id="customColor" value="#d92b3a" aria-label="Warna bebas">
+<span class="spacer"></span>
+<button class="btn" id="undoBtn">↩️ Undo</button>
+<button class="btn" id="zoomOutBtn" aria-label="Perkecil">➖</button>
+<button class="btn" id="zoomInBtn" aria-label="Perbesar">➕ Zoom</button>
+<button class="btn" id="resetBtn">🗑️ Ulang</button></div>
+<div class="stage"><div class="zoom-wrap">
+<svg id="sceneSvg" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gambar untuk diwarnai"></svg>
+</div></div>
+<div class="progress" aria-label="Kemajuan mewarnai"><div id="progressFill"></div></div>
+<p class="status" id="status">0% berwarna</p>
+<div class="toolbar" style="justify-content:center">
+<button class="btn primary" id="saveBtn">⬇️ Simpan PNG</button>
+<button class="btn green" id="nextBtn">➡️ Gambar Berikutnya</button>
+</div>
+<p class="foot">🖍️ ChainlyColor bagian dari <a href="../">Chainly Games</a> · reward saldo demo Play-to-Earn, bukan uang asli</p>
+</div>
+<script src="../src/wallet.js"></script>
+<script>
+(function(){'use strict';var $=function(id){return document.getElementById(id)};var W=window.ChainlyWallet;
+var COLORS=['#d92b3a','#ff8a3d','#ffc94d','#2ed573','#12805c','#54a0ff','#0b2a52','#7c4dff','#ff6bb5','#8d5524','#ffd9b3','#111827','#ffffff','#bfe3ff'];
+var color='#d92b3a',sceneId='santa',zoom=1,undoStack=[],startedAt=Date.now(),rewarded={};
+function R(shape){return shape.replace('class="','class="region ')}
+var SCENES={
+santa:{label:'🎅 Santa',svg:
+ '<rect class="bg" x="0" y="0" width="800" height="600" fill="#eaf6ff"/>'
+ +'<ellipse class="snow" cx="400" cy="590" rx="460" ry="90" fill="#ffffff"/>'
+ +'<path class="hat" d="M300 190 Q400 40 540 130 Q470 160 500 210 L300 210 Z" fill="#ffffff"/>'
+ +'<circle class="pompom" cx="545" cy="128" r="34" fill="#ffffff"/>'
+ +'<rect class="hatband" x="292" y="196" width="216" height="42" rx="21" fill="#ffffff"/>'
+ +'<circle class="face" cx="400" cy="300" r="82" fill="#ffffff"/>'
+ +'<path class="beard" d="M322 320 Q400 520 478 320 Q440 380 400 372 Q360 380 322 320 Z" fill="#ffffff"/>'
+ +'<circle class="nose" cx="400" cy="312" r="17" fill="#ffffff"/>'
+ +'<circle cx="368" cy="288" r="9" fill="#263238"/><circle cx="432" cy="288" r="9" fill="#263238"/>'
+ +'<path class="suit" d="M285 600 L305 430 Q400 395 495 430 L515 600 Z" fill="#ffffff"/>'
+ +'<rect class="belt" x="298" y="505" width="204" height="42" fill="#ffffff"/>'
+ +'<rect class="buckle" x="372" y="510" width="56" height="32" rx="8" fill="#ffffff"/>'
+ +'<circle class="button1" cx="400" cy="452" r="13" fill="#ffffff"/>'
+ +'<path class="armL" d="M305 440 Q215 470 205 545 L262 560 Q280 505 318 485 Z" fill="#ffffff"/>'
+ +'<path class="armR" d="M495 440 Q585 400 610 320 L660 345 Q625 450 525 492 Z" fill="#ffffff"/>'
+ +'<circle class="gloveR" cx="638" cy="328" r="30" fill="#ffffff"/>'
+ +'<rect class="gift" x="96" y="500" width="92" height="80" rx="8" fill="#ffffff"/>'
+ +'<rect class="giftRibbon" x="132" y="500" width="20" height="80" fill="#ffffff"/>'},
+rusa:{label:'🦌 Rusa Kutub',svg:
+ '<rect class="bg" x="0" y="0" width="800" height="600" fill="#eaf6ff"/>'
+ +'<ellipse class="snow" cx="400" cy="592" rx="460" ry="86" fill="#ffffff"/>'
+ +'<path d="M330 150 Q285 70 225 55 M300 105 Q255 95 235 60 M470 150 Q515 70 575 55 M500 105 Q545 95 565 60" stroke="#8d5524" stroke-width="15" fill="none" stroke-linecap="round"/>'
+ +'<ellipse class="earL" cx="292" cy="190" rx="48" ry="26" transform="rotate(-30 292 190)" fill="#ffffff"/>'
+ +'<ellipse class="earR" cx="508" cy="190" rx="48" ry="26" transform="rotate(30 508 190)" fill="#ffffff"/>'
+ +'<ellipse class="head" cx="400" cy="255" rx="105" ry="118" fill="#ffffff"/>'
+ +'<ellipse class="muzzle" cx="400" cy="330" rx="58" ry="46" fill="#ffffff"/>'
+ +'<circle class="nose" cx="400" cy="312" r="24" fill="#ffffff"/>'
+ +'<circle cx="362" cy="238" r="11" fill="#263238"/><circle cx="438" cy="238" r="11" fill="#263238"/>'
+ +'<path class="body" d="M275 600 L300 430 Q400 395 500 430 L525 600 Z" fill="#ffffff"/>'
+ +'<rect class="collar" x="318" y="392" width="164" height="36" rx="18" fill="#ffffff"/>'
+ +'<circle class="bell" cx="400" cy="448" r="26" fill="#ffffff"/>'
+ +'<rect class="legL" x="318" y="540" width="42" height="60" fill="#ffffff"/>'
+ +'<rect class="legR" x="440" y="540" width="42" height="60" fill="#ffffff"/>'
+ +'<circle class="star" cx="120" cy="110" r="26" fill="#ffffff"/>'
+ +'<circle class="moon" cx="688" cy="104" r="40" fill="#ffffff"/>'},
+pohon:{label:'🎄 Pohon Natal',svg:
+ '<rect class="bg" x="0" y="0" width="800" height="600" fill="#eaf6ff"/>'
+ +'<ellipse class="snow" cx="400" cy="592" rx="460" ry="86" fill="#ffffff"/>'
+ +'<polygon class="star" points="400,38 416,82 462,84 426,112 438,157 400,130 362,157 374,112 338,84 384,82" fill="#ffffff"/>'
+ +'<path class="tier1" d="M400 130 L505 300 L295 300 Z" fill="#ffffff"/>'
+ +'<path class="tier2" d="M400 240 L555 435 L245 435 Z" fill="#ffffff"/>'
+ +'<path class="tier3" d="M400 350 L610 545 L190 545 Z" fill="#ffffff"/>'
+ +'<rect class="trunk" x="368" y="535" width="64" height="58" fill="#ffffff"/>'
+ +'<circle class="orn1" cx="400" cy="245" r="22" fill="#ffffff"/>'
+ +'<circle class="orn2" cx="345" cy="365" r="24" fill="#ffffff"/>'
+ +'<circle class="orn3" cx="462" cy="378" r="24" fill="#ffffff"/>'
+ +'<circle class="orn4" cx="300" cy="488" r="26" fill="#ffffff"/>'
+ +'<circle class="orn5" cx="505" cy="492" r="26" fill="#ffffff"/>'
+ +'<circle class="orn6" cx="405" cy="470" r="22" fill="#ffffff"/>'
+ +'<rect class="gift1" x="120" y="505" width="86" height="76" rx="8" fill="#ffffff"/>'
+ +'<rect class="gift2" x="598" y="505" width="86" height="76" rx="8" fill="#ffffff"/>'},
+motor:{label:'🏍️ Motor Listrik',svg:
+ '<rect class="bg" x="0" y="0" width="800" height="600" fill="#eaf6ff"/>'
+ +'<rect class="road" x="0" y="470" width="800" height="130" fill="#ffffff"/>'
+ +'<circle class="wheelF" cx="610" cy="470" r="72" fill="#ffffff"/>'
+ +'<circle class="wheelR" cx="205" cy="470" r="72" fill="#ffffff"/>'
+ +'<circle cx="610" cy="470" r="26" fill="#90a4ae"/><circle cx="205" cy="470" r="26" fill="#90a4ae"/>'
+ +'<path class="body" d="M205 470 L330 350 L520 350 L610 470 L545 470 L470 408 L300 408 L262 470 Z" fill="#ffffff"/>'
+ +'<path class="seat" d="M255 345 Q360 315 455 342 L445 368 Q350 348 268 368 Z" fill="#ffffff"/>'
+ +'<rect class="battery" x="352" y="405" width="112" height="62" rx="14" fill="#ffffff"/>'
+ +'<path class="front" d="M520 350 L575 255 L625 268 L565 375 Z" fill="#ffffff"/>'
+ +'<circle class="lamp" cx="592" cy="292" r="27" fill="#ffffff"/>'
+ +'<path class="jacket" d="M360 345 L385 215 Q435 195 468 232 L500 320 L445 345 L420 275 L405 350 Z" fill="#ffffff"/>'
+ +'<circle class="helmet" cx="425" cy="168" r="56" fill="#ffffff"/>'
+ +'<path class="visor" d="M425 132 Q478 140 480 178 L425 182 Z" fill="#ffffff"/>'
+ +'<path class="leg" d="M395 345 L455 430 L420 452 L355 372 Z" fill="#ffffff"/>'
+ +'<circle class="sun" cx="105" cy="100" r="44" fill="#ffffff"/>'
+ +'<ellipse class="cloud" cx="665" cy="105" rx="82" ry="36" fill="#ffffff"/>'},
+rumah:{label:'🏠 Rumah Natal',svg:
+ '<rect class="bg" x="0" y="0" width="800" height="600" fill="#eaf6ff"/>'
+ +'<ellipse class="snow" cx="400" cy="592" rx="460" ry="86" fill="#ffffff"/>'
+ +'<rect class="chimney" x="545" y="120" width="58" height="120" fill="#ffffff"/>'
+ +'<rect class="walls" x="230" y="300" width="340" height="260" fill="#ffffff"/>'
+ +'<path class="roof" d="M185 312 L400 150 L615 312 Z" fill="#ffffff"/>'
+ +'<path class="roofSnow" d="M185 312 L400 150 L615 312 L575 312 L400 185 L225 312 Z" fill="#ffffff"/>'
+ +'<rect class="door" x="362" y="425" width="78" height="135" rx="10" fill="#ffffff"/>'
+ +'<circle class="wreath" cx="401" cy="472" r="24" fill="#ffffff"/>'
+ +'<rect class="winL" x="262" y="352" width="72" height="72" rx="8" fill="#ffffff"/>'
+ +'<rect class="winR" x="466" y="352" width="72" height="72" rx="8" fill="#ffffff"/>'
+ +'<path class="tree" d="M118 300 L178 470 L58 470 Z" fill="#ffffff"/>'
+ +'<rect class="trunk" x="104" y="465" width="28" height="52" fill="#ffffff"/>'
+ +'<circle class="snowmanBody" cx="672" cy="500" r="52" fill="#ffffff"/>'
+ +'<circle class="snowmanHead" cx="672" cy="420" r="36" fill="#ffffff"/>'
+ +'<rect class="hat" x="640" y="362" width="64" height="34" rx="8" fill="#ffffff"/>'
+ +'<circle class="moon" cx="105" cy="95" r="40" fill="#ffffff"/>'}
+};
+function renderWallet(){$('walletBal').textContent=W?W.rp(W.balance()):'Rp0'}
+$('palette').innerHTML=COLORS.map(function(c){return '<button type="button" class="swatch'+(c===color?' on':'')+'" data-color="'+c+'" style="background:'+c+'" aria-label="Warna '+c+'"></button>'}).join('');
+[].forEach.call($('palette').querySelectorAll('[data-color]'),function(b){b.addEventListener('click',function(){color=b.dataset.color;$('customColor').value=color;syncPalette()})});
+$('customColor').addEventListener('input',function(){color=this.value;syncPalette()});
+function syncPalette(){[].forEach.call($('palette').querySelectorAll('[data-color]'),function(b){b.classList.toggle('on',b.dataset.color===color)})}
+$('sceneBtns').innerHTML=Object.keys(SCENES).map(function(id){return '<button type="button" class="btn'+(id===sceneId?' on':'')+'" data-scene="'+id+'">'+SCENES[id].label+'</button>'}).join('');
+[].forEach.call($('sceneBtns').querySelectorAll('[data-scene]'),function(b){b.addEventListener('click',function(){loadScene(b.dataset.scene)})});
+function regions(){return [].slice.call($('sceneSvg').querySelectorAll('.region'))}
+function loadScene(id){
+  sceneId=id;undoStack=[];startedAt=Date.now();
+  $('sceneSvg').innerHTML=SCENES[id].svg.replace(/class="(?!bg")([a-zA-Z0-9]+)"/g,'class="region $1"');
+  [].forEach.call($('sceneBtns').querySelectorAll('[data-scene]'),function(b){b.classList.toggle('on',b.dataset.scene===id)});
+  regions().forEach(function(r){r.addEventListener('click',function(){fillRegion(r,color)})});
+  updateProgress();
+}
+function fillRegion(r,c){
+  undoStack.push({el:r,prev:r.getAttribute('fill')});
+  r.setAttribute('fill',c);
+  updateProgress();
+}
+function progress(){
+  var rs=regions();if(!rs.length)return 0;
+  var done=rs.filter(function(r){var f=(r.getAttribute('fill')||'').toLowerCase();return f&&f!=='#ffffff'&&f!=='#fff'&&f!=='white'}).length;
+  return Math.round(done/rs.length*100);
+}
+function updateProgress(){
+  var p=progress();
+  $('progressFill').style.width=p+'%';
+  $('status').textContent=p>=100?'🎉 100% berwarna! Gambar selesai!':p+'% berwarna · ketuk area buat mewarnai';
+  if(p>=100)completeScene();
+  return p;
+}
+function completeScene(){
+  var key=sceneId+'-'+new Date().toISOString().slice(0,10);
+  try{var sc=JSON.parse(localStorage.getItem('santaMiniScores')||'{}');
+    sc.color=Math.max(sc.color||0,Object.keys(rewarded).length*1000+1000);
+    localStorage.setItem('santaMiniScores',JSON.stringify(sc))}catch(e){}
+  if(rewarded[key]||!W)return null;
+  rewarded[key]=1;
+  var res=W.earn('color',1000,{durationSec:Math.max(9,(Date.now()-startedAt)/1000),sessionId:'color-'+key});
+  if(res&&res.ok&&res.amount>0)$('status').textContent='🎉 100%! Reward Play-to-Earn demo +'+W.rp(res.amount)+' +'+res.points+' poin masuk dompet.';
+  renderWallet();
+  return res;
+}
+$('undoBtn').addEventListener('click',function(){var u=undoStack.pop();if(!u)return;u.el.setAttribute('fill',u.prev);updateProgress()});
+$('resetBtn').addEventListener('click',function(){loadScene(sceneId)});
+$('zoomInBtn').addEventListener('click',function(){zoom=Math.min(2.4,zoom+0.3);$('sceneSvg').style.transform='scale('+zoom+')'});
+$('zoomOutBtn').addEventListener('click',function(){zoom=Math.max(1,zoom-0.3);$('sceneSvg').style.transform='scale('+zoom+')'});
+$('nextBtn').addEventListener('click',function(){
+  var ids=Object.keys(SCENES);loadScene(ids[(ids.indexOf(sceneId)+1)%ids.length])});
+$('saveBtn').addEventListener('click',function(){
+  var svg=$('sceneSvg').cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  svg.setAttribute('width','1200');svg.setAttribute('height','900');svg.removeAttribute('style');
+  var blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'});
+  var url=URL.createObjectURL(blob),img=new Image();
+  img.onload=function(){
+    var c=document.createElement('canvas');c.width=1200;c.height=900;
+    c.getContext('2d').drawImage(img,0,0,1200,900);URL.revokeObjectURL(url);
+    var a=document.createElement('a');a.download='chainlycolor-'+sceneId+'.png';a.href=c.toDataURL('image/png');a.click();
+    $('status').textContent='⬇️ PNG tersimpan. Hasil mewarnai '+progress()+'%.';
+  };
+  img.src=url;
+});
+var frames=0,lastT=performance.now();
+(function loop(t){frames++;if(t-lastT>=1000){$('fps').textContent=Math.round(frames*1000/(t-lastT));frames=0;lastT=t}requestAnimationFrame(loop)})(performance.now());
+function net(){$('net').textContent=navigator.onLine?'Online':'Offline'}addEventListener('online',net);addEventListener('offline',net);net();
+$('fsBtn').addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){})});
+loadScene('santa');renderWallet();
+window.__chainlyColor={loadScene:loadScene,progress:progress,regions:regions,
+  fillAll:function(){var cols=COLORS.filter(function(c){return c!=='#ffffff'});regions().forEach(function(r,i){r.setAttribute('fill',cols[i%cols.length])});return updateProgress()},
+  setColor:function(c){color=c}};
+})();
+</script></body></html>

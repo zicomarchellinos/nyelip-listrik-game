@@ -33,6 +33,11 @@
     shooter: { title: 'Santa Space Shooter',  base: 1000, perScore: 0.1,  cap: 10000,  minSec: 8,  range: 'Rp1.000–Rp10.000' },
     runner:  { title: 'Santa Runner',         base: 500,  perScore: 2,    cap: 8000,   minSec: 5,  range: 'Rp500–Rp8.000' },
     catur:   { title: 'Catur Santa vs Elf',   base: 1000, perScore: 0,    cap: 15000,  minSec: 10, range: 'Kalah Rp1.000 · Remis Rp5.000 · Menang Rp15.000' },
+    spin:    { title: 'ChainlySpin',          base: 500,  perScore: 0,    cap: 50000,  minSec: 0,  range: 'Roda Rp500–Rp50.000 jackpot · Slots sampai 50× taruhan demo' },
+    draw:    { title: 'ChainlyDraw',          base: 800,  perScore: 2,    cap: 8000,   minSec: 8,  range: 'Rp800–Rp8.000 (simpan karya)' },
+    color:   { title: 'ChainlyColor',         base: 1000, perScore: 3,    cap: 10000,  minSec: 8,  range: 'Rp1.000–Rp10.000 (100% berwarna)' },
+    horror:  { title: 'ChainlyHorror',        base: 1500, perScore: 3,    cap: 15000,  minSec: 10, range: 'Rp1.500–Rp15.000 (kabur dari rumah berhantu)' },
+    fps:     { title: 'ChainlyFPS',           base: 1000, perScore: 5,    cap: 15000,  minSec: 10, range: 'Rp1.000–Rp15.000' },
   };
 
   function lsGet(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
@@ -247,6 +252,39 @@
     } catch (e) { rollback(snap); return { ok: false, reason: 'error', ref: ref }; }
   }
 
+  /* Debit saldo game (taruhan demo slots). Tidak bisa minus. */
+  function debit(amount, label, gameId) {
+    amount = Math.round(Number(amount) || 0);
+    if (amount <= 0) return { ok: false, reason: 'invalid', balance: balance() };
+    if (amount > balance()) return { ok: false, reason: 'insufficient', balance: balance() };
+    var bal = setBalance(balance() - amount);
+    pushLedger({ id: genRef('CG'), at: new Date().toISOString(), kind: 'debit', gameId: gameId || null,
+      label: label || 'Debit saldo demo', amount: -amount, points: 0, balanceAfter: bal });
+    return { ok: true, amount: amount, balance: bal };
+  }
+
+  /* Kredit hadiah persis (roda/slots) + poin, tanpa cooldown earn. */
+  function credit(amount, pts, label, gameId) {
+    amount = Math.max(0, Math.round(Number(amount) || 0));
+    pts = Math.max(0, Math.round(Number(pts) || 0));
+    var bal = setBalance(balance() + amount);
+    if (pts) setPoints(points() + pts, label || 'Chainly Games');
+    pushLedger({ id: genRef('CG'), at: new Date().toISOString(), kind: 'credit', gameId: gameId || null,
+      label: label || 'Hadiah demo', amount: amount, points: pts, balanceAfter: bal });
+    return { ok: true, amount: amount, points: pts, balance: bal };
+  }
+
+  /* Belanjakan poin (tukar spin). */
+  function spendPoints(pts, label) {
+    pts = Math.round(Number(pts) || 0);
+    if (pts <= 0) return { ok: false, reason: 'invalid', points: points() };
+    if (pts > points()) return { ok: false, reason: 'insufficient-points', points: points() };
+    setPoints(points() - pts, label || 'Belanja poin Chainly Games');
+    pushLedger({ id: genRef('CG'), at: new Date().toISOString(), kind: 'spend-points',
+      label: label || 'Belanja poin', amount: 0, points: -pts, balanceAfter: balance() });
+    return { ok: true, points: points() };
+  }
+
   /* Tukar poin -> saldo game: 100 poin = Rp1.000 demo. */
   function convertPoints(pts) {
     pts = Math.floor(Number(pts) || 0);
@@ -270,5 +308,6 @@
     calcReward: calcReward, earn: earn, toast: toast, record: pushLedger, genRef: genRef,
     bankAccount: bankAccount, verifyPin: verifyPin,
     withdraw: withdraw, topup: topup, convertPoints: convertPoints,
+    debit: debit, credit: credit, spendPoints: spendPoints,
   };
 })();

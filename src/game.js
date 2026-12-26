@@ -484,13 +484,25 @@ const HUB_GAMES = [
     desc: 'Endless runner di atap bersalju: lompat, lompat ganda, meluncur, kumpulkan koin sejauh mungkin!' },
   { id: 'catur', ico: '♟️', title: 'Catur Santa vs Elf', cat: 'strategi', tag: '♟️ Strategi', href: 'minigames/#catur',
     desc: 'Catur aturan lengkap melawan AI Elf: rokade, en passant, promosi, skakmat. Tiga tingkat kesulitan!' },
+  { id: 'spin', ico: '🎡', title: 'ChainlySpin', cat: 'keberuntungan', tag: '🎡 Keberuntungan · Roda & Slots', href: 'spin/',
+    desc: 'Roda putar hadiah harian (3 spin gratis, jackpot Rp50.000 demo, streak bonus) + mesin slots Natal 3 gulungan taruhan saldo demo. Bukan uang asli!' },
+  { id: 'draw', ico: '🎨', title: 'ChainlyDraw', cat: 'kreatif', tag: '🎨 Kreatif · Menggambar', href: 'draw/',
+    desc: 'Game menggambar bebas: kuas warna, penghapus, isi warna, stiker Natal, template latar, undo/redo, simpan PNG + galeri. Tantangan gambar harian!' },
+  { id: 'color', ico: '🖍️', title: 'ChainlyColor', cat: 'kreatif', tag: '🎨 Kreatif · Mewarnai', href: 'color/',
+    desc: 'Game mewarnai tap-to-fill: Santa, rusa kutub, pohon Natal, motor listrik, rumah Natal. Selesaikan 100% buat reward demo!' },
+  { id: 'horror', ico: '👻', title: 'ChainlyHorror', cat: 'horror', tag: '👻 Horror · Rumah Berhantu', href: 'horror/',
+    desc: 'Rumah berhantu gelap: cari kunci dengan senter, kumpulkan baterai, kabur lewat pintu sebelum hantu menangkapmu. Jumpscare ringan bisa dimatikan.' },
+  { id: 'fps', ico: '🔫', title: 'ChainlyFPS', cat: 'aksi', tag: '🚀 Aksi · FPS 3D', href: 'fps/',
+    desc: 'FPS mini 3D: jaga markas Natal dari gelombang robot salju. WASD + aim mouse, joystick + tombol tembak di HP, 2 senjata, boss tiap 3 gelombang!' },
 ];
 const HUB_CATS = [
   { id: 'semua', label: '🎮 Semua' }, { id: 'balap', label: '🏁 Balap' },
   { id: 'arcade', label: '🕹️ Arcade' }, { id: 'puzzle', label: '🧩 Puzzle' },
   { id: 'aksi', label: '🚀 Aksi' }, { id: 'strategi', label: '♟️ Strategi' },
   { id: 'pinball', label: '🎱 Pinball' },
-  { id: 'kata', label: '🔤 Kata' }, { id: 'online', label: '🌐 Online' }, { id: 'favorit', label: '⭐ Favorit' },
+  { id: 'kata', label: '🔤 Kata' }, { id: 'online', label: '🌐 Online' },
+  { id: 'keberuntungan', label: '🎡 Keberuntungan' }, { id: 'kreatif', label: '🎨 Kreatif' },
+  { id: 'horror', label: '👻 Horror' }, { id: 'favorit', label: '⭐ Favorit' },
 ];
 state.hubCat = 'semua'; state.hubQuery = '';
 function hubFavs() { try { return JSON.parse(localStorage.getItem('chainlyGamesFavs') || '[]'); } catch { return []; } }
@@ -520,7 +532,10 @@ const HUB_META = {
   maze:{rating:4.7,players:'3,1 rb',hue:150}, flap:{rating:4.6,players:'2,8 rb',hue:195}, pinball:{rating:4.7,players:'1,9 rb',hue:275},
   word:{rating:4.8,players:'2,2 rb',hue:35}, match:{rating:4.9,players:'5,6 rb',hue:320,badge:'🧩 Favorit'}, snake:{rating:4.6,players:'3,4 rb',hue:120},
   breaker:{rating:4.5,players:'1,7 rb',hue:15}, tangkap:{rating:4.6,players:'2,5 rb',hue:45}, memory:{rating:4.7,players:'1,8 rb',hue:260},
-  shooter:{rating:4.8,players:'4,2 rb',hue:230}, runner:{rating:4.7,players:'4,9 rb',hue:175,badge:'🆕 Baru'}, catur:{rating:4.9,players:'1,5 rb',hue:90,badge:'♟️ Strategi'},
+  shooter:{rating:4.8,players:'4,2 rb',hue:230}, runner:{rating:4.7,players:'4,9 rb',hue:175}, catur:{rating:4.9,players:'1,5 rb',hue:90,badge:'♟️ Strategi'},
+  spin:{rating:4.9,players:'8,7 rb',hue:45,badge:'🆕 Baru'}, draw:{rating:4.8,players:'3,9 rb',hue:320,badge:'🎨 Kreatif'},
+  color:{rating:4.8,players:'3,3 rb',hue:280}, horror:{rating:4.7,players:'4,6 rb',hue:260,badge:'👻 Seram'},
+  fps:{rating:4.9,players:'7,1 rb',hue:0,badge:'🆕 Baru'},
 };
 const hubMeta=(g)=>HUB_META[g.id]||{rating:4.5,players:'1 rb',hue:210};
 const DAILY_KEY='chainlyGamesDailyV6';
@@ -580,6 +595,8 @@ function renderCarousel(){
   const el=$('hubCarousel');if(!el)return;
   const d=hubDaily();
   const slides=[
+    {id:'spin',kicker:'🎡 BARU · RODA & SLOTS',title:'ChainlySpin',desc:'3 spin gratis tiap hari, jackpot Rp50.000 demo + mesin slots Natal. Putar sekarang!',cta:'🎡 Putar Roda',hue:45,ico:'🎡🎰'},
+    {id:'fps',kicker:'🔫 BARU · FPS 3D',title:'ChainlyFPS',desc:'Jaga markas Natal dari gelombang robot salju. Aim, tembak, bertahan!',cta:'🔫 Main FPS',hue:0,ico:'🔫⛄'},
     {id:'stumble',kicker:'🌐 PARTY ONLINE',title:'Santa Stumble Party',desc:'16 pembalap, 3 ronde eliminasi, rebut mahkota bareng teman pakai kode room!',cta:'▶ Main Sekarang',hue:350,ico:'🎅🏃'},
     {id:'racing',kicker:'🏁 UNGGULAN',title:'ChainlyRacing',desc:'Turnamen 8 pembalap, 6 rute Natal, turbo slipstream & razia polisi.',cta:'▶ Gas Balapan',hue:210,ico:'🏁🎄'},
     {id:'daily',kicker:'🎁 EVENT NATAL',title:d.claimed?'Hadiah hari ini terklaim ✓':'Hadiah login harian',desc:d.claimed?`Streak ${d.streak} hari. Selesaikan misi harian buat poin tambahan!`:'Klaim Rp25.000 + 50 poin demo hari ini, jaga streak-mu!',cta:d.claimed?'Lihat Misi':'🎁 Klaim Hadiah',hue:140,ico:'🎁🎄'},
@@ -601,7 +618,7 @@ function renderCarousel(){
     if(Math.abs(dx)>42){carouselIdx=(carouselIdx+(dx<0?1:slides.length-1))%slides.length;renderCarousel();restartCarousel();}};
   restartCarousel(slides.length);
 }
-function restartCarousel(n=3){
+function restartCarousel(n=5){
   clearInterval(carouselTimer);
   if(state.reducedMotion||state.screen!=='hub')return;
   carouselTimer=setInterval(()=>{
@@ -652,8 +669,8 @@ function renderHub() {
   // Quick menu
   const quick=$('hubQuick');
   if(quick){
-    const items=[['balap','🏁','Balap'],['online','🌐','Party Online'],['puzzle','🧩','Puzzle'],['arcade','🕹️','Arcade'],
-      ['strategi','♟️','Strategi'],['favorit','⭐','Favorit'],['leaderboard','🏆','Peringkat'],['semua','🎮','Semua']];
+    const items=[['balap','🏁','Balap'],['online','🌐','Party Online'],['keberuntungan','🎡','Spin'],['kreatif','🎨','Kreatif'],['puzzle','🧩','Puzzle'],['arcade','🕹️','Arcade'],
+      ['aksi','🔫','Aksi/FPS'],['horror','👻','Horror'],['strategi','♟️','Strategi'],['favorit','⭐','Favorit'],['leaderboard','🏆','Peringkat'],['semua','🎮','Semua']];
     quick.innerHTML=items.map(([id,ico,label])=>`<button type="button" class="quick-item${state.hubCat===id?' active':''}" data-quick="${id}">
       <span class="quick-ico">${ico}</span><span>${label}</span></button>`).join('');
     quick.querySelectorAll('[data-quick]').forEach((b)=>b.addEventListener('click',()=>{
@@ -681,7 +698,7 @@ function renderHub() {
     ...(lastGame?[{title:'▶️ Lanjut Main',games:[lastGame,...HUB_GAMES.filter((g)=>g.id!==lastGame.id).slice(0,5)]}]:[]),
     ...(favs.length?[{title:'⭐ Favorit Saya',games:favs.map(byId).filter(Boolean)}]:[]),
     {title:'🎄 Edisi Natal',games:HUB_GAMES.slice(0,10)},
-    {title:'🆕 Terbaru',games:[byId('stumble'),byId('runner'),byId('shooter'),byId('catur'),byId('match'),byId('memory')].filter(Boolean)},
+    {title:'🆕 Terbaru',games:[byId('spin'),byId('fps'),byId('horror'),byId('draw'),byId('color'),byId('stumble'),byId('runner')].filter(Boolean)},
     {title:'🏆 Turnamen & Online',games:[byId('stumble'),byId('racing'),byId('catur'),byId('word')].filter(Boolean)},
   ];
   const sec=$('hubSections');
@@ -1505,8 +1522,8 @@ $('buzzBtn').addEventListener('click', () => {
 });
 
 // ---------- 🔄 Cek versi / check version ----------
-const APP_VERSION = '6.3.0';
-const APP_BUILD = 'chainlygames-6.3.0-20261225';
+const APP_VERSION = '6.5.0';
+const APP_BUILD = 'chainlygames-6.5.0-20261226';
 state.appVersion = APP_VERSION; state.appBuild = APP_BUILD;
 async function clearAssetCacheAndReload(buildId) {
   // Hanya cache aset: localStorage progres/login/leaderboard TIDAK disentuh.
@@ -1670,7 +1687,7 @@ function renderP2E() {
   const el = $('hubP2E'); if (!el || !window.ChainlyWallet) return;
   const acct = window.ChainlyWallet.bankAccount();
   el.innerHTML = `<h2>💰 Play-to-Earn <small>DEMO</small></h2>
-    <p>Semua 14 game sekarang menghasilkan <b>saldo Rp demo + poin</b> tiap selesai main. Saldo game <b>${rp(window.ChainlyWallet.balance())}</b> bisa <b>ditarik ke saldo demo ChainlyBank</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Bukan uang asli/crypto — demo satu browser ini saja.</p>
+    <p>Semua 19 game sekarang menghasilkan <b>saldo Rp demo + poin</b> tiap selesai main. Saldo game <b>${rp(window.ChainlyWallet.balance())}</b> bisa <b>ditarik ke saldo demo ChainlyBank</b>${acct ? ` (••••${acct.number.slice(-4)})` : ''}. Bukan uang asli/crypto — demo satu browser ini saja.</p>
     <div class="p2e-actions">
       <button type="button" id="p2eWithdrawBtn">🏦 Tarik ke ChainlyBank</button>
       <button type="button" id="p2eWalletBtn" class="ghost">💰 Dompet &amp; Cara Dapat Saldo</button>
@@ -1797,6 +1814,17 @@ applyCatsHidden();
 
 // ---------- ℹ️ Tentang Aplikasi + 🕘 Riwayat Versi (v6.3.0) ----------
 const CHANGELOG = [
+  { v: '6.5.0', date: '26 Des 2026', title: '4 game baru: Gambar, Mewarnai, Horror, FPS (19 game)', items: [
+    '🎨 ChainlyDraw: menggambar bebas kuas/penghapus/isi warna, stiker Natal, template, undo/redo, simpan PNG + galeri, tantangan harian',
+    '🖍️ ChainlyColor: mewarnai tap-to-fill Santa/rusa/pohon/motor/rumah, zoom, progress %, reward saat 100%',
+    '👻 ChainlyHorror: rumah berhantu senter, cari kunci & kabur dari hantu, jumpscare ringan bisa dimatikan, level & nyawa',
+    '🔫 ChainlyFPS: FPS mini 3D raycasting, gelombang robot salju, crosshair, 2 senjata, joystick + tombol tembak di HP',
+    '🎮 Total 19 game, kategori baru Kreatif & Horror'] },
+  { v: '6.4.0', date: '26 Des 2026', title: 'ChainlySpin: Roda Putar + Slots (15 game)', items: [
+    '🎡 Roda hadiah: 3 spin gratis/hari, hadiah Rp500–jackpot Rp50.000 demo, poin, extra spin, streak bonus, tabel peluang transparan',
+    '🎰 Slots Natal 3 gulungan: taruhan saldo demo, tuas, paytable sampai jackpot 7️⃣7️⃣7️⃣ 50×, auto spin maks 25×',
+    '💰 Hadiah masuk dompet Play-to-Earn demo, riwayat spin, leaderboard menang terbesar, bagikan hasil',
+    '⚠️ Demo saja: bukan uang asli, bukan judi uang nyata, tanpa pembelian'] },
   { v: '6.3.0', date: '25 Des 2026', title: 'Tentang Aplikasi & Riwayat Versi', items: [
     'ℹ️ Halaman Tentang Aplikasi: fitur, ekosistem Chainly, developer, disclaimer demo, lisensi musik & privasi',
     '🕘 Riwayat Versi lengkap dari v1 sampai sekarang, bisa dicari & dibuka per versi',

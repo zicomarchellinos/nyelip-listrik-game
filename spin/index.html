@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071a33">
+<title>🎡 ChainlySpin — Roda Putar & Slots Natal | Chainly Games</title>
+<meta name="description" content="ChainlySpin di Chainly Games: roda putar hadiah harian + mesin slots Natal. Saldo demo Play-to-Earn, bukan uang asli.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>">
+<style>
+:root{--navy:#071a33;--navy2:#0b2a52;--red:#d92b3a;--green:#12805c;--gold:#ffc94d;--ice:#eaf6ff;--muted:#b9d4ea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;color:#fff;background:radial-gradient(1100px 620px at 50% -10%,#1c5d99 0%,var(--navy2) 45%,var(--navy) 100%);overflow-x:hidden}
+.wrap{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.btn{appearance:none;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;padding:10px 16px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.btn:hover{background:rgba(255,255,255,.24)}.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.spacer{flex:1}
+.pill{font-size:12.5px;font-weight:700;background:rgba(4,20,40,.55);border:1px solid rgba(255,255,255,.3);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.pill b{color:var(--gold)}
+.hero{text-align:center;padding:14px 6px 2px}
+.hero .santa{font-size:58px;line-height:1;display:inline-block;animation:bob 2.2s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+.hero h1{margin:4px 0 4px;font-size:clamp(32px,7vw,52px);text-shadow:0 4px 24px rgba(0,0,0,.4)}
+.hero h1 .r{color:#ff8f99}.hero h1 .g{color:#7fe6bd}
+.hero p{margin:0 auto;max-width:600px;color:var(--muted);font-size:15px;line-height:1.55}
+.demo-note{max-width:640px;margin:12px auto 0;background:rgba(255,201,77,.14);border:1px solid rgba(255,201,77,.55);color:#ffe9b0;border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.55;text-align:center}
+.mode-tabs{display:flex;gap:8px;justify-content:center;margin:18px auto 6px;max-width:520px}
+.mode-tabs button{flex:1;font:inherit;font-weight:900;font-size:16px;padding:14px 10px;border-radius:16px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;min-height:54px}
+.mode-tabs button.on{background:linear-gradient(180deg,#f04452,var(--red));border-color:#ffb3ba;box-shadow:0 10px 26px rgba(217,43,58,.4)}
+.wallet-bar{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px}
+.wallet-bar .pill{font-size:14px;padding:9px 15px}
+.panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:24px;padding:20px 16px;margin-top:16px;backdrop-filter:blur(6px)}
+.panel h2{margin:0 0 10px;font-size:20px}
+.wheel-zone{position:relative;width:min(88vw,430px);aspect-ratio:1;margin:8px auto 4px}
+#wheelCanvas{width:100%;height:100%;display:block;filter:drop-shadow(0 24px 44px rgba(0,0,0,.5))}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:40px;z-index:3;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));transition:transform .08s}
+.pointer.tick{transform:translateX(-50%) rotate(-14deg)}
+#spinBtn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:27%;aspect-ratio:1;border-radius:50%;border:4px solid #fff3d6;background:radial-gradient(circle at 35% 30%,#ff7a85,#d92b3a 65%,#a31624);color:#fff;font:inherit;font-weight:900;font-size:clamp(17px,4.6vw,24px);cursor:pointer;box-shadow:0 12px 30px rgba(217,43,58,.55),inset 0 -6px 14px rgba(0,0,0,.3)}
+#spinBtn:active{transform:translate(-50%,-50%) scale(.95)}
+#spinBtn[disabled]{filter:grayscale(.7);opacity:.65;cursor:not-allowed}
+.spin-status{text-align:center;font-weight:800;font-size:16px;min-height:26px;margin:8px 0 2px}
+.spin-sub{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6}
+.spin-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left}
+td:last-child,th:last-child{text-align:right;font-weight:800;color:var(--gold)}
+.hist{list-style:none;margin:0;padding:0;font-size:14px}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.12)}
+.hist small{color:var(--muted)}
+.hist .win{color:#7fe6bd;font-weight:900}.hist .lose{color:#ff8f99;font-weight:700}
+.empty{color:var(--muted);text-align:center;padding:14px 0}
+.slot-machine{position:relative;max-width:520px;margin:6px auto;background:linear-gradient(180deg,#123a6e,#0a2450);border:3px solid var(--gold);border-radius:28px;padding:20px 16px 18px;box-shadow:0 26px 54px rgba(0,0,0,.5),inset 0 0 0 4px rgba(255,201,77,.25)}
+.slot-top{text-align:center;font-weight:900;letter-spacing:1px;font-size:15px;color:var(--gold);margin-bottom:12px}
+.reels{display:flex;gap:10px;justify-content:center;position:relative}
+.reel{width:30%;max-width:128px;height:118px;overflow:hidden;border-radius:18px;background:linear-gradient(180deg,#fff,#eaf6ff 55%,#cfe6fa);box-shadow:inset 0 14px 22px rgba(7,26,51,.35),inset 0 -14px 22px rgba(7,26,51,.35);position:relative}
+.reel-strip{will-change:transform}
+.reel-strip div{height:118px;display:flex;align-items:center;justify-content:center;font-size:62px;line-height:1}
+.reel.spinning .reel-strip{filter:blur(2.5px)}
+.payline{position:absolute;left:-6px;right:-6px;top:50%;height:3px;border-top:3px dashed rgba(217,43,58,.55);transform:translateY(-50%);pointer-events:none;z-index:2}
+.payline.win{border-top-color:#2ed573;box-shadow:0 0 16px #2ed573}
+.slot-msg{text-align:center;font-weight:900;font-size:19px;min-height:30px;margin:14px 0 4px}
+.bet-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.bet-row button{font:inherit;font-weight:800;padding:11px 15px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;min-height:46px}
+.bet-row button.on{background:var(--gold);color:#5a3c00;border-color:#ffe9b0}
+.slot-actions{display:flex;gap:10px;justify-content:center;align-items:stretch;margin-top:14px;flex-wrap:wrap}
+#slotSpinBtn{font:inherit;font-weight:900;font-size:21px;padding:16px 44px;border-radius:999px;border:2px solid #ffb3ba;background:linear-gradient(180deg,#f04452,var(--red));color:#fff;cursor:pointer;box-shadow:0 12px 30px rgba(217,43,58,.5);min-height:60px}
+#slotSpinBtn[disabled]{filter:grayscale(.7);opacity:.6;cursor:not-allowed}
+.lever{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;cursor:pointer;color:#fff;font:inherit;font-weight:800;font-size:12px}
+.lever .stick{width:8px;height:58px;background:linear-gradient(90deg,#8fa9c4,#eaf6ff,#8fa9c4);border-radius:6px;transform-origin:bottom center;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.lever .ball{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9aa4,#d92b3a 70%);box-shadow:0 6px 16px rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.lever.pulled .stick{transform:rotate(38deg)}
+.lever.pulled .ball{transform:translate(20px,26px)}
+.auto-row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--muted)}
+.auto-row select{font:inherit;font-weight:800;border-radius:10px;padding:9px;border:1px solid rgba(255,255,255,.35);background:#0b2a52;color:#fff}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,18,38,.72);backdrop-filter:blur(3px)}
+.modal[hidden]{display:none}
+.modal-card{background:linear-gradient(180deg,#fff,#eaf6ff);color:#123;border-radius:26px;padding:28px 24px;max-width:400px;width:100%;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.5);animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-card .big{font-size:64px;line-height:1.1}
+.modal-card h3{margin:6px 0 4px;font-size:27px;color:var(--navy2)}
+.modal-card p{margin:4px 0 14px;color:#456;line-height:1.55}
+.modal-card .prize{font-size:32px;font-weight:900;color:var(--green)}
+.modal-btns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.modal-btns .btn{background:var(--navy2);border-color:var(--navy2)}
+.modal-btns .btn.primary{background:linear-gradient(180deg,#f04452,var(--red));border-color:#ffb3ba}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:24px;line-height:1.7}
+.foot a{color:#9fd8ff}
+@media (max-width:560px){.reel{height:104px}.reel-strip div{height:104px;font-size:54px}.hero .santa{font-size:48px}}
+@media (prefers-reduced-motion:reduce){.hero .santa{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header>
+    <a class="btn" href="../" id="backHub">← Chainly Games</a>
+    <span class="spacer"></span>
+    <span class="pill">📊 <b id="fps">–</b> FPS</span>
+    <span class="pill" id="netPill">🌐 <b id="net">Online</b></span>
+    <button class="btn" id="soundBtn" aria-label="Suara nyala/mati">🔊</button>
+    <button class="btn" id="fsBtn" aria-label="Layar penuh">⛶</button>
+  </header>
+  <div class="hero">
+    <div class="santa" id="santaHost" aria-hidden="true">🎅</div>
+    <h1>Chainly<span class="r">Spin</span> <span class="g">🎡🎰</span></h1>
+    <p>Roda putar hadiah harian + mesin slots Natal. Putar rodanya, tarik tuasnya, kumpulkan saldo demo &amp; poin buat dompet Chainly Games!</p>
+    <p class="demo-note">🎮 <b>Demo Play-to-Earn</b> — semua saldo &amp; hadiah adalah <b>saldo demo</b> di browser ini, <b>bukan uang asli dan bukan judi uang nyata</b>. Tidak ada pembelian, tidak bisa dicairkan. Saldo demo bisa ditarik ke saldo demo ChainlyBank dari dompet Chainly Games.</p>
+  </div>
+  <nav class="mode-tabs" aria-label="Mode ChainlySpin">
+    <button type="button" id="tabWheel" class="on">🎡 Roda Putar</button>
+    <button type="button" id="tabSlots">🎰 Slots</button>
+  </nav>
+  <div class="wallet-bar">
+    <span class="pill">💰 Saldo demo <b id="walletBal">Rp0</b></span>
+    <span class="pill">⭐ <b id="pointsBal">0</b> poin</span>
+    <span class="pill">🏆 Menang terbesar <b id="bestWin">Rp0</b></span>
+  </div>
+  <section id="wheelMode">
+    <div class="wheel-zone">
+      <div class="pointer" id="pointer" aria-hidden="true">🔻</div>
+      <canvas id="wheelCanvas" width="860" height="860" aria-label="Roda putar hadiah ChainlySpin"></canvas>
+      <button type="button" id="spinBtn">SPIN</button>
+    </div>
+    <p class="spin-status" id="spinStatus">🎟️ Kamu punya 3 spin gratis hari ini</p>
+    <p class="spin-sub" id="spinSub">Reset spin gratis tengah malam · streak bonus aktif</p>
+    <div class="spin-actions">
+      <button type="button" class="btn" id="buySpinBtn">⭐ Tukar 100 poin = 1 spin</button>
+      <button type="button" class="btn" id="shareBtn">📤 Bagikan hasil terakhir</button>
+    </div>
+    <div class="panel">
+      <h2>🎁 Tabel hadiah &amp; peluang roda</h2>
+      <table id="prizeTable"><thead><tr><th>Hadiah</th><th>Peluang</th></tr></thead><tbody></tbody></table>
+      <p class="spin-sub" style="text-align:left;margin-top:10px">🔥 <b>Streak bonus:</b> spin tiap hari berturut-turut menaikkan hadiah Rp roda +10% per hari streak (maks +50%). Maks 3 spin gratis/hari + spin dari segmen Extra Spin / tukar poin.</p>
+    </div>
+  </section>
+  <section id="slotsMode" hidden>
+    <div class="slot-machine">
+      <div class="slot-top">🎄 CHAINLY SLOTS · JACKPOT 7️⃣7️⃣7️⃣ = 50× 🎄</div>
+      <div class="reels" id="reels">
+        <div class="payline" id="payline"></div>
+        <div class="reel" data-reel="0"><div class="reel-strip"></div></div>
+        <div class="reel" data-reel="1"><div class="reel-strip"></div></div>
+        <div class="reel" data-reel="2"><div class="reel-strip"></div></div>
+      </div>
+      <p class="slot-msg" id="slotMsg">Pilih taruhan saldo demo, lalu SPIN! 🎰</p>
+      <div class="bet-row" id="betRow" role="listbox" aria-label="Taruhan saldo demo"></div>
+      <div class="slot-actions">
+        <button type="button" id="slotSpinBtn">🎰 SPIN</button>
+        <button type="button" class="lever" id="leverBtn" aria-label="Tarik tuas slots"><span class="ball"></span><span class="stick"></span>TUAS</button>
+      </div>
+      <div class="auto-row">
+        <label>Auto spin
+          <select id="autoCount" aria-label="Jumlah auto spin">
+            <option value="0">Mati</option><option value="5">5×</option><option value="10">10×</option><option value="25">25×</option>
+          </select>
+        </label>
+        <button type="button" class="btn" id="autoBtn">▶️ Mulai Auto</button>
+        <span id="autoStatus"></span>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>💎 Tabel pembayaran slots (× taruhan)</h2>
+      <table id="payTable"><thead><tr><th>Kombinasi</th><th>Bayaran</th></tr></thead><tbody></tbody></table>
+      <p class="spin-sub" style="text-align:left;margin-top:10px">Taruhan memakai <b>saldo demo</b> dompet Chainly Games (maks Rp10.000/spin, auto maks 25×). Saldo tidak bisa minus — spin berhenti kalau saldo kurang. Menang langsung masuk dompet demo.</p>
+    </div>
+  </section>
+  <div class="panel">
+    <h2>🏆 Leaderboard menang terbesar <small style="color:var(--muted);font-size:12px">(perangkat ini · nama 🎅❄️🔔 contoh)</small></h2>
+    <table id="lbTable"><thead><tr><th>#</th><th>Pemain</th><th>Menang terbesar</th></tr></thead><tbody></tbody></table>
+  </div>
+  <div class="panel">
+    <h2>🧾 Riwayat spin</h2>
+    <ul class="hist" id="historyList"></ul>
+    <p class="empty" id="historyEmpty">Belum ada spin. Putar rodanya! 🎡</p>
+  </div>
+  <p class="foot">🎡 ChainlySpin bagian dari <a href="../">Chainly Games</a> · saldo demo satu browser, bukan uang asli · Selamat Natal! 🎄</p>
+</div>
+<div class="modal" id="resultModal" hidden role="dialog" aria-label="Hasil spin">
+  <div class="modal-card">
+    <div class="big" id="resultIco">🎁</div>
+    <h3 id="resultTitle">Kamu menang!</h3>
+    <div class="prize" id="resultPrize">Rp0</div>
+    <p id="resultText"></p>
+    <div class="modal-btns">
+      <button type="button" class="btn primary" id="resultAgain">🎡 Spin lagi</button>
+      <button type="button" class="btn" id="resultShare">📤 Bagikan</button>
+      <button type="button" class="btn" id="resultClose">Tutup</button>
+    </div>
+  </div>
+</div>
+<script src="../src/wallet.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var W=window.ChainlyWallet;
+var rp=function(n){return W?W.rp(n):'Rp'+Math.round(n).toLocaleString('id-ID')};
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var KEY='chainlySpinStateV1';
+function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function loadState(){
+  var s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!s||typeof s!=='object')s={};
+  s.freeLeft=typeof s.freeLeft==='number'?s.freeLeft:3;
+  s.extraSpins=s.extraSpins||0;s.streak=s.streak||0;s.lastSpinDate=s.lastSpinDate||null;
+  s.history=Array.isArray(s.history)?s.history:[];s.bestWin=s.bestWin||0;s.totalWon=s.totalWon||0;
+  s.lastResult=s.lastResult||null;
+  if(s.date!==todayStr()){s.date=todayStr();s.freeLeft=3;try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+  return s;
+}
+function saveState(s){try{localStorage.setItem(KEY,JSON.stringify(s||state))}catch(e){}}
+var state=loadState();
+function spinsLeft(){return state.freeLeft+state.extraSpins}
+function markBest(amount){
+  if(amount>state.bestWin)state.bestWin=amount;
+  try{var sc=JSON.parse(localStorage.getItem('santaMiniScores')||'{}');sc.spin=Math.max(sc.spin||0,state.bestWin);localStorage.setItem('santaMiniScores',JSON.stringify(sc))}catch(e){}
+}
+function pushHistory(entry){state.history.unshift(entry);state.history=state.history.slice(0,30);saveState();renderHistory()}
+function playerName(){try{var s=JSON.parse(localStorage.getItem('chainlyid_session')||'null');if(s&&s.name)return s.name}catch(e){}return 'Kamu'}
+var soundOn=true,actx=null;
+function audio(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function beep(freq,dur,type,vol){
+  if(!soundOn)return;var ctx=audio();if(!ctx)return;
+  var o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(vol||0.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+(dur||0.08));
+  o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+(dur||0.08));
+}
+function fanfare(big){[523,659,784,1047].forEach(function(f,i){setTimeout(function(){beep(f,0.22,'triangle',0.16)},i*110)});
+  if(big)[784,1047,1319,1568].forEach(function(f,i){setTimeout(function(){beep(f,0.3,'triangle',0.16)},480+i*130)});}
+$('soundBtn').addEventListener('click',function(){soundOn=!soundOn;this.textContent=soundOn?'🔊':'🔇'});
+var conf=$('confetti'),cctx=conf.getContext('2d'),parts=[],confRaf=0;
+function confettiBurst(n){
+  if(reduced)return;
+  conf.width=innerWidth;conf.height=innerHeight;
+  var colors=['#ff5566','#ffc94d','#3fe0a0','#5db9ff','#ff9ff3','#ffffff'];
+  for(var i=0;i<(n||90);i++)parts.push({x:innerWidth/2+(Math.random()-0.5)*260,y:innerHeight*0.38,vx:(Math.random()-0.5)*11,vy:-Math.random()*10-4,g:0.32,s:5+Math.random()*7,c:colors[i%colors.length],r:Math.random()*Math.PI,vr:(Math.random()-0.5)*0.3,life:110});
+  if(!confRaf)confLoop();
+}
+function confLoop(){
+  cctx.clearRect(0,0,conf.width,conf.height);
+  parts=parts.filter(function(p){return p.life>0&&p.y<conf.height+30});
+  parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.r+=p.vr;p.life--;
+    cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.r);cctx.fillStyle=p.c;cctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.62);cctx.restore();});
+  confRaf=parts.length?requestAnimationFrame(confLoop):0;
+  if(!parts.length)cctx.clearRect(0,0,conf.width,conf.height);
+}
+var SEGMENTS=[
+  {label:'Rp500',ico:'🪙',kind:'rp',amount:500,weight:16,color:'#2f9be8'},
+  {label:'ZONK',ico:'💨',kind:'zonk',amount:0,weight:12,color:'#5b6b82'},
+  {label:'Rp1.000',ico:'💵',kind:'rp',amount:1000,weight:15,color:'#12805c'},
+  {label:'⭐ 50 poin',ico:'⭐',kind:'points',amount:50,weight:10,color:'#7c4dff'},
+  {label:'Rp2.000',ico:'💵',kind:'rp',amount:2000,weight:12,color:'#0e7a3d'},
+  {label:'🎟️ Extra Spin',ico:'🎟️',kind:'extra',amount:1,weight:7,color:'#ff8a3d'},
+  {label:'Rp5.000',ico:'💰',kind:'rp',amount:5000,weight:8,color:'#d92b3a'},
+  {label:'Coba Lagi',ico:'🍀',kind:'zonk',amount:0,weight:8,color:'#546e7a'},
+  {label:'Rp10.000',ico:'💰',kind:'rp',amount:10000,weight:4,color:'#1565c0'},
+  {label:'⭐ 100 poin',ico:'⭐',kind:'points',amount:100,weight:5,color:'#6a1b9a'},
+  {label:'Rp25.000',ico:'🧧',kind:'rp',amount:25000,weight:2,color:'#c62828'},
+  {label:'👑 JACKPOT Rp50.000',ico:'👑',kind:'rp',amount:50000,weight:1,color:'#b8860b'}
+];
+var totalWeight=SEGMENTS.reduce(function(a,s){return a+s.weight},0);
+var wheel=$('wheelCanvas'),wctx=wheel.getContext('2d');
+var rotation=0,spinning=false,rimPhase=0;
+function drawWheel(){
+  var S=wheel.width,c=S/2,R=S/2-14,seg=Math.PI*2/SEGMENTS.length;
+  wctx.clearRect(0,0,S,S);
+  wctx.beginPath();wctx.arc(c,c,R+8,0,Math.PI*2);wctx.fillStyle='#0b1f4a';wctx.fill();
+  wctx.lineWidth=5;wctx.strokeStyle='#ffc94d';wctx.stroke();
+  for(var i=0;i<SEGMENTS.length;i++){
+    var a0=rotation+i*seg-Math.PI/2-seg/2,a1=a0+seg,s=SEGMENTS[i];
+    wctx.beginPath();wctx.moveTo(c,c);wctx.arc(c,c,R,a0,a1);wctx.closePath();
+    wctx.fillStyle=s.color;wctx.fill();wctx.lineWidth=3;wctx.strokeStyle='rgba(255,255,255,.85)';wctx.stroke();
+    wctx.save();wctx.translate(c,c);wctx.rotate(a0+seg/2);
+    wctx.textAlign='right';wctx.fillStyle='#fff';
+    wctx.shadowColor='rgba(0,0,0,.55)';wctx.shadowBlur=5;
+    wctx.font='900 '+(s.label.length>12?30:36)+'px -apple-system,"Segoe UI",Roboto,sans-serif';
+    wctx.fillText(s.label,R-58,4);
+    wctx.font='40px sans-serif';wctx.fillText(s.ico,R-14,14);
+    wctx.restore();
+  }
+  for(var j=0;j<24;j++){
+    var la=j/24*Math.PI*2,lit=(j+rimPhase)%2===0;
+    wctx.beginPath();wctx.arc(c+Math.cos(la)*(R+1),c+Math.sin(la)*(R+1),9,0,Math.PI*2);
+    wctx.fillStyle=lit?'#ffe9b0':'#8a6100';wctx.shadowColor=lit?'#ffc94d':'transparent';wctx.shadowBlur=lit?16:0;wctx.fill();wctx.shadowBlur=0;
+  }
+  wctx.beginPath();wctx.arc(c,c,R*0.30,0,Math.PI*2);wctx.fillStyle='rgba(7,26,51,.35)';wctx.fill();
+}
+setInterval(function(){if(!spinning&&!document.hidden){rimPhase^=1;drawWheel()}},480);
+function pickSegment(){var r=Math.random()*totalWeight;for(var i=0;i<SEGMENTS.length;i++){r-=SEGMENTS[i].weight;if(r<0)return i}return 0}
+function streakBonusPct(){return Math.min(50,Math.max(0,(state.streak-1)*10))}
+function renderWallet(){
+  $('walletBal').textContent=rp(W?W.balance():0);
+  $('pointsBal').textContent=(W?W.points():0).toLocaleString('id-ID');
+  $('bestWin').textContent=rp(state.bestWin);
+}
+function msToMidnight(){var n=new Date(),m=new Date(n);m.setHours(24,0,0,0);return m-n}
+function fmtCountdown(ms){var s=Math.floor(ms/1000);return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function renderSpinStatus(){
+  var left=spinsLeft();
+  $('spinStatus').textContent=left>0
+    ?'🎟️ Sisa spin: '+left+' ('+state.freeLeft+' gratis'+(state.extraSpins?' + '+state.extraSpins+' extra':'')+')'
+    :'😴 Spin habis hari ini';
+  $('spinSub').textContent='🔥 Streak '+state.streak+' hari (bonus hadiah Rp +'+streakBonusPct()+'%) · reset spin gratis dalam '+fmtCountdown(msToMidnight())+' · tukar 100 poin = 1 spin';
+  $('spinBtn').disabled=spinning||left<=0;
+  $('spinBtn').textContent=spinning?'…':'SPIN';
+}
+setInterval(function(){var s=loadState();if(s.date!==state.date){state=s}renderSpinStatus()},1000);
+function spinWheel(forcedIdx){
+  if(spinning)return Promise.resolve(null);
+  if(spinsLeft()<=0){renderSpinStatus();return Promise.resolve(null)}
+  spinning=true;renderSpinStatus();
+  if(state.freeLeft>0)state.freeLeft--;else state.extraSpins--;
+  var today=todayStr(),yest=todayStr(new Date(Date.now()-864e5));
+  if(state.lastSpinDate!==today){state.streak=(state.lastSpinDate===yest)?state.streak+1:1;state.lastSpinDate=today}
+  saveState();
+  var idx=(typeof forcedIdx==='number')?forcedIdx:pickSegment();
+  var seg=Math.PI*2/SEGMENTS.length;
+  var current=((rotation%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  var targetMod=(((-idx*seg)%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+  var jitter=(Math.random()-0.5)*seg*0.55;
+  var delta=((targetMod+jitter-current)%(Math.PI*2)+(Math.PI*2))%(Math.PI*2);
+  var total=(reduced?2:5)*Math.PI*2+delta;
+  var startRot=rotation,startT=performance.now(),dur=reduced?900:5200,lastTickSeg=-1;
+  $('santaHost').textContent='🎅💨';
+  return new Promise(function(resolve){
+    function frame(t){
+      var p=Math.min(1,(t-startT)/dur);
+      var ease=1-Math.pow(1-p,5);
+      rotation=startRot+total*ease;
+      drawWheel();
+      var segNow=Math.floor((((rotation%(Math.PI*2))+Math.PI*2)%(Math.PI*2))/seg);
+      if(segNow!==lastTickSeg){lastTickSeg=segNow;beep(880+Math.random()*220,0.035,'square',0.05);
+        var ptr=$('pointer');ptr.classList.add('tick');setTimeout(function(){ptr.classList.remove('tick')},70);}
+      if(p<1){requestAnimationFrame(frame);return}
+      spinning=false;$('santaHost').textContent='🎅';
+      resolve(applyWheelPrize(idx));
+    }
+    requestAnimationFrame(frame);
+  });
+}
+function applyWheelPrize(idx){
+  var s=SEGMENTS[idx],bonusPct=streakBonusPct(),amount=0,points=0,text='',title='',ico=s.ico;
+  if(s.kind==='rp'){
+    amount=Math.round(s.amount*(1+bonusPct/100)/100)*100;
+    points=Math.min(50,5+Math.round(amount/1000));
+    if(W)W.credit(amount,points,'🎡 ChainlySpin roda: '+s.label,'spin');
+    title=s.amount>=25000?'👑 JACKPOT!':'🎉 Kamu menang!';
+    text=s.label+(bonusPct?' + bonus streak '+bonusPct+'%':'')+' masuk dompet demo. Sisa spin: '+spinsLeft()+'.';
+    fanfare(s.amount>=10000);confettiBurst(s.amount>=10000?160:90);
+  }else if(s.kind==='points'){
+    points=s.amount;if(W)W.credit(0,points,'🎡 ChainlySpin roda: '+s.label,'spin');
+    title='⭐ Poin masuk!';text=s.amount+' poin ditambah ke dompetmu. Sisa spin: '+spinsLeft()+'.';fanfare(false);confettiBurst(60);
+  }else if(s.kind==='extra'){
+    state.extraSpins+=1;title='🎟️ Extra Spin!';text='Kamu dapat 1 spin tambahan. Sisa spin: '+spinsLeft()+'.';fanfare(false);confettiBurst(60);
+  }else{
+    title='💨 Zonk!';text='Belum beruntung kali ini. Sisa spin: '+spinsLeft()+'. Coba lagi ya!';beep(220,0.25,'sawtooth',0.08);
+  }
+  if(amount>0){state.totalWon+=amount;markBest(amount)}
+  state.lastResult={mode:'wheel',label:s.label,amount:amount,points:points,at:new Date().toISOString()};
+  saveState();
+  pushHistory({mode:'wheel',label:'🎡 Roda: '+s.label,amount:amount,points:points,at:state.lastResult.at});
+  renderWallet();renderSpinStatus();renderLeaderboard();
+  showResult(ico,title,amount>0?rp(amount):(points>0?'⭐ '+points+' poin':s.label),text);
+  return {idx:idx,segment:s,amount:amount,points:points,balance:W?W.balance():0,spinsLeft:spinsLeft()};
+}
+$('spinBtn').addEventListener('click',function(){audio();spinWheel()});
+$('buySpinBtn').addEventListener('click',function(){
+  if(!W)return;
+  var res=W.spendPoints(100,'🎡 Tukar poin jadi spin ChainlySpin');
+  if(!res.ok){alert('⭐ Poinmu kurang dari 100. Main game lain buat kumpulin poin ya!');return}
+  state.extraSpins+=1;saveState();renderWallet();renderSpinStatus();
+  beep(1047,0.15,'triangle',0.14);
+});
+var SYMBOLS=[
+  {ico:'🔔',name:'Lonceng',weight:22,triple:5},
+  {ico:'⭐',name:'Bintang',weight:20,triple:6},
+  {ico:'🎁',name:'Hadiah',weight:18,triple:8},
+  {ico:'🦌',name:'Rusa',weight:15,triple:10},
+  {ico:'🎅',name:'Santa',weight:12,triple:15},
+  {ico:'💎',name:'Berlian',weight:8,triple:25},
+  {ico:'7️⃣',name:'Tujuh',weight:5,triple:50}
+];
+var symTotal=SYMBOLS.reduce(function(a,s){return a+s.weight},0);
+function pickSymbol(){var r=Math.random()*symTotal;for(var i=0;i<SYMBOLS.length;i++){r-=SYMBOLS[i].weight;if(r<0)return SYMBOLS[i]}return SYMBOLS[0]}
+var BETS=[500,1000,2500,5000,10000],bet=1000,slotSpinning=false,autoLeft=0,autoTimer=0;
+var reelEls=[].slice.call(document.querySelectorAll('.reel'));
+function cellH(){return reelEls[0].clientHeight||118}
+function setReel(i,symbols,offsetCells,animateMs){
+  var strip=reelEls[i].querySelector('.reel-strip');
+  strip.innerHTML=symbols.map(function(s){return '<div>'+s.ico+'</div>'}).join('');
+  strip.style.transition='none';strip.style.transform='translateY(0)';
+  void strip.offsetHeight;
+  if(animateMs){
+    strip.style.transition='transform '+animateMs+'ms cubic-bezier(.15,.85,.25,1)';
+    strip.style.transform='translateY('+(-offsetCells*cellH())+'px)';
+  }
+}
+function initReels(){for(var i=0;i<3;i++)setReel(i,[SYMBOLS[i+2]],0,0)}
+function evalSlots(result){
+  var a=result[0],b=result[1],c=result[2];
+  if(a===b&&b===c)return{mult:a.triple,label:a.ico+a.ico+a.ico+' '+a.name+' ×'+a.triple,jackpot:a.ico==='7️⃣'};
+  if(a===b||b===c||a===c)return{mult:1,label:'Sepasang — taruhan kembali ×1',jackpot:false};
+  return{mult:0,label:'Belum cocok',jackpot:false};
+}
+function spinSlots(forced){
+  if(slotSpinning)return Promise.resolve(null);
+  if(!W)return Promise.resolve(null);
+  if(W.balance()<bet){
+    $('slotMsg').textContent='💸 Saldo demo kurang buat taruhan '+rp(bet)+'. Kecilkan taruhan atau isi dari ChainlyBank.';
+    stopAuto();return Promise.resolve(null);
+  }
+  var deb=W.debit(bet,'🎰 ChainlySpin slots: taruhan '+rp(bet),'spin');
+  if(!deb.ok){$('slotMsg').textContent='💸 Saldo demo tidak cukup.';stopAuto();return Promise.resolve(null)}
+  slotSpinning=true;renderWallet();updateSlotButtons();
+  $('payline').classList.remove('win');
+  $('slotMsg').textContent='🎰 Berputar… taruhan '+rp(bet);
+  $('santaHost').textContent='🎅🎰';
+  var result=forced||[pickSymbol(),pickSymbol(),pickSymbol()];
+  var durations=reduced?[300,450,600]:[950,1450,1950];
+  var promises=result.map(function(sym,i){
+    return new Promise(function(resolve){
+      var cells=[];var n=reduced?6:18+i*7;
+      for(var k=0;k<n;k++)cells.push(pickSymbol());
+      cells.push(sym);
+      reelEls[i].classList.add('spinning');
+      setReel(i,cells,n,durations[i]);
+      var tickInt=setInterval(function(){beep(660+Math.random()*330,0.03,'square',0.035)},95);
+      setTimeout(function(){
+        clearInterval(tickInt);reelEls[i].classList.remove('spinning');
+        beep(392+i*130,0.12,'triangle',0.14);
+        resolve();
+      },durations[i]+30);
+    });
+  });
+  return Promise.all(promises).then(function(){
+    slotSpinning=false;$('santaHost').textContent='🎅';
+    var ev=evalSlots(result),payout=Math.round(bet*ev.mult);
+    if(payout>0){
+      W.credit(payout,Math.min(50,5+Math.round(payout/1000)),'🎰 ChainlySpin slots menang: '+ev.label,'spin');
+      $('payline').classList.add('win');fanfare(ev.jackpot||ev.mult>=10);confettiBurst(ev.jackpot?200:ev.mult>=8?130:60);
+      state.totalWon+=payout;markBest(payout);
+      $('slotMsg').textContent=(ev.jackpot?'👑 JACKPOT! ':'🎉 Menang ')+rp(payout)+' — '+ev.label;
+    }else{
+      beep(220,0.25,'sawtooth',0.08);
+      $('slotMsg').textContent='💨 Belum menang. Taruhan '+rp(bet)+' hangus (demo). Coba lagi!';
+    }
+    state.lastResult={mode:'slots',label:result.map(function(s){return s.ico}).join(''),amount:payout,bet:bet,at:new Date().toISOString()};
+    saveState();
+    pushHistory({mode:'slots',label:'🎰 Slots '+result.map(function(s){return s.ico}).join(' ')+' · taruhan '+rp(bet),amount:payout-bet,points:0,at:state.lastResult.at});
+    renderWallet();renderLeaderboard();updateSlotButtons();
+    var out={result:result.map(function(s){return s.ico}),mult:ev.mult,payout:payout,bet:bet,balance:W.balance(),jackpot:ev.jackpot};
+    if(autoLeft>0){
+      autoLeft--;renderAuto();
+      if(ev.jackpot){stopAuto();$('slotMsg').textContent+=' Auto berhenti: jackpot! 👑'}
+      else if(autoLeft>0){autoTimer=setTimeout(function(){spinSlots()},650)}
+      else stopAuto();
+    }
+    return out;
+  });
+}
+function updateSlotButtons(){
+  $('slotSpinBtn').disabled=slotSpinning;
+  $('leverBtn').disabled=slotSpinning;
+  $('slotSpinBtn').textContent=slotSpinning?'🎰 Berputar…':'🎰 SPIN '+rp(bet);
+}
+function renderBets(){
+  $('betRow').innerHTML=BETS.map(function(b){
+    return '<button type="button" data-bet="'+b+'" class="'+(b===bet?'on':'')+'" role="option" aria-selected="'+(b===bet)+'">'+rp(b)+'</button>';
+  }).join('');
+  [].forEach.call($('betRow').querySelectorAll('[data-bet]'),function(btn){
+    btn.addEventListener('click',function(){if(slotSpinning)return;bet=Number(btn.dataset.bet);renderBets();updateSlotButtons();beep(784,0.06,'triangle',0.1)});
+  });
+}
+function renderAuto(){$('autoStatus').textContent=autoLeft>0?'Auto tersisa '+autoLeft+'×':'';$('autoBtn').textContent=autoLeft>0?'⏹️ Stop Auto':'▶️ Mulai Auto'}
+function stopAuto(){autoLeft=0;clearTimeout(autoTimer);renderAuto()}
+$('slotSpinBtn').addEventListener('click',function(){audio();spinSlots()});
+$('leverBtn').addEventListener('click',function(){
+  if(slotSpinning)return;audio();
+  this.classList.add('pulled');var el=this;setTimeout(function(){el.classList.remove('pulled')},420);
+  spinSlots();
+});
+$('autoBtn').addEventListener('click',function(){
+  if(autoLeft>0){stopAuto();return}
+  var n=Number($('autoCount').value);
+  if(!n){alert('Pilih jumlah auto spin dulu (5×/10×/25×).');return}
+  audio();autoLeft=n;renderAuto();spinSlots();
+});
+function setMode(mode){
+  var wheelMode=mode!=='slots';
+  $('wheelMode').hidden=!wheelMode;$('slotsMode').hidden=wheelMode;
+  $('tabWheel').classList.toggle('on',wheelMode);$('tabSlots').classList.toggle('on',!wheelMode);
+  var hash=wheelMode?'#roda':'#slots';
+  if(location.hash!==hash)history.replaceState(null,'',location.pathname+location.search+hash);
+  if(!wheelMode)initReels();
+}
+$('tabWheel').addEventListener('click',function(){setMode('wheel')});
+$('tabSlots').addEventListener('click',function(){setMode('slots')});
+function showResult(ico,title,prize,text){
+  $('resultIco').textContent=ico;$('resultTitle').textContent=title;
+  $('resultPrize').textContent=prize;$('resultText').textContent=text;
+  $('resultModal').hidden=false;
+}
+function hideResult(){$('resultModal').hidden=true}
+$('resultClose').addEventListener('click',hideResult);
+$('resultAgain').addEventListener('click',function(){hideResult();spinWheel()});
+$('resultModal').addEventListener('click',function(e){if(e.target===this)hideResult()});
+function shareText(){
+  var r=state.lastResult;
+  if(!r)return '🎡 Main ChainlySpin di Chainly Games yuk! Roda hadiah + slots Natal, saldo demo Play-to-Earn. https://zmsg.my.id/nyelip-listrik/spin/';
+  return '🎡 ChainlySpin: aku dapat '+r.label+(r.amount?' ('+rp(r.amount)+' saldo demo)':'')+'! Main juga di Chainly Games: https://zmsg.my.id/nyelip-listrik/spin/ (demo, bukan uang asli)';
+}
+function doShare(){
+  var text=shareText();
+  if(navigator.share){navigator.share({title:'ChainlySpin',text:text}).catch(function(){})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){alert('📤 Teks hasil spin tersalin, tinggal tempel buat dibagikan!')})}
+  else alert(text);
+}
+$('shareBtn').addEventListener('click',doShare);
+$('resultShare').addEventListener('click',doShare);
+function renderTables(){
+  $('prizeTable').querySelector('tbody').innerHTML=SEGMENTS.map(function(s){
+    return '<tr><td>'+s.ico+' '+s.label+'</td><td>'+(s.weight/totalWeight*100).toFixed(0)+'%</td></tr>';
+  }).join('');
+  var rows=SYMBOLS.slice().reverse().map(function(s){
+    return '<tr><td>'+s.ico+s.ico+s.ico+' '+s.name+'</td><td>×'+s.triple+'</td></tr>';
+  }).join('')+'<tr><td>🎁🎁⭐ Sepasang apa saja</td><td>×1</td></tr>';
+  $('payTable').querySelector('tbody').innerHTML=rows;
+}
+function renderHistory(){
+  var list=$('historyList');
+  $('historyEmpty').hidden=state.history.length>0;
+  list.innerHTML=state.history.map(function(h){
+    var when=new Date(h.at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    var amt=h.amount>0?'<span class="win">+'+rp(h.amount)+'</span>'
+      :h.amount<0?'<span class="lose">−'+rp(-h.amount)+'</span>'
+      :(h.points?'<span class="win">⭐ +'+h.points+'</span>':'<span class="lose">zonk</span>');
+    return '<li><span>'+h.label+'<br><small>'+when+'</small></span>'+amt+'</li>';
+  }).join('');
+}
+function renderLeaderboard(){
+  var rows=[
+    {name:'🎅 Santa Volt',best:50000},{name:'❄️ Sinta Salju',best:25000},
+    {name:'🔔 Bimo Lonceng',best:10000},{name:playerName()+' (kamu)',best:state.bestWin,me:true},
+    {name:'🎁 Dewi Kado',best:5000}
+  ].sort(function(a,b){return b.best-a.best});
+  $('lbTable').querySelector('tbody').innerHTML=rows.map(function(r,i){
+    return '<tr'+(r.me?' style="background:rgba(255,201,77,.16)"':'')+'><td>'+['🥇','🥈','🥉','4','5'][i]+'</td><td>'+r.name+'</td><td>'+rp(r.best)+'</td></tr>';
+  }).join('');
+}
+var frames=0,lastFpsT=performance.now();
+function fpsLoop(t){frames++;if(t-lastFpsT>=1000){$('fps').textContent=Math.round(frames*1000/(t-lastFpsT));frames=0;lastFpsT=t}requestAnimationFrame(fpsLoop)}
+requestAnimationFrame(fpsLoop);
+function netUpdate(){$('net').textContent=navigator.onLine?'Online':'Offline'}
+addEventListener('online',netUpdate);addEventListener('offline',netUpdate);netUpdate();
+$('fsBtn').addEventListener('click',function(){
+  if(document.fullscreenElement)document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});
+});
+addEventListener('resize',function(){if(!$('slotsMode').hidden&&!slotSpinning)initReels()});
+drawWheel();renderTables();renderBets();updateSlotButtons();renderWallet();renderSpinStatus();renderHistory();renderLeaderboard();initReels();
+if((location.hash||'').toLowerCase()==='#slots')setMode('slots');
+window.__chainlySpin={spinWheel:spinWheel,spinSlots:spinSlots,SEGMENTS:SEGMENTS,SYMBOLS:SYMBOLS,
+  state:function(){return state},setMode:setMode,evalSlots:evalSlots,
+  setBet:function(b){bet=b;renderBets();updateSlotButtons()}};
+})();
+</script>
+</body>
+</html>

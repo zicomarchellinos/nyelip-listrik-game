@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>👻 ChainlyHorror — Rumah Berhantu | Chainly Games</title>
+<meta name="description" content="ChainlyHorror: cari kunci dengan senter di rumah berhantu, hindari hantu, kabur. Reward demo.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👻</text></svg>">
+
+<style>:root{--navy:#071a33;--navy2:#0b2a52;--red:#d92b3a;--green:#12805c;--gold:#ffc94d;--muted:#b9d4ea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;color:#fff;background:radial-gradient(1100px 620px at 50% -10%,#1c5d99 0%,var(--navy2) 45%,var(--navy) 100%);overflow-x:hidden}
+.wrap{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.btn{appearance:none;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;padding:10px 16px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.btn:hover{background:rgba(255,255,255,.24)}.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,#f04452,var(--red));border-color:#ffb3ba}
+.btn.green{background:linear-gradient(180deg,#1aa876,var(--green));border-color:#8fe3c3}
+.spacer{flex:1}
+.pill{font-size:12.5px;font-weight:700;background:rgba(4,20,40,.55);border:1px solid rgba(255,255,255,.3);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.pill b{color:var(--gold)}
+.hero{text-align:center;padding:12px 6px 2px}
+.hero h1{margin:4px 0;font-size:clamp(30px,6.5vw,48px);text-shadow:0 4px 24px rgba(0,0,0,.4)}
+.hero p{margin:0 auto;max-width:620px;color:var(--muted);font-size:15px;line-height:1.55}
+.panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:24px;padding:18px 16px;margin-top:16px}
+.panel h2{margin:0 0 10px;font-size:20px}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:24px;line-height:1.7}
+.foot a{color:#9fd8ff}
+
+body{background:#05070d}
+.stage{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.7);border:2px solid rgba(255,255,255,.22);background:#000;max-width:760px;margin:14px auto 0}
+.stage canvas{display:block;width:100%;height:auto;touch-action:none}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 0}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;text-align:center;padding:24px;background:rgba(2,4,10,.86);z-index:5}
+.overlay[hidden]{display:none}
+.overlay .big{font-size:64px}
+.overlay h2{margin:0;font-size:clamp(24px,5vw,36px)}
+.overlay p{margin:0;color:var(--muted);max-width:520px;line-height:1.6}
+#jumpscare{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#3a0008,#000 75%);font-size:min(46vw,300px)}
+#jumpscare[hidden]{display:none}
+.controls{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:14px auto 0;gap:14px}
+.joy{position:relative;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.3);touch-action:none;flex:none}
+.joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.85);transform:translate(-50%,-50%)}
+.hint{color:var(--muted);font-size:13.5px;line-height:1.6;text-align:center}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+</style></head><body><div class="wrap">
+<header><a class="btn" href="../">← Chainly Games</a><span class="spacer"></span>
+<span class="pill">📊 <b id="fps">–</b> FPS</span><span class="pill">🌐 <b id="net">Online</b></span>
+<span class="pill">💰 <b id="walletBal">Rp0</b></span>
+<button class="btn" id="soundBtn" aria-label="Suara">🔊</button>
+<button class="btn" id="fsBtn" aria-label="Layar penuh">⛶</button></header>
+<div class="hero"><h1>👻 ChainlyHorror</h1>
+<p>Rumah berhantu: cari <b>kunci 🔑</b> dengan senter, lalu kabur lewat pintu keluar sebelum hantu menangkapmu. Kumpulkan baterai biar senter tetap terang!</p></div>
+<div class="hud">
+<span class="pill">🏚️ Level <b id="hudLevel">1</b></span>
+<span class="pill">❤️ Nyawa <b id="hudLives">3</b></span>
+<span class="pill">🔑 Kunci <b id="hudKey">belum</b></span>
+<span class="pill">🔋 Senter <b id="hudBatt">100%</b></span>
+<span class="pill">⭐ Skor <b id="hudScore">0</b></span>
+</div>
+<div class="stage">
+<canvas id="game" width="760" height="560" aria-label="Area game horror"></canvas>
+<div id="jumpscare" hidden aria-hidden="true">👻</div>
+<div class="overlay" id="startOverlay">
+<div class="big">🏚️👻</div><h2>ChainlyHorror</h2>
+<p>⚠️ <b>Peringatan:</b> game ini punya jumpscare ringan (wajah hantu + suara) saat tertangkap. Bisa dimatikan di bawah. Tidak ada gore.</p>
+<p>Gerak: <b>WASD / panah</b> atau joystick. Senter mengikuti arah gerak &amp; sentuhan. Ambil kunci 🔑, hindari hantu, keluar lewat pintu 🚪.</p>
+<label class="pill"><input type="checkbox" id="jumpscareToggle" checked> Jumpscare nyala</label>
+<button class="btn primary" id="startBtn" style="font-size:18px;padding:15px 34px">🔦 Masuk Rumah Berhantu</button>
+</div>
+<div class="overlay" id="endOverlay" hidden>
+<div class="big" id="endIco">🚪</div><h2 id="endTitle">Kamu kabur!</h2>
+<p id="endText"></p>
+<button class="btn primary" id="nextBtn">➡️ Level Berikutnya</button>
+<button class="btn" id="retryBtn">🔁 Main Lagi</button>
+<a class="btn" href="../">← Chainly Games</a>
+</div>
+</div>
+<div class="controls">
+<div class="joy" id="joy" aria-label="Joystick gerak"><div class="joy-knob" id="joyKnob"></div></div>
+<p class="hint">🕹️ Joystick kiri buat jalan di HP.<br>⌨️ WASD / panah di keyboard.<br>👆 Sentuh layar buat arah senter.</p>
+<button class="btn" id="pauseBtn">⏸️ Jeda</button>
+</div>
+<p class="foot">👻 ChainlyHorror bagian dari <a href="../">Chainly Games</a> · reward saldo demo Play-to-Earn, bukan uang asli</p>
+</div>
+<script src="../src/wallet.js"></script>
+<script>
+(function(){'use strict';var $=function(id){return document.getElementById(id)};var W=window.ChainlyWallet;
+var cv=$('game'),ctx=cv.getContext('2d');
+var COLS=19,ROWS=15,TILE=40;
+var state=null,keys={},joyVec={x:0,y:0},aim=null,soundOn=true,actx=null,ambient=null;
+function audio(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+function tone(f,d,type,v,slide){if(!soundOn)return;var c=audio();if(!c)return;var o=c.createOscillator(),g=c.createGain();
+o.type=type||'sine';o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(slide,c.currentTime+d);
+g.gain.setValueAtTime(v||0.1,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d);
+o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}
+function startAmbient(){if(ambient||!soundOn)return;var c=audio();if(!c)return;
+var o=c.createOscillator(),g=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+o.type='sine';o.frequency.value=55;g.gain.value=0.045;lfo.frequency.value=0.13;lg.gain.value=0.025;
+lfo.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(c.destination);o.start();lfo.start();
+ambient={o:o,lfo:lfo,g:g}}
+function stopAmbient(){if(!ambient)return;try{ambient.o.stop();ambient.lfo.stop()}catch(e){}ambient=null}
+$('soundBtn').addEventListener('click',function(){soundOn=!soundOn;this.textContent=soundOn?'🔊':'🔇';if(!soundOn)stopAmbient();else if(state&&state.playing)startAmbient()});
+function genMaze(cols,rows){
+  var grid=[],r,c;
+  for(r=0;r<rows;r++){grid.push([]);for(c=0;c<cols;c++)grid[r].push(1)}
+  var stack=[[1,1]];grid[1][1]=0;
+  var dirs=[[2,0],[-2,0],[0,2],[0,-2]];
+  while(stack.length){
+    var cur=stack[stack.length-1],opts=[];
+    dirs.forEach(function(d){var nx=cur[0]+d[0],ny=cur[1]+d[1];
+      if(nx>0&&ny>0&&nx<cols-1&&ny<rows-1&&grid[ny][nx]===1)opts.push([nx,ny,d])});
+    if(!opts.length){stack.pop();continue}
+    var pick=opts[Math.floor(Math.random()*opts.length)];
+    grid[cur[1]+pick[2][1]/2][cur[0]+pick[2][0]/2]=0;grid[pick[1]][pick[0]]=0;stack.push([pick[0],pick[1]]);
+  }
+  // knock some extra walls for loops
+  for(var i=0;i<cols*rows/14;i++){var x=1+Math.floor(Math.random()*(cols-2)),y=1+Math.floor(Math.random()*(rows-2));grid[y][x]=0}
+  return grid;
+}
+function freeCells(grid){var out=[];for(var y=0;y<grid.length;y++)for(var x=0;x<grid[0].length;x++)if(!grid[y][x])out.push([x,y]);return out}
+function farCell(cells,from,minD){
+  var pool=cells.filter(function(c){return Math.abs(c[0]-from[0])+Math.abs(c[1]-from[1])>=minD});
+  return pool[Math.floor(Math.random()*pool.length)]||cells[cells.length-1];
+}
+function newLevel(level,keep){
+  var grid=genMaze(COLS,ROWS),cells=freeCells(grid);
+  var start=[1,1],key=farCell(cells,start,12),door=farCell(cells,key,10),ghost=farCell(cells,start,14);
+  var batteries=[];for(var i=0;i<3;i++)batteries.push(farCell(cells,start,5));
+  state={level:level,grid:grid,playing:true,paused:false,over:false,
+    player:{x:start[0]*TILE+TILE/2,y:start[1]*TILE+TILE/2,r:13,dir:0},
+    ghost:{x:ghost[0]*TILE+TILE/2,y:ghost[1]*TILE+TILE/2,r:15,speed:52+level*9,path:[],repath:0},
+    key:{x:key[0]*TILE+TILE/2,y:key[1]*TILE+TILE/2,taken:false},
+    door:{x:door[0]*TILE+TILE/2,y:door[1]*TILE+TILE/2},
+    batteries:batteries.map(function(b){return{x:b[0]*TILE+TILE/2,y:b[1]*TILE+TILE/2,taken:false}}),
+    lives:keep?keep.lives:3,score:keep?keep.score:0,batt:100,startedAt:Date.now(),caughtCooldown:0,flicker:0};
+  $('endOverlay').hidden=true;updateHud();
+}
+function updateHud(){
+  if(!state)return;
+  $('hudLevel').textContent=state.level;$('hudLives').textContent=state.lives;
+  $('hudKey').textContent=state.key.taken?'dapat! 🚪':'belum';
+  $('hudBatt').textContent=Math.round(state.batt)+'%';$('hudScore').textContent=state.score;
+  $('walletBal').textContent=W?W.rp(W.balance()):'Rp0';
+}
+function isWallPx(x,y){var cx=Math.floor(x/TILE),cy=Math.floor(y/TILE);
+  if(cx<0||cy<0||cx>=COLS||cy>=ROWS)return true;return state.grid[cy][cx]===1}
+function moveEntity(e,dx,dy){
+  if(!isWallPx(e.x+dx+Math.sign(dx)*e.r*0.7,e.y-e.r*0.6)&&!isWallPx(e.x+dx+Math.sign(dx)*e.r*0.7,e.y+e.r*0.6))e.x+=dx;
+  if(!isWallPx(e.x-e.r*0.6,e.y+dy+Math.sign(dy)*e.r*0.7)&&!isWallPx(e.x+e.r*0.6,e.y+dy+Math.sign(dy)*e.r*0.7))e.y+=dy;
+}
+function bfsPath(sx,sy,tx,ty){
+  var key=function(x,y){return x+','+y},prev={},q=[[sx,sy]];prev[key(sx,sy)]=null;
+  while(q.length){var cur=q.shift();if(cur[0]===tx&&cur[1]===ty)break;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=cur[0]+d[0],ny=cur[1]+d[1];
+      if(nx<0||ny<0||nx>=COLS||ny>=ROWS||state.grid[ny][nx]===1||key(nx,ny) in prev)return;
+      prev[key(nx,ny)]=cur;q.push([nx,ny])});}
+  if(!(key(tx,ty) in prev))return[];
+  var path=[],cur2=[tx,ty];while(cur2){path.unshift(cur2);cur2=prev[key(cur2[0],cur2[1])]}
+  return path.slice(1);
+}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function earnReward(won){
+  var score=state.score;
+  try{var sc=JSON.parse(localStorage.getItem('santaMiniScores')||'{}');sc.horror=Math.max(sc.horror||0,score);localStorage.setItem('santaMiniScores',JSON.stringify(sc))}catch(e){}
+  if(!W||score<=0)return null;
+  return W.earn('horror',score,{durationSec:Math.max(11,(Date.now()-state.startedAt)/1000),
+    sessionId:'horror-'+state.level+'-'+state.startedAt+'-'+(won?'win':'over')});
+}
+function endLevel(won){
+  state.playing=false;state.over=true;stopAmbient();
+  var reward=earnReward(won);
+  $('endIco').textContent=won?'🚪🎉':'👻';
+  $('endTitle').textContent=won?'Kamu kabur dari level '+state.level+'!':'Hantu menangkapmu…';
+  $('endText').innerHTML='Skor <b>'+state.score+'</b> · nyawa tersisa '+state.lives+
+    (reward&&reward.ok&&reward.amount>0?'<br>💰 Reward Play-to-Earn demo +'+W.rp(reward.amount)+' +'+reward.points+' poin masuk dompet.':'');
+  $('nextBtn').hidden=!won;
+  $('endOverlay').hidden=false;updateHud();
+  if(won){tone(523,0.2,'triangle',0.14);setTimeout(function(){tone(784,0.3,'triangle',0.14)},160)}
+}
+function caught(){
+  if(state.caughtCooldown>0||!state.playing)return;
+  state.lives--;state.caughtCooldown=2.5;updateHud();
+  if($('jumpscareToggle').checked){
+    $('jumpscare').hidden=false;tone(1200,0.55,'sawtooth',0.16,180);
+    setTimeout(function(){$('jumpscare').hidden=true},750);
+  }else tone(300,0.4,'sawtooth',0.1,140);
+  if(state.lives<=0){endLevel(false);return}
+  // respawn player at start, ghost far
+  state.player.x=TILE*1.5;state.player.y=TILE*1.5;
+  var cells=freeCells(state.grid),g=farCell(cells,[1,1],14);
+  state.ghost.x=g[0]*TILE+TILE/2;state.ghost.y=g[1]*TILE+TILE/2;state.ghost.path=[];
+}
+var lastT=performance.now(),frames=0,fpsT=performance.now();
+function loop(t){
+  requestAnimationFrame(loop);
+  frames++;if(t-fpsT>=1000){$('fps').textContent=Math.round(frames*1000/(t-fpsT));frames=0;fpsT=t}
+  var dt=Math.min(0.05,(t-lastT)/1000);lastT=t;
+  if(state&&state.playing&&!state.paused)update(dt);
+  draw();
+}
+function update(dt){
+  var p=state.player,vx=0,vy=0;
+  if(keys.left)vx-=1;if(keys.right)vx+=1;if(keys.up)vy-=1;if(keys.down)vy+=1;
+  vx+=joyVec.x;vy+=joyVec.y;
+  var len=Math.hypot(vx,vy);
+  if(len>0.1){vx/=Math.max(1,len);vy/=Math.max(1,len);
+    moveEntity(p,vx*175*dt,vy*175*dt);p.dir=Math.atan2(vy,vx)}
+  if(aim)p.dir=Math.atan2(aim.y-p.y,aim.x-p.x);
+  state.batt=Math.max(12,state.batt-dt*1.15);
+  state.caughtCooldown=Math.max(0,state.caughtCooldown-dt);
+  state.flicker=Math.random()<0.04?0.55:1;
+  // ghost pathfind
+  var g=state.ghost;g.repath-=dt;
+  if(g.repath<=0){g.repath=0.45;
+    g.path=bfsPath(Math.floor(g.x/TILE),Math.floor(g.y/TILE),Math.floor(p.x/TILE),Math.floor(p.y/TILE));}
+  if(g.path.length){
+    var target={x:g.path[0][0]*TILE+TILE/2,y:g.path[0][1]*TILE+TILE/2};
+    var dx=target.x-g.x,dy=target.y-g.y,d=Math.hypot(dx,dy);
+    if(d<5)g.path.shift();else moveEntity(g,dx/d*g.speed*dt,dy/d*g.speed*dt);
+  }
+  var gd=dist(g,p);
+  if(gd<190&&Math.random()<dt*0.5)tone(180+Math.random()*120,0.35,'sine',0.05,90);
+  if(gd<p.r+g.r+2)caught();
+  if(!state.key.taken&&dist(p,state.key)<30){
+    state.key.taken=true;state.score+=300;tone(1047,0.18,'triangle',0.15);updateHud();}
+  state.batteries.forEach(function(b){if(!b.taken&&dist(p,b)<30){b.taken=true;state.batt=Math.min(100,state.batt+45);state.score+=50;tone(880,0.12,'triangle',0.12);updateHud()}});
+  if(state.key.taken&&dist(p,state.door)<32){
+    state.score+=500+state.lives*100+Math.round(state.batt);
+    endLevel(true);
+  }
+  if(Math.floor(tGlobal/500)!==Math.floor((tGlobal-dt*1000)/500))updateHud();
+}
+var tGlobal=0;setInterval(function(){tGlobal+=100},100);
+function draw(){
+  ctx.fillStyle='#05070d';ctx.fillRect(0,0,cv.width,cv.height);
+  if(!state){ctx.font='90px sans-serif';ctx.textAlign='center';ctx.fillText('🏚️',cv.width/2,cv.height/2);return}
+  var ox=(cv.width-COLS*TILE)/2,oy=(cv.height-ROWS*TILE)/2;
+  ctx.save();ctx.translate(ox,oy);
+  for(var y=0;y<ROWS;y++)for(var x=0;x<COLS;x++){
+    if(state.grid[y][x]){ctx.fillStyle='#232a3d';ctx.fillRect(x*TILE,y*TILE,TILE,TILE);
+      ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(x*TILE,y*TILE,TILE,5);}
+    else{ctx.fillStyle='#141a29';ctx.fillRect(x*TILE,y*TILE,TILE,TILE)}
+  }
+  ctx.font='30px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('🚪',state.door.x,state.door.y);
+  if(!state.key.taken)ctx.fillText('🔑',state.key.x,state.key.y+Math.sin(Date.now()/280)*3);
+  state.batteries.forEach(function(b){if(!b.taken)ctx.fillText('🔋',b.x,b.y)});
+  var p=state.player,g=state.ghost;
+  ctx.font='34px sans-serif';ctx.fillText('👻',g.x,g.y+Math.sin(Date.now()/200)*3);
+  ctx.font='32px sans-serif';ctx.fillText('🧑',p.x,p.y);
+  ctx.restore();
+  // darkness + flashlight cone
+  var px=ox+p.x,py=oy+p.y,radius=(90+state.batt*1.9)*state.flicker;
+  var dark=document.createElement('canvas');dark.width=cv.width;dark.height=cv.height;
+  var d=dark.getContext('2d');d.fillStyle='rgba(0,0,5,0.93)';d.fillRect(0,0,cv.width,cv.height);
+  d.globalCompositeOperation='destination-out';
+  var grad=d.createRadialGradient(px,py,10,px,py,radius);
+  grad.addColorStop(0,'rgba(0,0,0,0.98)');grad.addColorStop(0.55,'rgba(0,0,0,0.75)');grad.addColorStop(1,'rgba(0,0,0,0)');
+  d.fillStyle=grad;d.beginPath();d.arc(px,py,radius,0,Math.PI*2);d.fill();
+  d.beginPath();d.moveTo(px,py);
+  d.arc(px,py,radius*1.55,p.dir-0.42,p.dir+0.42);d.closePath();
+  var grad2=d.createRadialGradient(px,py,10,px,py,radius*1.55);
+  grad2.addColorStop(0,'rgba(0,0,0,0.85)');grad2.addColorStop(1,'rgba(0,0,0,0)');
+  d.fillStyle=grad2;d.fill();
+  ctx.drawImage(dark,0,0);
+  // warm tint in light
+  ctx.save();ctx.globalCompositeOperation='overlay';
+  var warm=ctx.createRadialGradient(px,py,10,px,py,radius);
+  warm.addColorStop(0,'rgba(255,210,120,0.35)');warm.addColorStop(1,'rgba(255,210,120,0)');
+  ctx.fillStyle=warm;ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);ctx.fill();ctx.restore();
+  if(state.key.taken){ctx.font='700 17px sans-serif';ctx.fillStyle='#ffc94d';ctx.textAlign='center';
+    ctx.fillText('🔑 Kunci dapat! Lari ke pintu 🚪',cv.width/2,28)}
+}
+var KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
+addEventListener('keydown',function(e){if(KEYMAP[e.code]){keys[KEYMAP[e.code]]=true;e.preventDefault()}});
+addEventListener('keyup',function(e){if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false});
+cv.addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect();
+  aim={x:(e.clientX-r.left)*cv.width/r.width-(cv.width-COLS*TILE)/2,
+       y:(e.clientY-r.top)*cv.height/r.height-(cv.height-ROWS*TILE)/2}});
+var joy=$('joy'),knob=$('joyKnob'),joyId=null;
+joy.addEventListener('pointerdown',function(e){joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e)});
+joy.addEventListener('pointermove',function(e){if(e.pointerId===joyId)joyMove(e)});
+function joyEnd(){joyId=null;joyVec={x:0,y:0};knob.style.transform='translate(-50%,-50%)'}
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+function joyMove(e){var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy),max=r.width/2-8;
+  if(d>max){dx*=max/d;dy*=max/d}
+  joyVec={x:dx/max,y:dy/max};
+  knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';}
+$('startBtn').addEventListener('click',function(){audio();$('startOverlay').hidden=true;newLevel(1,null);startAmbient()});
+$('nextBtn').addEventListener('click',function(){newLevel(state.level+1,{lives:Math.min(3,state.lives+1),score:state.score});startAmbient()});
+$('retryBtn').addEventListener('click',function(){newLevel(1,null);startAmbient()});
+$('pauseBtn').addEventListener('click',function(){if(!state)return;state.paused=!state.paused;
+  this.textContent=state.paused?'▶️ Lanjut':'⏸️ Jeda';if(state.paused)stopAmbient();else startAmbient()});
+function net(){$('net').textContent=navigator.onLine?'Online':'Offline'}addEventListener('online',net);addEventListener('offline',net);net();
+$('fsBtn').addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){})});
+$('walletBal').textContent=W?W.rp(W.balance()):'Rp0';
+requestAnimationFrame(loop);
+window.__chainlyHorror={start:function(){$('startOverlay').hidden=true;newLevel(1,null)},
+  state:function(){return state},
+  win:function(){if(!state)return;state.key.taken=true;state.player.x=state.door.x;state.player.y=state.door.y;update(0.016)},
+  catchMe:function(){if(!state)return;state.ghost.x=state.player.x;state.ghost.y=state.player.y;state.caughtCooldown=0;update(0.016)}};
+})();
+</script></body></html>

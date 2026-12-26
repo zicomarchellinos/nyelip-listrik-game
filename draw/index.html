@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071a33">
+<title>🎨 ChainlyDraw — Game Menggambar | Chainly Games</title>
+<meta name="description" content="ChainlyDraw: game menggambar bebas di Chainly Games, stiker Natal, template, simpan PNG, reward demo.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
+
+<style>:root{--navy:#071a33;--navy2:#0b2a52;--red:#d92b3a;--green:#12805c;--gold:#ffc94d;--muted:#b9d4ea}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;color:#fff;background:radial-gradient(1100px 620px at 50% -10%,#1c5d99 0%,var(--navy2) 45%,var(--navy) 100%);overflow-x:hidden}
+.wrap{position:relative;z-index:2;max-width:920px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.btn{appearance:none;cursor:pointer;font:inherit;font-weight:700;border-radius:999px;padding:10px 16px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.btn:hover{background:rgba(255,255,255,.24)}.btn:active{transform:scale(.97)}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,#f04452,var(--red));border-color:#ffb3ba}
+.btn.green{background:linear-gradient(180deg,#1aa876,var(--green));border-color:#8fe3c3}
+.spacer{flex:1}
+.pill{font-size:12.5px;font-weight:700;background:rgba(4,20,40,.55);border:1px solid rgba(255,255,255,.3);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.pill b{color:var(--gold)}
+.hero{text-align:center;padding:12px 6px 2px}
+.hero h1{margin:4px 0;font-size:clamp(30px,6.5vw,48px);text-shadow:0 4px 24px rgba(0,0,0,.4)}
+.hero p{margin:0 auto;max-width:620px;color:var(--muted);font-size:15px;line-height:1.55}
+.panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);border-radius:24px;padding:18px 16px;margin-top:16px}
+.panel h2{margin:0 0 10px;font-size:20px}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin-top:24px;line-height:1.7}
+.foot a{color:#9fd8ff}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 10px}
+.toolbar .btn.on{background:var(--gold);color:#5a3c00;border-color:#ffe9b0}
+.palette{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.swatch{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.5);cursor:pointer;padding:0}
+.swatch.on{border-color:#fff;box-shadow:0 0 0 3px var(--gold);transform:scale(1.12)}
+input[type=color]{width:44px;height:44px;border:0;background:none;cursor:pointer;padding:0}
+input[type=range]{accent-color:var(--gold);width:130px}
+.stage{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.35);background:#fff}
+.stage canvas{display:block;width:100%;height:auto;touch-action:none}
+#bgCanvas{position:absolute;inset:0}
+#drawCanvas{position:relative}
+.stickers{display:flex;gap:6px;flex-wrap:wrap}
+.stickers button{font-size:26px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:7px 10px;cursor:pointer;min-height:48px}
+.stickers button.on{background:var(--gold)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.gallery figure{margin:0;background:rgba(255,255,255,.09);border-radius:16px;padding:8px}
+.gallery img{width:100%;border-radius:10px;display:block}
+.gallery figcaption{font-size:12px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;gap:6px}
+.gallery button{background:none;border:0;color:#ff8f99;cursor:pointer;font:inherit;font-weight:800}
+.challenge{background:rgba(255,201,77,.14);border:1px solid rgba(255,201,77,.55);color:#ffe9b0;border-radius:14px;padding:11px 15px;text-align:center;font-weight:700;margin-top:12px}
+.status{text-align:center;font-weight:800;min-height:24px;margin:10px 0 0}
+</style></head><body><div class="wrap">
+<header><a class="btn" href="../">← Chainly Games</a><span class="spacer"></span>
+<span class="pill">📊 <b id="fps">–</b> FPS</span><span class="pill">🌐 <b id="net">Online</b></span>
+<span class="pill">💰 <b id="walletBal">Rp0</b></span>
+<button class="btn" id="fsBtn" aria-label="Layar penuh">⛶</button></header>
+<div class="hero"><h1>🎨 ChainlyDraw</h1>
+<p>Game menggambar bebas: kuas warna, stiker Natal, template latar, simpan jadi PNG. Selesaikan tantangan harian dan simpan karyamu buat dapat saldo demo + poin!</p>
+<div class="challenge" id="challenge">🎯 Tantangan hari ini: …</div></div>
+<div class="toolbar" role="toolbar" aria-label="Alat gambar">
+<button class="btn on" data-tool="brush">🖌️ Kuas</button>
+<button class="btn" data-tool="eraser">🧽 Penghapus</button>
+<button class="btn" data-tool="fill">🪣 Isi warna</button>
+<button class="btn" data-tool="sticker">⭐ Stiker</button>
+<label class="pill">Ukuran <input type="range" id="size" min="2" max="60" value="10" aria-label="Ukuran kuas"></label>
+<button class="btn" id="undoBtn">↩️ Undo</button>
+<button class="btn" id="redoBtn">↪️ Redo</button>
+<button class="btn" id="clearBtn">🗑️ Bersihkan</button>
+</div>
+<div class="toolbar"><div class="palette" id="palette"></div>
+<input type="color" id="customColor" value="#d92b3a" aria-label="Warna bebas"></div>
+<div class="toolbar"><span class="pill">🖼️ Template:</span><span id="templates"></span></div>
+<div class="toolbar stickers" id="stickers" hidden></div>
+<div class="stage"><canvas id="bgCanvas" width="960" height="640"></canvas>
+<canvas id="drawCanvas" width="960" height="640" aria-label="Kanvas menggambar"></canvas></div>
+<p class="status" id="status">Mulai menggambar dengan jari atau mouse 🎨</p>
+<div class="toolbar" style="justify-content:center">
+<button class="btn primary" id="saveBtn">💾 Simpan ke Galeri + Reward</button>
+<button class="btn green" id="downloadBtn">⬇️ Download PNG</button>
+</div>
+<div class="panel"><h2>🖼️ Galeri karyaku <small style="color:var(--muted);font-size:12px">(tersimpan di perangkat ini)</small></h2>
+<div class="gallery" id="gallery"></div><p id="galleryEmpty" style="color:var(--muted)">Belum ada karya. Gambar sesuatu lalu simpan!</p></div>
+<p class="foot">🎨 ChainlyDraw bagian dari <a href="../">Chainly Games</a> · reward saldo demo Play-to-Earn, bukan uang asli</p>
+</div>
+<script src="../src/wallet.js"></script>
+<script>
+(function(){'use strict';var $=function(id){return document.getElementById(id)};var W=window.ChainlyWallet;
+var cv=$('drawCanvas'),ctx=cv.getContext('2d'),bg=$('bgCanvas'),bctx=bg.getContext('2d');
+var COLORS=['#111827','#d92b3a','#ff8a3d','#ffc94d','#12805c','#2f9be8','#0b2a52','#7c4dff','#ff6bb5','#8d5524','#ffffff','#54a0ff'];
+var color='#d92b3a',tool='brush',sticker='⭐',drawing=false,last=null,strokes=0,colorsUsed={},startedAt=Date.now();
+var undoStack=[],redoStack=[];
+var CHALLENGES=['Gambar Santa naik kereta rusa 🛷','Gambar pohon Natal paling meriah 🎄','Gambar motor listrik di tengah salju 🏍️❄️','Gambar rumah kue jahe 🍪','Gambar rusa kutub pakai syal 🦌🧣','Gambar hadiah raksasa buat temanmu 🎁','Gambar manusia salju main ski ⛄🎿'];
+var dayIdx=Math.floor(Date.now()/864e5)%CHALLENGES.length;
+$('challenge').textContent='🎯 Tantangan hari ini: '+CHALLENGES[dayIdx];
+function renderWallet(){$('walletBal').textContent=W?W.rp(W.balance()):'Rp0'}
+$('palette').innerHTML=COLORS.map(function(c){return '<button type="button" class="swatch'+(c===color?' on':'')+'" data-color="'+c+'" style="background:'+c+'" aria-label="Warna '+c+'"></button>'}).join('');
+[].forEach.call($('palette').querySelectorAll('[data-color]'),function(b){b.addEventListener('click',function(){color=b.dataset.color;$('customColor').value=color;syncPalette();if(tool==='eraser')setTool('brush')})});
+$('customColor').addEventListener('input',function(){color=this.value;syncPalette()});
+function syncPalette(){[].forEach.call($('palette').querySelectorAll('[data-color]'),function(b){b.classList.toggle('on',b.dataset.color===color)})}
+var STICKERS=['⭐','🎄','🎁','🎅','🦌','❄️','🔔','🍪','⛄','🧦','🛷','❤️'];
+$('stickers').innerHTML=STICKERS.map(function(s){return '<button type="button" data-sticker="'+s+'" class="'+(s===sticker?'on':'')+'">'+s+'</button>'}).join('');
+[].forEach.call($('stickers').querySelectorAll('[data-sticker]'),function(b){b.addEventListener('click',function(){sticker=b.dataset.sticker;
+[].forEach.call($('stickers').querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)})})});
+function setTool(t){tool=t;[].forEach.call(document.querySelectorAll('[data-tool]'),function(b){b.classList.toggle('on',b.dataset.tool===t)});
+$('stickers').hidden=t!=='sticker'}
+[].forEach.call(document.querySelectorAll('[data-tool]'),function(b){b.addEventListener('click',function(){setTool(b.dataset.tool)})});
+var TEMPLATES=[['blank','⬜ Polos'],['snow','❄️ Salju'],['tree','🎄 Pohon'],['house','🏠 Rumah'],['gift','🎁 Hadiah'],['night','🌙 Malam']];
+$('templates').innerHTML=TEMPLATES.map(function(t){return '<button type="button" class="btn" data-template="'+t[0]+'" style="margin:2px">'+t[1]+'</button>'}).join('');
+function drawTemplate(name){
+  var g=bctx,Wd=bg.width,H=bg.height;g.clearRect(0,0,Wd,H);
+  if(name==='blank'){g.fillStyle='#ffffff';g.fillRect(0,0,Wd,H);return}
+  var grad=g.createLinearGradient(0,0,0,H);
+  if(name==='night'){grad.addColorStop(0,'#0b1f4a');grad.addColorStop(1,'#1c5d99')}else{grad.addColorStop(0,'#bfe3ff');grad.addColorStop(1,'#eaf6ff')}
+  g.fillStyle=grad;g.fillRect(0,0,Wd,H);
+  g.fillStyle=name==='night'?'#dbeafe':'#ffffff';g.beginPath();g.ellipse(Wd/2,H+60,Wd*0.75,190,0,0,Math.PI*2);g.fill();
+  g.font='44px sans-serif';
+  if(name==='snow'||name==='night'){for(var i=0;i<70;i++){g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(Math.random()*Wd,Math.random()*H*0.8,2+Math.random()*4,0,Math.PI*2);g.fill()}
+    g.fillText(name==='night'?'🌙':'☀️',60,80)}
+  if(name==='tree'){g.fillText('⭐',Wd/2-26,120);g.fillStyle='#0e7a3d';
+    [[170,300],[230,430],[290,560]].forEach(function(t){g.beginPath();g.moveTo(Wd/2,t[1]-190);g.lineTo(Wd/2+t[0],t[1]);g.lineTo(Wd/2-t[0],t[1]);g.closePath();g.fill()});
+    g.fillStyle='#78350f';g.fillRect(Wd/2-26,545,52,70);g.font='52px sans-serif';g.fillText('🎁',Wd/2-170,620);g.fillText('🎁',Wd/2+110,620)}
+  if(name==='house'){g.fillStyle='#fff7ed';g.fillRect(Wd/2-190,300,380,270);g.fillStyle='#d92b3a';
+    g.beginPath();g.moveTo(Wd/2-230,310);g.lineTo(Wd/2,150);g.lineTo(Wd/2+230,310);g.closePath();g.fill();
+    g.fillStyle='#78350f';g.fillRect(Wd/2-45,440,90,130);g.fillStyle='#ffc94d';g.fillRect(Wd/2-150,360,70,70);g.fillRect(Wd/2+80,360,70,70);
+    g.font='60px sans-serif';g.fillText('🎄',90,580);g.fillText('⛄',Wd-170,580)}
+  if(name==='gift'){g.fillStyle='#d92b3a';g.fillRect(Wd/2-180,300,360,280);g.fillStyle='#ffc94d';
+    g.fillRect(Wd/2-30,300,60,280);g.fillRect(Wd/2-180,410,360,54);g.fillRect(Wd/2-205,245,410,70);
+    g.font='90px sans-serif';g.fillText('🎀',Wd/2-48,250)}
+}
+[].forEach.call(document.querySelectorAll('[data-template]'),function(b){b.addEventListener('click',function(){drawTemplate(b.dataset.template);$('status').textContent='Template "'+b.textContent+'" dipakai. Gambar di atasnya!'})});
+drawTemplate('snow');
+function snapshot(){undoStack.push(cv.toDataURL());if(undoStack.length>25)undoStack.shift();redoStack=[]}
+function restore(url){var img=new Image();img.onload=function(){ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0)};img.src=url}
+$('undoBtn').addEventListener('click',function(){if(!undoStack.length)return;redoStack.push(cv.toDataURL());restore(undoStack.pop())});
+$('redoBtn').addEventListener('click',function(){if(!redoStack.length)return;undoStack.push(cv.toDataURL());restore(redoStack.pop())});
+$('clearBtn').addEventListener('click',function(){snapshot();ctx.clearRect(0,0,cv.width,cv.height);strokes=0;$('status').textContent='Kanvas dibersihkan. Mulai lagi!' });
+function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}}
+function hexRgb(hex){var n=parseInt(hex.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
+function floodFill(x,y){
+  x=Math.floor(x);y=Math.floor(y);
+  var img=ctx.getImageData(0,0,cv.width,cv.height),d=img.data,Wd=cv.width,H=cv.height;
+  var idx=(y*Wd+x)*4,target=[d[idx],d[idx+1],d[idx+2],d[idx+3]],fill=hexRgb(color).concat([255]);
+  if(target.join()===fill.join())return;
+  var stack=[[x,y]],seen=new Uint8Array(Wd*H);
+  function match(i){return Math.abs(d[i]-target[0])<24&&Math.abs(d[i+1]-target[1])<24&&Math.abs(d[i+2]-target[2])<24&&Math.abs(d[i+3]-target[3])<24}
+  while(stack.length){var p=stack.pop(),px=p[0],py=p[1];
+    if(px<0||py<0||px>=Wd||py>=H||seen[py*Wd+px])continue;seen[py*Wd+px]=1;
+    var i=(py*Wd+px)*4;if(!match(i))continue;
+    d[i]=fill[0];d[i+1]=fill[1];d[i+2]=fill[2];d[i+3]=255;
+    stack.push([px+1,py],[px-1,py],[px,py+1],[px,py-1]);}
+  ctx.putImageData(img,0,0);
+}
+cv.addEventListener('pointerdown',function(e){e.preventDefault();cv.setPointerCapture(e.pointerId);
+  snapshot();var p=pos(e);colorsUsed[color]=1;
+  if(tool==='sticker'){ctx.font=($('size').value*3.2)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(sticker,p.x,p.y);strokes++;return}
+  if(tool==='fill'){floodFill(p.x,p.y);strokes++;return}
+  drawing=true;last=p;strokes++;lineTo(p)});
+cv.addEventListener('pointermove',function(e){if(!drawing)return;var p=pos(e);lineTo(p);last=p});
+function endDraw(){drawing=false;last=null}
+cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
+function lineTo(p){
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=Number($('size').value);
+  ctx.globalCompositeOperation=tool==='eraser'?'destination-out':'source-over';
+  ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+  ctx.globalCompositeOperation='source-over';
+}
+function composite(){var out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;
+  var g=out.getContext('2d');g.drawImage(bg,0,0);g.drawImage(cv,0,0);return out}
+function gallery(){try{return JSON.parse(localStorage.getItem('chainlyDrawGallery')||'[]')}catch(e){return[]}}
+function renderGallery(){
+  var gal=gallery();$('galleryEmpty').hidden=gal.length>0;
+  $('gallery').innerHTML=gal.map(function(g,i){return '<figure><img src="'+g.img+'" alt="Karya '+(i+1)+'"><figcaption><span>'+g.at+'</span><button type="button" data-del="'+i+'">Hapus</button></figcaption></figure>'}).join('');
+  [].forEach.call($('gallery').querySelectorAll('[data-del]'),function(b){b.addEventListener('click',function(){
+    var gal2=gallery();gal2.splice(Number(b.dataset.del),1);localStorage.setItem('chainlyDrawGallery',JSON.stringify(gal2));renderGallery()})});
+}
+var saveSession=0;
+function saveArt(){
+  if(strokes<1){$('status').textContent='Gambar dulu sesuatu sebelum simpan ya 🎨';return null}
+  var out=composite();
+  var thumb=document.createElement('canvas');thumb.width=480;thumb.height=320;
+  thumb.getContext('2d').drawImage(out,0,0,480,320);
+  var gal=gallery();gal.unshift({img:thumb.toDataURL('image/jpeg',0.82),at:new Date().toLocaleDateString('id-ID')});
+  try{localStorage.setItem('chainlyDrawGallery',JSON.stringify(gal.slice(0,8)))}catch(e){gal=gal.slice(0,4);localStorage.setItem('chainlyDrawGallery',JSON.stringify(gal))}
+  renderGallery();
+  var score=strokes*20+Object.keys(colorsUsed).length*60;
+  try{var sc=JSON.parse(localStorage.getItem('santaMiniScores')||'{}');sc.draw=Math.max(sc.draw||0,score);localStorage.setItem('santaMiniScores',JSON.stringify(sc))}catch(e){}
+  var reward=null;
+  if(W){reward=W.earn('draw',score,{durationSec:(Date.now()-startedAt)/1000,sessionId:'draw-'+(++saveSession)+'-'+startedAt});}
+  $('status').textContent='💾 Karya tersimpan di galeri!'+(reward&&reward.ok&&reward.amount>0?' Reward Play-to-Earn demo +'+W.rp(reward.amount)+' +'+reward.points+' poin.':'');
+  renderWallet();
+  return{score:score,reward:reward,gallery:gallery().length};
+}
+$('saveBtn').addEventListener('click',saveArt);
+$('downloadBtn').addEventListener('click',function(){
+  var a=document.createElement('a');a.download='chainlydraw-karya.png';a.href=composite().toDataURL('image/png');a.click();
+  $('status').textContent='⬇️ PNG diunduh. Selamat berkarya!';
+});
+var frames=0,lastT=performance.now();
+(function loop(t){frames++;if(t-lastT>=1000){$('fps').textContent=Math.round(frames*1000/(t-lastT));frames=0;lastT=t}requestAnimationFrame(loop)})(performance.now());
+function net(){$('net').textContent=navigator.onLine?'Online':'Offline'}addEventListener('online',net);addEventListener('offline',net);net();
+$('fsBtn').addEventListener('click',function(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){})});
+renderGallery();renderWallet();
+window.__chainlyDraw={save:saveArt,strokes:function(){return strokes},setTool:setTool,template:drawTemplate,
+  stroke:function(x1,y1,x2,y2){snapshot();strokes++;colorsUsed[color]=1;last={x:x1,y:y1};lineTo({x:x2,y:y2})}};
+})();
+</script></body></html>
